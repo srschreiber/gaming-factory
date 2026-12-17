@@ -63,7 +63,7 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
    work `factory-level-architect`; for CI/build/packaging/release work `factory-release-engineer` in plan mode.
    For music, SFX or voice needs, `factory-audio-designer`; for particles, post FX or juice, `factory-vfx-artist`;
    for shaders, compute, render pipeline or GPU cost, `factory-graphics-engineer`
-   (both in plan mode). Then spawn
+   (all in plan mode). Then spawn
    `factory-architect` (Agent tool, `subagent_type: "factory-architect"`) with: the request in the user's words,
    the config path, the project root, the context digest and those briefs, and have it fold them into the plan
    (the design brief goes under Goal / Changes; tuning values become named constants). The architect returns the plan in `templates/plan.md` form, including
