@@ -50,7 +50,11 @@ if (-not $p) { throw "no profile '$Profile' in $Config" }
 if ($p.command) {
     $cmd = X $p.command
     "running: $cmd"
-    powershell -NoProfile -ExecutionPolicy Bypass -Command $cmd
+    # run from a script file: passing a quoted command line to powershell.exe -Command drops the quotes
+    # around paths with spaces (Windows PowerShell 5.1 native argument passing)
+    $tmp = Join-Path $Out "$Tag.command.ps1"
+    Set-Content $tmp $cmd -Encoding utf8
+    powershell -NoProfile -ExecutionPolicy Bypass -File $tmp
     "{""profile"": ""$Profile"", ""exit_code"": $LASTEXITCODE}"
     return
 }
@@ -72,6 +76,6 @@ if ($shotDir -and (Test-Path $shotDir) -and (Get-ChildItem $shotDir -Filter *.pn
     & (Join-Path $PSScriptRoot "contact-sheet.ps1") -Dir $shotDir -OutFile $sheet -Max 24 -Cols 6 | Out-Null
     $sum | Add-Member -NotePropertyName sheet -NotePropertyValue $sheet
 }
-$out = $sum | ConvertTo-Json -Depth 5
-Set-Content (Join-Path $Out "$Tag.summary.json") $out -Encoding utf8
-$out
+$json = $sum | ConvertTo-Json -Depth 5
+Set-Content (Join-Path $Out "$Tag.summary.json") $json -Encoding utf8
+$json

@@ -69,9 +69,14 @@
         "secs": 120,
         "env": ["HORSE_SHOTS={out}/perfshots", "HORSE_SHOT_EVERY=30", "HORSE_MAP=5"]
       },
+      "perf_grass": {
+        "what": "Like perf on Meadow Downs (map 0): Cloud Nine (map 5) has no grass, fields, spooks or rail, so ground-level rendering changes must use this one.",
+        "secs": 120,
+        "env": ["HORSE_SHOTS={out}/perfshots", "HORSE_SHOT_EVERY=30", "HORSE_MAP=0"]
+      },
       "balance": {
         "what": "tools/critic.ps1: about 2 races a minute at 4x; reports corr(skill, place), upsets, hazards, item use, hits/race and a Fun check block (OK/FIX lines). It hides, mutes and lowers priority itself and only stops its own process.",
-        "command": "powershell -ExecutionPolicy Bypass -File \"{wt}/tools/critic.ps1\" -Minutes 8 -Scale 4 -Out \"{out}/balance\" -Exe \"{exe}\" | Out-File -Encoding utf8 \"{out}/balance/report.txt\"",
+        "command": "New-Item -ItemType Directory -Force \"{out}/balance\" | Out-Null; & \"{wt}/tools/critic.ps1\" -Minutes 8 -Scale 4 -Out \"{out}/balance\" -Exe \"{exe}\" | Out-File -Encoding utf8 \"{out}/balance/report.txt\"",
         "secs": 480
       }
     }

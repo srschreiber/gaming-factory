@@ -15,6 +15,12 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-17 · HORSE audit · gh not signed in blocked everything → preflight keeps working locally with drafts; GitHub writes replay later.
 - 2026-12-17 · HORSE audit · most proposals touch files another session is editing → triage marks collisions with work in flight.
 - 2026-12-17 · user · "factory should be self improving" → retro step after every approve/audit (reference/self-improvement.md), this file.
-- 2026-12-17 · HORSE batch 1 · parallel issue worktrees share one target dir, so builds overwrite each other's exe → run each iteration from a copy in iter-K/; reuse a same-commit audit as baseline.
+- 2026-12-17 · HORSE batch 1 · parallel issue worktrees share one target dir, so builds overwrite each other's exe → run each iteration from a copy in iter-K/, and give issues built at the same time their own target dir (copy window race); reuse a same-commit audit as baseline.
 - 2026-12-17 · user · "don't be critical for the sake of it; the current state can be fine" → judging.md "No criticism quota", 0-4 audit proposals, a line in every judge/specialist agent, suggester "up to N", retro may change nothing.
 - 2026-12-17 · HORSE batch 1 · read-only architects can't save their plan → the orchestrator saves every plan to drafts/<slug>.md itself as soon as it arrives.
+- 2026-12-17 · HORSE audit · run-profile.ps1 died after the first run: $out (summary) overwrote $Out (folder), PowerShell names are case-insensitive → renamed to $json; scripts must be run end-to-end once before an audit relies on them.
+- 2026-12-17 · user · "vfx should also have opinions on lighting" → factory-vfx-artist is also the lighting artist (key light, sky, fog, exposure, grade, per-map mood) in plan, judge and audit modes.
+- 2026-12-17 · HORSE batch 1 · an issue build nearly overwrote the exe a running audit still needed → every build, audit and issue, gets its own CARGO_TARGET_DIR (horse-factory-<slug>); never share one across concurrent work.
+- 2026-12-17 · HORSE grass plan · the only perf profile ran on a map with no grass, so ground rendering changes couldn't be measured → perf_grass profile (map 0); planners must check the perf map shows what the change touches.
+- 2026-12-17 · HORSE audit · balance profile lost its quotes ("sam r" path) through powershell -Command → run-profile runs command profiles from a .ps1 file; command profiles create their output dir.
+- 2026-12-17 · factory · install.ps1 deleted the installed skill before copying; a running job held a script open and the install was left half-done → installer syncs file by file and warns about files in use.

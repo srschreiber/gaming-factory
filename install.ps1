@@ -41,10 +41,30 @@ if ($Uninstall) {
 }
 
 New-Item -ItemType Directory -Force (Join-Path $claude "skills"), (Join-Path $claude "agents") | Out-Null
+# Copy a skill over the installed one file by file (a running factory job may hold a script open, so never delete the
+# whole folder first), then remove files the source no longer has.
+function Sync-Dir($src, $dst) {
+    $busy = @()
+    $isLink = (Test-Path $dst) -and (Get-Item $dst -Force).LinkType
+    if ($isLink) { Remove-Item $dst -Force }
+    if (Test-Path $dst) {
+        New-Item -ItemType Directory -Force $backup | Out-Null
+        Copy-Item $dst (Join-Path $backup (Split-Path $dst -Leaf)) -Recurse -Force
+    }
+    Get-ChildItem $src -Recurse -File | ForEach-Object {
+        $to = Join-Path $dst $_.FullName.Substring($src.Length + 1)
+        New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
+        try { Copy-Item $_.FullName $to -Force -ErrorAction Stop } catch { $busy += $to }
+    }
+    if (Test-Path $dst) {
+        Get-ChildItem $dst -Recurse -File | Where-Object { -not (Test-Path (Join-Path $src $_.FullName.Substring($dst.Length + 1))) } |
+            ForEach-Object { try { Remove-Item $_.FullName -Force -ErrorAction Stop } catch { $busy += $_.FullName } }
+    }
+    foreach ($b in $busy) { "WARNING: in use, not updated: $b (rerun install when factory jobs finish)" }
+}
 foreach ($s in $skills) {
     $dst = Join-Path $claude "skills\$($s.Name)"
-    Save-Old $dst
-    if ($Link) { New-Item -ItemType SymbolicLink -Path $dst -Target $s.FullName | Out-Null } else { Copy-Item $s.FullName $dst -Recurse }
+    if ($Link) { Save-Old $dst; New-Item -ItemType SymbolicLink -Path $dst -Target $s.FullName | Out-Null } else { Sync-Dir $s.FullName $dst }
     "skill  $($s.Name) -> $dst"
 }
 foreach ($a in $agents) {
