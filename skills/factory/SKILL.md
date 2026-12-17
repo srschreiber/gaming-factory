@@ -59,9 +59,14 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
 ## 2. `propose <request>`
 
 1. Context sweep (§1). If the request is ambiguous in a way that changes the plan, ask ONE round of questions; else assume and say so in the plan.
-2. Spawn `factory-architect` (Agent tool, `subagent_type: "factory-architect"`) with: the request in the user's words,
-   the config path, the project root, the context digest. For level/track/map work, also spawn `factory-level-architect`
-   and fold its layout brief into the plan. The architect returns the plan in `templates/plan.md` form, including
+2. **Design first** (in parallel, one message): for anything player-facing spawn `factory-game-designer`; for level/track/map
+   work `factory-level-architect`; for CI/build/packaging/release work `factory-release-engineer` in plan mode.
+   For music, SFX or voice needs, `factory-audio-designer`; for particles, post FX or juice, `factory-vfx-artist`;
+   for shaders, compute, render pipeline or GPU cost, `factory-graphics-engineer`
+   (both in plan mode). Then spawn
+   `factory-architect` (Agent tool, `subagent_type: "factory-architect"`) with: the request in the user's words,
+   the config path, the project root, the context digest and those briefs, and have it fold them into the plan
+   (the design brief goes under Goal / Changes; tuning values become named constants). The architect returns the plan in `templates/plan.md` form, including
    **which judges** sit on the panel and **asset briefs** if new 3D assets are needed.
 3. Check the plan yourself: acceptance criteria are measurable (a log line, a number, something visible in a screenshot),
    the test plan uses real config profiles, files listed exist, risks include networking/save compatibility when relevant.
@@ -131,20 +136,47 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
 
 ## 6. The team
 
+A whole game studio. Design and planning:
+
 | Role | Agent | When |
 |---|---|---|
-| Architect / planner | factory-architect | every propose/revise |
-| Level design architect | factory-level-architect | plans touching tracks, maps, levels, layout |
-| Implementer | factory-implementer | big approved plans (else the orchestrator implements) |
+| Game designer | factory-game-designer | player-facing requests, `/factory new` (mechanics, numbers, feedback, fit) |
+| Level design architect | factory-level-architect | tracks, maps, levels, layout |
+| Technical architect / planner | factory-architect | every propose/revise; folds the briefs into one plan |
+| Release engineer (plan mode) | factory-release-engineer | CI, builds, packaging, Steam depots, harness |
+
+Building:
+
+| Role | Agent | When |
+|---|---|---|
+| Implementer (gameplay, netcode, tools) | factory-implementer | big approved plans (else the orchestrator implements) |
+| Release engineer (implement mode) | factory-release-engineer | infra/deploy work in approved plans |
+| 3D artist | model-factory skill + model-judge | new or adapted 3D assets (`reference/assets.md`) |
+| Graphics engineer (plan + implement) | factory-graphics-engineer | shaders (WGSL/WESL), compute, render graph, GPU cost, RT/raster fallbacks |
+| VFX artist (plan mode) | factory-vfx-artist | particles, shaders, post FX, juice: anatomy, budgets, evidence plan |
+| Audio designer (plan mode) | factory-audio-designer | music, SFX, voice: source or make, mix spec |
+
+Review panel (judges):
+
+| Role | Agent | When |
+|---|---|---|
 | Code reviewer | factory-code-reviewer | every panel |
 | Play tester | factory-playtester | every panel (smoke + logs) |
-| Visual judge | factory-visual-judge | visuals, UI, HUD, models, effects, camera |
+| Visual judge | factory-visual-judge | models, effects, camera, lighting, art style |
+| UX/UI judge | factory-ux-judge | menus, HUD, onboarding, prompts, accessibility |
+| Controls and ergonomics judge | factory-controls-judge | input bindings, gamepad/keyboard feel, prompts, Steam Deck |
 | Balance judge | factory-balance-judge | stats, items, AI, economy, physics feel |
 | Fun judge | factory-fun-judge | player-facing gameplay changes |
 | Level design critic | factory-level-critic | level/track/map changes |
 | Performance judge | factory-perf-judge | rendering, sim, spawning, assets, anything per-frame |
-| Networking checker | factory-net-judge | anything replicated, net code, wire/save formats |
+| Networking checker | factory-net-judge | multiplayer only: anything replicated, net code, wire/save formats |
+| Graphics judge | factory-graphics-engineer (judge mode) | shader/render correctness, GPU cost, hitches, portability |
+| VFX judge | factory-vfx-artist (judge mode) | particles, shaders, post FX, juice from slow-motion shots + perf |
+| Audio judge | factory-audio-designer (judge mode) | sounds, music, mix, audio licensing |
+| Release engineer (judge mode) | factory-release-engineer | Cargo features, build.rs, CI, packaging, redistributables |
 | Improvement suggester | factory-suggester | after delivery, `suggest` |
+
+Netcode and deployment know-how live in the implementer and release engineer; the net judge and release engineer review them.
 
 **Agent fallback:** agents installed during a running session only load in new sessions. If `subagent_type: "factory-<role>"`
 is not found, use `general-purpose` and paste the full body of `~/.claude/agents/factory-<role>.md` at the top of the prompt.

@@ -112,6 +112,16 @@
     "note": "Calibrated 2026-12-17 on the main-branch debug build, 90 s HORSE_WATCH run: avg 174 fps, p05 124, worst p95 47 ms. Budgets are for the debug build on the dev PC in a hidden 1600x900 window. Compare against the baseline exe from the same session; absolute numbers move with whatever else the machine is doing."
   },
 
+  "audio": {
+    "music_dir": "assets/music",
+    "sfx_dir": "assets/sfx",
+    "voice_dir": "assets/voice",
+    "event_log_flag": "HORSE_SNDLOG=1",
+    "targets": "music levelled to one volume (README); aim -16 to -18 LUFS music, SFX peaks < -1 dBTP",
+    "credits": "README.md music / sound effects bullets (CC BY credit must ship with the game)",
+    "notes": "Hoofbeats, drifts, wind, wings are synthesized in code at startup; announcer lines from tools/make_voice*.ps1."
+  },
+
   "assets": {
     "model_factory_session": "38e17ee9-87c6-428c-a1aa-af7000b1809c",
     "import_dir": "assets/models",
@@ -124,7 +134,13 @@
     "always": ["code-reviewer", "playtester"],
     "bars": { "default": 6, "code-reviewer": 7, "net-judge": 8 },
     "hints": {
-      "visual-judge": "anything you can see: models, HUD, menus, effects, camera, lighting",
+      "visual-judge": "models, effects, camera, lighting, art style",
+      "ux-judge": "menus, HUD, onboarding, prompts, callouts, accessibility (menus.rs, hud.rs)",
+      "controls-judge": "bindings, gamepad/keyboard feel, on-screen prompts (pad.rs, input handling in race.rs)",
+      "graphics-engineer": "shaders (src/shaders/*.wesl), materials, post FX passes, Solari RT path (rt.rs) and its raster fallback, GPU cost; perf judge on the same panel",
+      "vfx-artist": "particles, trails, explosions, speed FX, post FX, shaders (gfx.rs, speedfx.rs, race.rs particles, src/shaders/*.wesl); evidence: HORSE_SHOT_EVERY=0.1 slow-motion shots",
+      "audio-designer": "sounds, music, announcer/voice, mix (audio.rs, foley.rs, assets/sfx, assets/music, tools/make_voice*.ps1); evidence: HORSE_SNDLOG=1 logs",
+      "release-engineer": "Cargo.toml features, build.rs, redist, CI, packaging, Steam build scripts",
       "balance-judge": "items, stats, AI, upgrades, economy, pace, hazards",
       "fun-judge": "player-facing gameplay or feel",
       "level-critic": "tracks, maps, shortcuts, props, layout (track.rs, data.rs maps)",

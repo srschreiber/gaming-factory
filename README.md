@@ -17,7 +17,7 @@ Claude Code skills and agents and specialised for games.
 ```powershell
 git clone https://github.com/srschreiber/gaming-factory.git
 cd gaming-factory
-.\install.ps1                      # copies the 2 skills + 13 agents into ~/.claude (backs up anything it replaces)
+.\install.ps1                      # copies the 2 skills + 20 agents into ~/.claude (backs up anything it replaces)
 .\install.ps1 -Labels -Repo you/yourgame   # once per game repo: creates the factory:* labels
 ```
 
@@ -56,21 +56,30 @@ Plain words work too ("approve #12", "revise #12 to …").
 
 ## The team
 
+A whole game studio, 19 agents plus the 3D model factory:
+
 | Agent | Role |
 |---|---|
-| factory-architect | plans; researches the code, past issues and the web |
-| factory-level-architect | lays out tracks/maps/levels for plans that touch them |
-| factory-implementer | implements large approved plans in the worktree |
+| factory-game-designer | designs mechanics, tuning numbers, feedback and fit with your pillars |
+| factory-level-architect | lays out tracks, maps and levels |
+| factory-graphics-engineer | GPU programming: WGSL/WESL shaders, compute, render graph, GPU cost and portability (plans, builds and judges) |
+| factory-vfx-artist | particles, shaders, post FX and juice (screen shake, hit-stop), with frame budgets (also judges effects) |
+| factory-audio-designer | soundtrack, SFX and voice: finds existing music/sounds or designs them; sets the mix (also judges audio) |
+| factory-architect | technical plan: code, past issues, web research; folds the briefs into one plan |
+| factory-release-engineer | infra and deployment: CI, release builds, packaging, Steam depots (plans, builds and judges) |
+| factory-implementer | gameplay, netcode and tools programmer; implements approved plans in a worktree |
+| model-factory skill + model-judge | 3D artist: sources, adapts or builds Blender models and exports .glb |
 | factory-code-reviewer | correctness, scope, engine-version APIs, compatibility |
 | factory-playtester | autoplay logs: crashes, stuck flow, does the feature actually trigger |
-| factory-visual-judge | the game's own screenshots and contact sheets |
+| factory-visual-judge | models, effects, camera, art style, from the game's own screenshots |
+| factory-ux-judge | menus, HUD, onboarding, prompts, accessibility |
+| factory-controls-judge | input ergonomics: gamepad/keyboard layouts, reach, prompts, remapping, Steam Deck |
 | factory-balance-judge | statistical runs, baseline vs new |
 | factory-fun-judge | agency, clarity, comedy, pacing, fairness against your design pillars |
 | factory-level-critic | flow, readability, risk/reward of built levels |
 | factory-perf-judge | fps / frame-time budgets and A/B regression vs baseline |
-| factory-net-judge | host+client run in sync, protocol VERSION bumps |
-| factory-suggester | follow-up issues from the judges' notes |
-| model-judge | grades 3D assets from turntables, animation sheets and metrics (model factory) |
+| factory-net-judge | multiplayer: host+client run in sync, protocol VERSION bumps |
+| factory-suggester | files follow-up issues from the judges' notes |
 
 Judges only read evidence (logs, screenshots, diffs, numbers) and reply with a JSON verdict
 ([reference/judging.md](skills/factory/reference/judging.md)). The orchestrator runs the game, never the judges.
