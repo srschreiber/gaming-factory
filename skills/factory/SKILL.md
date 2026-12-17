@@ -142,5 +142,8 @@ reuse, then free CC0/CC-BY downloads, then paid models the user buys, then build
 | Networking checker | factory-net-judge | anything replicated, net code, wire/save formats |
 | Improvement suggester | factory-suggester | after delivery, `suggest` |
 
+**Agent fallback:** agents installed during a running session only load in new sessions. If `subagent_type: "factory-<role>"`
+is not found, use `general-purpose` and paste the full body of `~/.claude/agents/factory-<role>.md` at the top of the prompt.
+
 The plan names the panel; you may add judges when the diff turns out to touch their area. You may never drop a judge
 the plan named without saying so on the issue.
