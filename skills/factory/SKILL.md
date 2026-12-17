@@ -27,9 +27,14 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
 
 1. **Find the project.** Walk up from the cwd (or the path the user named) to the folder with `.factory/config.json`.
    None? Offer `init`. Read the config fully; it overrides every default in this skill. Expand path tokens: `{home}` = $HOME, `{root}`, `{wt}`, `{exe}`, `{out}`, `{skill}` (see reference/config.md).
-2. **GitHub CLI.** `gh auth status`. If `gh` is missing or signed out, stop and tell the user to run
-   `winget install --id GitHub.cli` then `gh auth login` themselves. Never read, ask for, paste or reuse tokens or git credentials.
-3. **Hard rules** (plus anything in `config.safety`):
+2. **GitHub CLI.** `gh auth status`. If `gh` is missing or signed out, tell the user to run
+   `winget install --id GitHub.cli` then `gh auth login` themselves, and keep going locally: plans, reports and verdicts
+   go to `<evidence_root>/<project>/drafts/` and `issue-<slug>/` (use a slug until there is an issue number), work happens
+   in worktrees on local branches, and every GitHub write (issues, comments, labels, push, PR) waits and is replayed from
+   the drafts once gh works. Never read, ask for, paste or reuse tokens or git credentials.
+3. **Read what the factory has learned:** the last 30 lines of `LEARNED.md` in the factory source repo
+   (`source_repo` in `~/.factory/factory.json`). Follow it where it updates this skill.
+4. **Hard rules** (plus anything in `config.safety`):
    - The user's `/factory <command>` is the go-ahead for exactly the GitHub writes that command describes (below).
      Anything else (new labels, closing issues, pushing to the default branch, deleting branches) needs a yes in chat.
    - Commits use `config.project.commit_identity` via `git -c user.name=… -c user.email=…`. Never the user's private email.
@@ -122,7 +127,9 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
 11. **Suggest.** Spawn `factory-suggester` with the plan, verdicts and judges' non-blocking notes. Post at most
     `config.limits.max_suggestions` (default 3) new issues labelled `factory`, `factory:suggestion`, after checking for
     duplicates among open factory issues. These are ideas, not plans; the user promotes one with `/factory propose`.
-12. Leave the worktree until the PR is merged; `status` cleans up worktrees whose branches are merged.
+12. **Retro** (`reference/self-improvement.md`): collect what went wrong in the factory itself this run, fix it in the
+    factory source repo (never the hard rules or quality bars), log it in LEARNED.md, and list it in the report.
+13. Leave the worktree until the PR is merged; `status` cleans up worktrees whose branches are merged.
 
 ## 5. Other commands
 
@@ -138,12 +145,20 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
      - `perf`; `balance` if configured; `net` (multiplayer)
      - any `trackcheck`/level dump flags the config lists
      - Copy existing asset lists (models, music, sfx) into `assets.txt`.
+     Put the build and every run into one driver script under the audit folder and start it with
+     `scripts/start-detached.ps1` (check with `-Status`): evidence takes 20-40 min and must outlive shell timeouts.
+     The worktree is a clean checkout, so an untracked `.factory/config.json` is not in it: always pass the config by
+     its absolute path, to scripts and in every agent prompt.
   2. **Specialists, in parallel, audit mode** (`reference/judging.md` "Audit mode"): game designer, level architect,
      level critic, VFX artist, graphics engineer, audio designer, visual judge (models and art; suggests model-factory
      work), UX/UI, controls, balance, fun, perf, net (multiplayer), release engineer, code reviewer (debuggability and
-     code health). Limit to `[areas]` if given.
+     code health). Limit to `[areas]` if given. Start the code-side ones (designer, level architect, audio, graphics,
+     controls, release, code reviewer) while the evidence builds; start the evidence-side ones (VFX, visual, UX, balance,
+     fun, perf, net, play tester, level critic) when the driver prints DONE, with the evidence paths.
   3. **Triage**:
      - merge duplicates and rank by impact × confidence / size
+     - mark collisions: files with uncommitted edits in the main checkout (`git status --porcelain`, read-only) or on
+       other open branches/worktrees belong to work in flight; proposals touching them go after that work lands
      - keep the `harness_gaps` (debuggability.md) as their own proposals: they make every later judge better
      - write `audit.md`: area health scores, strengths to keep, the ranked list
   4. **Show the user** the ranked list (title, why, size, area) and ask which to file. With their yes, post each chosen one
@@ -151,6 +166,8 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
      `/factory propose #N` (the architect then writes the full plan on that issue) or approves several to be planned in turn.
   5. Comment the area health table on a pinned "Factory audit <date>" issue (with the user's yes), so the next audit can
      compare and show progress.
+  6. **Retro** as in step 12: an audit is the best time to find gaps in the factory itself (harness_gaps that apply to every
+     game become factory changes; game-specific ones go to the project config `debug.gaps`).
 - `new <name> singleplayer|multiplayer [pitch]`: scaffold a new Steam game (Rust + Bevy) per `reference/steam-games.md`:
   ask the few things it lists, then post issue #1 "Scaffold" as a normal plan for approval.
 - `init`: inspect a new project (build system, run flags, test tools, net mode), write `.factory/config.json` from

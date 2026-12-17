@@ -55,6 +55,13 @@ foreach ($a in $agents) {
 "agents $($agents.Count) -> $(Join-Path $claude 'agents')"
 if (Test-Path $backup) { "replaced files backed up to $backup" }
 
+# remember where the factory source lives, so the factory can improve itself (reference/self-improvement.md)
+$fdir = Join-Path $HOME ".factory"
+New-Item -ItemType Directory -Force $fdir | Out-Null
+$origin = (git -C $here remote get-url origin 2>$null)
+@{ source_repo = $here; origin = $origin; installed = (Get-Date -Format s); linked = [bool]$Link } | ConvertTo-Json | Set-Content (Join-Path $fdir "factory.json") -Encoding utf8
+"factory source -> $here (recorded in $(Join-Path $fdir 'factory.json'))"
+
 if ($Project) {
     $cfg = Join-Path $Project ".factory\config.json"
     if (Test-Path $cfg) { "project config already exists: $cfg (left as is)" }
@@ -67,6 +74,7 @@ if ($Project) {
 
 # prerequisites
 $gh = Get-Command gh -ErrorAction SilentlyContinue
+if (-not $gh -and (Test-Path "$env:ProgramFiles\GitHub CLI\gh.exe")) { $gh = "$env:ProgramFiles\GitHub CLI\gh.exe"; "NOTE: gh is installed but not on PATH for this shell; open a new terminal." }
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) { "WARNING: git not found. Install Git for Windows: winget install --id Git.Git" }
 if (-not $gh) { "WARNING: GitHub CLI not found. Install it:  winget install --id GitHub.cli   then sign in:  gh auth login" }
 $blender = Get-ChildItem "C:\Program Files\Blender Foundation\*\blender.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1

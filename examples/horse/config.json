@@ -160,7 +160,7 @@
       "visual-judge": "models, effects, camera, lighting, art style",
       "ux-judge": "menus, HUD, onboarding, prompts, callouts, accessibility (menus.rs, hud.rs)",
       "controls-judge": "bindings, gamepad/keyboard feel, on-screen prompts (pad.rs, input handling in race.rs)",
-      "graphics-engineer": "shaders (src/shaders/*.wesl), materials, post FX passes, Solari RT path (rt.rs) and its raster fallback, GPU cost; perf judge on the same panel",
+      "graphics-engineer": "shaders (src/shaders/*.wesl), materials, post FX passes, Solari RT path (rt.rs, not on origin/main as of 2026-12-17) and its raster fallback, GPU cost; perf judge on the same panel",
       "vfx-artist": "particles, trails, explosions, speed FX, post FX, shaders (gfx.rs, speedfx.rs, race.rs particles, src/shaders/*.wesl); evidence: HORSE_SHOT_EVERY=0.1 slow-motion shots",
       "audio-designer": "sounds, music, announcer/voice, mix (audio.rs, foley.rs, assets/sfx, assets/music, tools/make_voice*.ps1); evidence: HORSE_SNDLOG=1 logs",
       "release-engineer": "Cargo.toml features, build.rs, redist, CI, packaging, Steam build scripts",

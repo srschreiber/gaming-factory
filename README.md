@@ -137,6 +137,14 @@ approves only the free downloads it marks. License rules (credits, no paid sourc
 
 Defaults: game code in **Rust** (Bevy), 3D in **Blender**. A project config can override them.
 
+## It improves itself
+
+After every `approve` and `audit` the factory runs a retro: what broke in its own scripts, what the judges missed,
+what you had to correct, which evidence was missing. It fixes the smallest right thing (the game's config, or the
+factory's skills, agents and scripts in this repo), commits it, and adds a line to [LEARNED.md](LEARNED.md), which
+every run reads first. It never loosens its own safety rules or quality bars; those changes are proposed to you
+instead. Details: `skills/factory/reference/self-improvement.md`.
+
 ## Layout
 
 ```
