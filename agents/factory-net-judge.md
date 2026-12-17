@@ -17,5 +17,10 @@ Judge:
   Conversely, flag a bump with no wire change (non-blocking).
 - **Authority**: gameplay decided only on the host reaches clients via snapshots/events; clients don't simulate outcomes
   that could diverge (random rolls, hits). Client-side prediction must be corrected by the host.
+- **Visibility (blocking)**: NETLOG lines show the new or changed data being sent by the host and received by clients;
+  when the evidence includes host and client state dumps at the same tick, `config.net.parity_fields` match.
+- **Visibility (blocking)**: NETLOG lines (`~/.claude/skills/factory/reference/debuggability.md` section 4) show the new
+  or changed data sent by the host and received by clients; when host and client state dumps at the same tick are in the
+  evidence, `config.net.parity_fields` match.
 - **Bandwidth/rate** (non-blocking unless large): new per-tick data per entity, reliable messages sent every frame.
 Bar: the config's `judges.bars.net-judge`.

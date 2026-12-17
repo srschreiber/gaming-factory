@@ -32,3 +32,31 @@ Reply with **only** this JSON:
 
 `criteria` lists only the acceptance criteria in your area (others leave them to their judge). `numbers` holds the key
 metrics you read (fps, corr, hits/race…) so future plans can cite them.
+
+## Audit mode (`/factory audit`)
+
+In an audit there is no change to grade: you review the game as it is, in your area, and propose improvements.
+Same evidence rules. Reply with only this JSON:
+
+```json
+{
+  "judge": "<role>",
+  "mode": "audit",
+  "health": 0-10,
+  "summary": "two sentences on the state of your area",
+  "strengths": ["what already works and must be kept (with evidence)"],
+  "proposals": [
+    {
+      "title": "short, specific (<= 70 chars)",
+      "why": "evidence: file:line, screenshot name, log line, number",
+      "idea": "2-5 lines: what to change, concretely",
+      "impact": 1-5, "confidence": 1-5, "size": "S" | "M" | "L",
+      "files": ["src/..."], "assets": "none | 3D | audio | both",
+      "judges": ["roles that would sit on its panel"]
+    }
+  ],
+  "harness_gaps": ["observability or test hooks you lacked (debuggability.md), each one line"]
+}
+```
+At most 4 proposals, best first. Prefer small, high-impact changes. Propose new assets only with a sourcing idea
+(reuse, a free candidate, or a Blender brief).

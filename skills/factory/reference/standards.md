@@ -13,6 +13,9 @@ A change ships only when every applicable line is true. Judges check these too; 
    `config.net.version` / `config.saves.version` were bumped, and old saves either load or fail with a clear message.
 6. **No secrets, no machine paths** in committed files (except config files that are machine-specific by design and already ignored).
 7. **Readable.** It follows the surrounding code's style and naming; new tuning numbers are named constants with a comment.
+8. **Debuggable** (`reference/debuggability.md`): new events, decisions, fallbacks and net messages log under their
+   subsystem target with key=value fields; new state shows up in state dumps; a test can reach and step through the new
+   situation (control-channel command or scenario flag). Missing harness pieces the change needs are added in the same plan.
 
 ## Gate 2: runs
 8. **Smoke run passes**: `smoke` profile, no fail-pattern hits (panics, crashes), the game ran the full time or exited

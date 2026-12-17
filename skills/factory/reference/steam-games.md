@@ -16,6 +16,8 @@ They are proven in HORSE (`examples/horse/config.json`).
 - `<GAME>_TIMESCALE=<x>`, `<GAME>_SEED=<n>`, and scenario flags (`_MAP`, `_MODE`, `_LEVEL`…) to reach any content directly.
 - Structured result lines (`[game] RESULT …` key=value) at the end of each round/level, for a `tools/critic.ps1` balance report.
 - Test runs at low frame rate unless shots are on (stay out of the user's way).
+- Everything in `reference/debuggability.md`: subsystem log targets, `<GAME>_DEBUG`, the `<GAME>_CONTROL` step/shot/dump
+  channel, state dumps, `<GAME>_NETLOG` (multiplayer), input record/replay, a debug overlay and a crash-log panic hook.
 
 **Steam (feature `steam`; the game must build and run without it)**
 - `steamworks` crate; init **before** the renderer (so the overlay hooks), and fall back cleanly when Steam isn't running

@@ -25,6 +25,8 @@ Then plan:
 - **Acceptance criteria** are measurable: a log line that must appear, a number with a threshold from a named profile,
   or something visible in screenshots ("item icon visible in the HUD slot in shots_sheet.png"). 2–6 of them.
 - **Panel**: `judges.always` plus the judges whose `judges.hints` match, each with a one-line reason.
+- **Debuggability**: list the log lines (target, event, fields), state-dump fields and control/scenario hooks the change
+  adds, per `~/.claude/skills/factory/reference/debuggability.md`, and use them in the test plan and acceptance criteria.
 - **Risks**: performance, networking (does a client see/hear it? VERSION bump?), saves, balance side effects, files other
   sessions are editing (config `safety`), and anything you're unsure of.
 - **Language**: game code in Rust unless the config says otherwise; new tools/test hooks in the game's own language

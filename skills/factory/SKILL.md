@@ -1,7 +1,7 @@
 ---
 name: factory
 description: Game development software factory. Turns a plain-words feature request into a reviewed GitHub-issue plan, and after the user approves it, implements it in an isolated worktree, gates it on build/tests/automated play runs, has a panel of judge agents (code, play test, visual, balance, fun, level design, performance, networking) review it, iterates until they pass, then opens a PR and reports on the issue. Works on any game project that has a .factory/config.json, and can scaffold a new single-player or multiplayer Steam game in Rust/Bevy (/factory new). Use when the user says /factory, "propose", "approve #N", "revise #N", asks the factory/team/judges to plan, build, review or audit a game change, or wants follow-up suggestions filed.
-argument-hint: "propose <request> | revise <N> <changes> | approve <N> | status [N] | judge [N|main] | suggest | init | new <name> singleplayer|multiplayer"
+argument-hint: "propose <request> | revise <N> <changes> | approve <N> | status [N] | judge [N|main] | audit [areas] | suggest | init | new <name> singleplayer|multiplayer"
 ---
 
 # Game Factory
@@ -36,7 +36,9 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
      Never commit secrets (.env, keys, tokens, `*.pem`, credentials); check `git diff --cached --name-only` before every commit.
    - **Never touch the main checkout's working tree** (other sessions may be editing it): no edits, stash, reset,
      checkout or branch switches there. All work happens in a git worktree under `config.paths.worktree_root`.
-   - Game runs only through `SKILL_DIR/scripts/run-game.ps1` / `net-test.ps1`: hidden, muted, BelowNormal priority,
+   - Game runs only through the factory scripts, preferably `SKILL_DIR/scripts/run-profile.ps1 -Config <cfg> -Profile <name>
+     -Out <dir> [-Exe <exe>] [-Wt <worktree>] [-Extra "K=V"]` (also `run-game.ps1`, `net-test.ps1`, `game-control.ps1`
+     for stepping, shots and dumps): hidden, muted, BelowNormal priority,
      and only the PIDs those scripts started are ever stopped. Never `Stop-Process -Name`, never `taskkill /im`.
      Never screenshot the user's screen; judges look only at the game's own screenshot output.
    - Builds use the config's separate target dir (`config.build.env`) so the user's own exe is never overwritten or locked.
@@ -56,7 +58,7 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
   The final report ends with a **Lessons** list (what surprised us, what the judges kept catching, numbers worth keeping),
   because future plans read it.
 
-## 2. `propose <request>`
+## 2. `propose <request>` or `propose #N` (promote a suggestion issue)
 
 1. Context sweep (§1). If the request is ambiguous in a way that changes the plan, ask ONE round of questions; else assume and say so in the plan.
 2. **Design first** (in parallel, one message): for anything player-facing spawn `factory-game-designer`; for level/track/map
@@ -70,7 +72,8 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
    **which judges** sit on the panel and **asset briefs** if new 3D assets are needed.
 3. Check the plan yourself: acceptance criteria are measurable (a log line, a number, something visible in a screenshot),
    the test plan uses real config profiles, files listed exist, risks include networking/save compatibility when relevant.
-4. Post it: write the body to `<evidence_root>/<project>/drafts/<slug>.md`, then
+4. Post it (for `propose #N`: replace that issue's body with the plan, keeping the original idea quoted under Request,
+   and swap `factory:suggestion` for `factory:proposed`): write the body to `<evidence_root>/<project>/drafts/<slug>.md`, then
    `gh issue create -R <repo> --title "<short title>" --body-file <file> --label factory --label factory:proposed`.
 5. Tell the user: the issue link, a 4–6 line summary, and how to answer: `/factory approve N` or `/factory revise N: …`.
    **Do not implement.**
@@ -128,6 +131,26 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
 - `judge [N|main]`: Gates 2–3 only, no code changes: on issue N's worktree, or on a fresh worktree of the default branch for
   an audit. Post the verdict table on issue N (or show it in chat for `main`).
 - `suggest`: run `smoke` + `shots` on the default branch, the play tester and fun judge, then the suggester (as in step 11).
+- `audit [areas]`: turn the whole studio on the game as it is and improve it where it can.
+  1. **Evidence**, into `<evidence_root>/<project>/audit-<date>/`, from the default branch's exe (say which build):
+     - `smoke` with the sound-event log flag
+     - `shots` + contact sheet, plus a slow-motion effects run (fast shot interval, item/effect-forcing flags) + its sheet
+     - `perf`; `balance` if configured; `net` (multiplayer)
+     - any `trackcheck`/level dump flags the config lists
+     - Copy existing asset lists (models, music, sfx) into `assets.txt`.
+  2. **Specialists, in parallel, audit mode** (`reference/judging.md` "Audit mode"): game designer, level architect,
+     level critic, VFX artist, graphics engineer, audio designer, visual judge (models and art; suggests model-factory
+     work), UX/UI, controls, balance, fun, perf, net (multiplayer), release engineer, code reviewer (debuggability and
+     code health). Limit to `[areas]` if given.
+  3. **Triage**:
+     - merge duplicates and rank by impact × confidence / size
+     - keep the `harness_gaps` (debuggability.md) as their own proposals: they make every later judge better
+     - write `audit.md`: area health scores, strengths to keep, the ranked list
+  4. **Show the user** the ranked list (title, why, size, area) and ask which to file. With their yes, post each chosen one
+     as `factory` + `factory:suggestion` issue, using the audit evidence as its "Why". The user promotes one with
+     `/factory propose #N` (the architect then writes the full plan on that issue) or approves several to be planned in turn.
+  5. Comment the area health table on a pinned "Factory audit <date>" issue (with the user's yes), so the next audit can
+     compare and show progress.
 - `new <name> singleplayer|multiplayer [pitch]`: scaffold a new Steam game (Rust + Bevy) per `reference/steam-games.md`:
   ask the few things it lists, then post issue #1 "Scaffold" as a normal plan for approval.
 - `init`: inspect a new project (build system, run flags, test tools, net mode), write `.factory/config.json` from

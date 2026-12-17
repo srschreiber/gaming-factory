@@ -32,7 +32,8 @@ Start from `templates/config.example.json`; `/factory init` fills it in by readi
 | `run.fps_regex / worst_regex` | How to read frame rate / worst frame from logs |
 | `run.flags_doc` | Where the game's test flags are documented, so plans can pick scenarios |
 | `run.profiles.<name>` | `{what, secs, env[]}` for run-game.ps1, or `{what, command, secs}` for a project tool. Standard names: `smoke`, `shots`, `perf`, `balance` |
-| `net.*` | Host/client env, `pairs` ("name\|hostRegex\|clientRegex"), `must_see` ("side\|regex"), `fail_patterns`, `preflight`, `version {file, regex}`, `wire_paths`, `rule`. Omit `net` for single-player games |
+| `net.*` | Host/client env, `parity_fields` (state-dump fields host and client must agree on at the same tick), `pairs` ("name\|hostRegex\|clientRegex"), `must_see` ("side\|regex"), `fail_patterns`, `preflight`, `version {file, regex}`, `wire_paths`, `rule`. Omit `net` for single-player games |
+| `debug` | `{log_env, debug_flag, control_flag, netlog_flag, record_flag, replay_flag, dump_flag, overlay_key, existing[], gaps[]}`: the game's debuggability hooks (reference/debuggability.md); `gaps` lists what is missing so plans add it |
 | `saves.*` | Save file locations and the compatibility rule |
 | `perf.budgets` | `fps_avg_min`, `fps_p05_min`, `worst_ms_p95_max` for the configured build |
 | `perf.max_regression_pct` | Allowed slowdown vs the baseline exe |

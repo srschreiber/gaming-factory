@@ -1,0 +1,52 @@
+# Game Factory: drive a running game step by step through its control channel (reference/debuggability.md section 2).
+#
+# Start the game with run-game.ps1 -NoWait and env <GAME>_CONTROL=<dir>, then:
+#   game-control.ps1 -Dir <dir> -Commands "pause","step 30","shot after_30","dump after_30"
+#   game-control.ps1 -Dir <dir> -File steps.txt          # one command per line, '#' comments
+#   game-control.ps1 -Dir <dir> -Commands "quit" -PidFile <out>\<tag>.pid   # quit; stop that PID only if it hangs
+#
+# Several -Dir values (host and client) get each command in turn, so both sides stay on the same tick.
+# Prints one JSON object per command: { dir, seq, cmd, ok, reply, ms }. Never touches processes other than -PidFile's.
+param(
+    [Parameter(Mandatory)][string[]]$Dir,
+    [string[]]$Commands = @(),
+    [string]$File,
+    [int]$TimeoutSecs = 30,
+    [string[]]$PidFile = @()
+)
+$ErrorActionPreference = "Stop"
+if ($File) { $Commands += @(Get-Content $File | Where-Object { $_.Trim() -and -not $_.TrimStart().StartsWith('#') }) }
+$seq = [int](Get-Date -UFormat %s) % 100000
+$results = @()
+foreach ($c in $Commands) {
+    foreach ($d in $Dir) {
+        $seq++
+        New-Item -ItemType Directory -Force $d | Out-Null
+        $ack = Join-Path $d "ack.txt"
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        Add-Content (Join-Path $d "cmd.txt") "$seq $c" -Encoding utf8
+        $reply = $null
+        while ($sw.Elapsed.TotalSeconds -lt $TimeoutSecs) {
+            if (Test-Path $ack) {
+                $line = Get-Content $ack -ErrorAction SilentlyContinue | Where-Object { $_ -match "^$seq " } | Select-Object -Last 1
+                if ($line) { $reply = [string]$line; break }
+            }
+            Start-Sleep -Milliseconds 50
+        }
+        $ok = $reply -and $reply -match "^$seq ok"
+        $r = [ordered]@{ dir = $d; seq = $seq; cmd = $c; ok = [bool]$ok; reply = $(if ($reply) { $reply } else { "timeout after ${TimeoutSecs}s" }); ms = [int]$sw.Elapsed.TotalMilliseconds }
+        $results += $r
+        $r | ConvertTo-Json -Compress
+        if (-not $reply) { break }
+    }
+}
+# after quit: give the game a moment, then stop only the PIDs we were told about
+if ($Commands -contains "quit" -and $PidFile) {
+    Start-Sleep 3
+    foreach ($pf in $PidFile) {
+        if (Test-Path $pf) {
+            $id = [int](Get-Content $pf)
+            if (Get-Process -Id $id -ErrorAction SilentlyContinue) { Stop-Process -Id $id -Force; "{""stopped_pid"": $id}" }
+        }
+    }
+}

@@ -95,9 +95,32 @@
     "pairs": ["races started|net: starting race (\\d+)|net: host started race (\\d+)"],
     "must_see": ["host|net: hosting on", "host|joined as slot", "client|net: joined as slot"],
     "fail_patterns": ["panicked at", "version mismatch", "race already in progress", "lobby full"],
+    "parity_fields": ["state", "race_index", "horses[].name", "horses[].place", "horses[].lap", "horses[].pos (within 1.5 m)", "horses[].hp (within 1)", "items on track"],
     "version": { "file": "src/net.rs", "regex": "const VERSION: u32 = (\\d+);" },
     "wire_paths": ["src/net.rs", "src/race.rs (replication code at the bottom)", "any type with #[derive(Serialize, Deserialize)] reachable from ClientMsg / ServerMsg / snapshots"],
     "rule": "Any change to a serialized message, snapshot or replicated field bumps VERSION by 1. Gameplay that only the host simulates must still reach clients through the snapshot or an event."
+  },
+
+  "debug": {
+    "log_env": "RUST_LOG (Bevy LogPlugin); game events print as [horse] … lines via println!",
+    "existing": [
+      "HORSE_WATCH=1: once-a-second player line (fps, worst frame, place, speed, state) + screen changes",
+      "HORSE_SNDLOG=1: every sound event (online parity of what players hear)",
+      "HORSE_SHOTS + HORSE_SHOT_EVERY / HORSE_SHOT_AFTER: screenshots and slow-motion sequences",
+      "HORSE_TRACKCHECK: track/shortcut geometry lines",
+      "HORSE_TIMESCALE, HORSE_MAP, HORSE_MODE, HORSE_BREED, HORSE_FORM, HORSE_ITEM_CYCLE, HORSE_ICONS, HORSE_PAD, HORSE_PROPCAM: scenario flags",
+      "RESULT lines per horse per race (critic.ps1)"
+    ],
+    "gaps": [
+      "no subsystem log targets or HORSE_DEBUG level switch (println! everywhere)",
+      "no HORSE_CONTROL step/shot/dump channel (pause, step N ticks, screenshot on demand)",
+      "no state dump JSON (host/client diff)",
+      "no HORSE_NETLOG of each message sent/received, no per-second net stats line",
+      "no input record/replay",
+      "no debug overlay (AI targets, hitboxes, net stats)",
+      "no panic hook crash log"
+    ],
+    "note": "Filling these touches main.rs and net.rs, which another session is editing: plan it as its own issue after that work lands."
   },
 
   "saves": {

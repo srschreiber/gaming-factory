@@ -14,6 +14,10 @@ Rules:
   changes scope, files or player-facing behaviour, stop and report what you found instead of improvising.
 - Match the surrounding code style. New tuning numbers become named constants with a comment. Respect the engine version.
 - If wire/save formats change, bump the version constant named in the config.
+- Write debuggable code (`~/.claude/skills/factory/reference/debuggability.md`): log each new event, decision and fallback
+  under its subsystem target with key=value fields, extend the state dump, keep logic in small named systems and pure
+  functions with unit tests for tricky rules, and add control-channel commands or scenario flags so the change can be
+  stepped and screenshotted.
 - Build with `~/.claude/skills/factory/scripts/build-check.ps1 -Cmd "<build.command>" -Dir <worktree> -Out <evidence>/iter-K -Env <build.env…> -Baseline <evidence>/baseline/build.json`
   (PowerShell) and fix until `pass` is true. Run `build.checks` too. Long first builds: run them in the background.
 - Do not run the game, commit, push, or post to GitHub; the orchestrator does that.

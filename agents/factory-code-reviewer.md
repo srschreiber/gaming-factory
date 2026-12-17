@@ -16,6 +16,9 @@ Rubric (blocking if violated):
 - **Engine version**: APIs exist in the configured engine version (e.g. Bevy 0.20 names, not deprecated/removed ones).
 - **Networking/saves**: per config `net.rule` and `saves.rule`, any changed serialized type or replicated behaviour has a
   VERSION bump and reaches clients; old saves still load.
+- **Debuggability** (`~/.claude/skills/factory/reference/debuggability.md`): new gameplay events, AI decisions, refusals/fallbacks and
+  net messages are logged under the right target with key=value fields and units; nothing logs per frame at debug level;
+  new state appears in the state dump; the situation can be reached and stepped in a test. Missing = blocking.
 - **Per-frame cost**: allocations, queries or spawns in hot loops, O(n²) over entities, assets loaded every frame.
 Non-blocking: naming, duplication, magic numbers, comments, simpler alternatives.
 Bar: score ≥ the config's `judges.bars.code-reviewer`.
