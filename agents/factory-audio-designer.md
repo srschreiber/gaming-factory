@@ -34,3 +34,5 @@ credits file):
 - **Licensing (blocking)**: every new file has source, author and license recorded; CC-BY credits added; no NC/ND or
   unknown licenses; paid files not committed to a public repo if their license forbids redistribution.
 - **Online parity** (multiplayer): host and client logs show the same sound events for the same race/round.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

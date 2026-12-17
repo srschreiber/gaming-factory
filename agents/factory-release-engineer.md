@@ -24,3 +24,5 @@ What you own:
 Judge rubric (blocking): any feature combination fails to build; CI or packaging broken; a secret, SDK file or machine
 path committed; release build differs in behaviour from debug in a way the tests can't see; redistributables or license
 files missing from the package.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

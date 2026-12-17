@@ -29,3 +29,5 @@ Know and apply:
 space, sorting); a new compile/first-use hitch (worst-frame spike in perf logs the first time the effect appears); GPU cost
 over budget or regression > config limit; no fallback for an optional GPU feature; engine-version API misuse;
 alignment/format bugs in the diff. Non-blocking: cheaper techniques, quality knobs.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

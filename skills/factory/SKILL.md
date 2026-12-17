@@ -34,6 +34,8 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
    the drafts once gh works. Never read, ask for, paste or reuse tokens or git credentials.
 3. **Read what the factory has learned:** the last 30 lines of `LEARNED.md` in the factory source repo
    (`source_repo` in `~/.factory/factory.json`). Follow it where it updates this skill.
+   Save every agent output you will need again (plans, verdicts) to the evidence folder yourself as soon as it arrives:
+   planners and judges are read-only.
 4. **Hard rules** (plus anything in `config.safety`):
    - The user's `/factory <command>` is the go-ahead for exactly the GitHub writes that command describes (below).
      Anything else (new labels, closing issues, pushing to the default branch, deleting branches) needs a yes in chat.
@@ -100,7 +102,8 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
    `<evidence_root>/<project>/issue-<N>/` (`baseline/`, `iter-1/`, `iter-2/`, …).
 2. **Baseline (before any edit).** `build-check.ps1` in the worktree → `baseline/build.json`; copy the built exe to
    `baseline/game.exe` (+ any files `config.run.exe_siblings` lists) if perf or balance judges sit on the panel, and run the
-   baseline perf/balance profiles from it. Judges compare against this, never against memory.
+   baseline perf/balance profiles from it. Judges compare against this, never against memory. If a recent audit ran on
+   the same base commit, reuse its build.json and runs as the baseline instead of rebuilding.
 3. **Assets** (only if the plan has asset briefs): follow `reference/assets.md`. The first contact with the model-factory
    session in a conversation needs the user's yes. Code work continues meanwhile; wire placeholders until the .glb arrives.
 4. **Implement.** Do it yourself, or for a large plan delegate to `factory-implementer` with the plan, worktree path and
@@ -108,7 +111,8 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
    stop: comment on the issue with what you found and options, label `factory:blocked`, ask the user.
 5. **Gate 1, standards** (`reference/standards.md`): build clean vs baseline (no errors, no new warnings), config tests pass,
    format/lint if configured, protocol/save version bump if wire or save formats changed. Fix until green.
-6. **Gate 2, evidence.** Run the config profiles the panel needs, into `iter-K/` (one at a time, unless the config says the
+6. **Gate 2, evidence.** Copy the freshly built exe to `iter-K/game.exe` (+ `exe_siblings`) and run from the copy:
+   issue worktrees share one target dir, so the next build overwrites the exe. Run the config profiles the panel needs, into `iter-K/` (one at a time, unless the config says the
    GPU can take two): always `smoke`; `shots` (+ `contact-sheet.ps1`) for visual, fun or level judges; `balance` for balance;
    `perf` with the same profile on baseline and new exe; `net` for networking. Write `iter-K/diff.patch`
    (`git -C <wt> diff <base>...HEAD` plus uncommitted changes) and `iter-K/evidence.md` listing every file and what produced it.
@@ -124,7 +128,7 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
    `push` → only with the user's yes in this chat. Label `factory:review` (PR) or `factory:done` (merged).
 10. **Report** on the issue with `templates/report.md` (what changed, gates, verdict table, evidence highlights, Lessons),
     and to the user in chat (PR link + 3 lines).
-11. **Suggest.** Spawn `factory-suggester` with the plan, verdicts and judges' non-blocking notes. Post at most
+11. **Suggest.** Spawn `factory-suggester` with the plan, verdicts and judges' non-blocking notes. Post up to
     `config.limits.max_suggestions` (default 3) new issues labelled `factory`, `factory:suggestion`, after checking for
     duplicates among open factory issues. These are ideas, not plans; the user promotes one with `/factory propose`.
 12. **Retro** (`reference/self-improvement.md`): collect what went wrong in the factory itself this run, fix it in the

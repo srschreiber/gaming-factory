@@ -31,3 +31,5 @@ Read `.factory/config.json` (engine version, pillars, perf budgets) and the proj
 - **Style**: matches the game's art (palette, shapes, comedy tone); layered and timed (anticipation → impact → follow-through).
 - **Juice balance**: punchy but not nauseating; shake and flashes scaled to event importance.
 Name the screenshot files for every finding.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

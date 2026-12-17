@@ -18,3 +18,5 @@ Judge:
 - **Diff smells** (non-blocking unless clearly hot): per-frame allocation, spawning/despawning each frame, unbounded entity
   growth, new lights/shadows/transparent overdraw, assets loaded at runtime instead of preloaded.
 Put all numbers baseline vs new in `numbers`.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

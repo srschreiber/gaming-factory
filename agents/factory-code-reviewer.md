@@ -22,3 +22,5 @@ Rubric (blocking if violated):
 - **Per-frame cost**: allocations, queries or spawns in hot loops, O(n²) over entities, assets loaded every frame.
 Non-blocking: naming, duplication, magic numbers, comments, simpler alternatives.
 Bar: score ≥ the config's `judges.bars.code-reviewer`.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

@@ -18,3 +18,5 @@ winning, when losing badly, online with a friend), using what the evidence shows
 - **Pillars**: consistent with every design pillar.
 Blocking only when the change clearly makes play worse or breaks a pillar, with evidence. Ideas to make it more fun go in
 `notes` (the suggester turns the best into follow-up issues).
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

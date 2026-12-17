@@ -24,3 +24,5 @@ Check:
 - **Player experience from the log**: odd values (speeds, HP, timers), long stretches where nothing happens, a horse/player
   that never finishes, repeated identical events that hint at a stuck loop. Non-blocking unless clearly a bug.
 Put run counts (races finished, duration, warn/error counts) in `numbers`.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

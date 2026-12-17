@@ -18,3 +18,5 @@ Rubric:
 - **Regression**: anything that looked better in baseline shots.
 Name the exact screenshot file for every finding. If the change can't be seen in any shot, fail with "missing evidence"
 and say which flags/timing would capture it.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

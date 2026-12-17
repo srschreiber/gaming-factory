@@ -18,3 +18,5 @@ Grade:
 - **Fairness**: hazards telegraphed and avoidable; starting grid not decisive; no spots where AIs or players get stuck (look for
   repeated wall hits/falls at the same place in logs).
 - **Memorability**: does it have an identity (a landmark, a set piece, a joke)? Non-blocking.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

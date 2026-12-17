@@ -18,3 +18,5 @@ Rubric:
 - **Accessibility**: not colour-only signals, colour-blind safe palettes for team/state colours, flashing kept reasonable,
   subtitles/captions for spoken lines if the game has them.
 Name the screenshot for every finding.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

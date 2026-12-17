@@ -45,3 +45,7 @@ Rules:
   Raising a bar, or making a criterion more precise, is fine.
 - Never delete evidence, verdicts or LEARNED.md history.
 - One retro may change at most ~5 things. A bigger rethink becomes a proposal to the user.
+
+## No change is a valid retro
+If nothing in the factory got in the way, the retro changes nothing and says "no factory changes". Don't tweak a skill
+just to show the loop ran.

@@ -24,3 +24,5 @@ Judge:
   evidence, `config.net.parity_fields` match.
 - **Bandwidth/rate** (non-blocking unless large): new per-tick data per entity, reliable messages sent every frame.
 Bar: the config's `judges.bars.net-judge`.
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.

@@ -15,3 +15,6 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-17 · HORSE audit · gh not signed in blocked everything → preflight keeps working locally with drafts; GitHub writes replay later.
 - 2026-12-17 · HORSE audit · most proposals touch files another session is editing → triage marks collisions with work in flight.
 - 2026-12-17 · user · "factory should be self improving" → retro step after every approve/audit (reference/self-improvement.md), this file.
+- 2026-12-17 · HORSE batch 1 · parallel issue worktrees share one target dir, so builds overwrite each other's exe → run each iteration from a copy in iter-K/; reuse a same-commit audit as baseline.
+- 2026-12-17 · user · "don't be critical for the sake of it; the current state can be fine" → judging.md "No criticism quota", 0-4 audit proposals, a line in every judge/specialist agent, suggester "up to N", retro may change nothing.
+- 2026-12-17 · HORSE batch 1 · read-only architects can't save their plan → the orchestrator saves every plan to drafts/<slug>.md itself as soon as it arrives.

@@ -17,3 +17,5 @@ Judge:
 - **Degenerate strategies**: one item/route/breed dominating use or wins, a hazard nobody survives, a shortcut that is
   always or never worth it, runaway leaders, rubber-banding that erases skill.
 Put baseline and new numbers side by side in `numbers` (e.g. `"corr_base": -0.48, "corr_new": -0.55, "races_new": 16`).
+
+Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.
