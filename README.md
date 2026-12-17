@@ -1,0 +1,128 @@
+# gaming-factory
+
+A game development software team for [Claude Code](https://claude.com/claude-code). You ask for a feature in plain words.
+The factory writes a plan as a GitHub issue. You approve or revise it. Then it builds the change in its own git worktree
+and holds it to fixed standards. A panel of judge agents reviews it (code, play testing, visuals, balance, fun, level design,
+performance, networking), and the factory iterates until they pass. It then opens a PR and reports on the issue.
+
+**GitHub issues are the factory's memory.** Plans, revisions, approvals, every iteration's verdicts, and a final
+**Lessons** list all go on the issue. Each new plan starts by reading the related old issues, so the factory gets better
+the more you use it.
+
+The flow is inspired by LangChain's Open SWE (plan → human approval → implement → review → PR), rebuilt as native
+Claude Code skills and agents and specialised for games.
+
+## Install
+
+```powershell
+git clone https://github.com/srschreiber/gaming-factory.git
+cd gaming-factory
+.\install.ps1                      # copies the 2 skills + 13 agents into ~/.claude (backs up anything it replaces)
+.\install.ps1 -Labels -Repo you/yourgame   # once per game repo: creates the factory:* labels
+```
+
+Needs `git` and the GitHub CLI: `winget install --id GitHub.cli`, then `gh auth login` (you sign in, the factory never handles tokens).
+`.\install.ps1 -Link` symlinks instead of copying, so edits in this repo go live. `.\install.ps1 -Uninstall` removes it.
+Scripts are PowerShell (Windows PowerShell 5.1 or `pwsh` 7 on macOS/Linux).
+
+## Point it at a game
+
+Each game gets one file: `<game>/.factory/config.json` (schema: [skills/factory/reference/config.md](skills/factory/reference/config.md)).
+It holds everything project-specific: build command, test-run flags and profiles, how to read fps from logs, the balance tool,
+the host+client net test, protocol version constant, design pillars, asset conventions and the commit identity.
+
+- New game: open Claude Code in the game folder and say `/factory init`. It reads the project and drafts the config for you to check.
+- Example: [examples/horse/config.json](examples/horse/config.json) for HORSE (Rust + Bevy 0.20.1, autoplay env flags, `tools/critic.ps1` balance runs, host/client net test).
+
+For games with no automated play mode, the first factory issue should add one: an autoplay or test flag that plays without
+input, mutes sound, hides the window and prints key events to the log. Every judge depends on it.
+
+## Use it
+
+In Claude Code, opened in the game's folder:
+
+| You say | The factory does |
+|---|---|
+| `/factory propose make the lasso item pull harder` | reads related issues, code (and the web, for state-of-the-art techniques), posts a plan issue labelled `factory:proposed` |
+| `/factory revise 12: keep the rope visual, only change the numbers` | updates the plan (version 2), comments what changed |
+| `/factory approve 12` | implements in a worktree → gates → judge panel → iterate → PR `Closes #12` → final report on #12 → files up to 3 follow-up suggestions |
+| `/factory status` | open factory issues by state; cleans up merged worktrees |
+| `/factory judge 12` / `/factory judge main` | re-runs the tests + panel without changing code (an audit) |
+| `/factory suggest` | play-tests the current main branch and files improvement ideas as `factory:suggestion` issues |
+
+Plain words work too ("approve #12", "revise #12 to …").
+
+## The team
+
+| Agent | Role |
+|---|---|
+| factory-architect | plans; researches the code, past issues and the web |
+| factory-level-architect | lays out tracks/maps/levels for plans that touch them |
+| factory-implementer | implements large approved plans in the worktree |
+| factory-code-reviewer | correctness, scope, engine-version APIs, compatibility |
+| factory-playtester | autoplay logs: crashes, stuck flow, does the feature actually trigger |
+| factory-visual-judge | the game's own screenshots and contact sheets |
+| factory-balance-judge | statistical runs, baseline vs new |
+| factory-fun-judge | agency, clarity, comedy, pacing, fairness against your design pillars |
+| factory-level-critic | flow, readability, risk/reward of built levels |
+| factory-perf-judge | fps / frame-time budgets and A/B regression vs baseline |
+| factory-net-judge | host+client run in sync, protocol VERSION bumps |
+| factory-suggester | follow-up issues from the judges' notes |
+| model-judge | grades 3D assets from turntables, animation sheets and metrics (model factory) |
+
+Judges only read evidence (logs, screenshots, diffs, numbers) and reply with a JSON verdict
+([reference/judging.md](skills/factory/reference/judging.md)). The orchestrator runs the game, never the judges.
+
+## Standards every change must meet
+
+See [reference/standards.md](skills/factory/reference/standards.md). In short:
+- builds clean, no new warnings vs a baseline build of the same branch, checks pass
+- smoke run without panics, and the game's flow markers appear
+- each acceptance criterion has evidence
+- every judge on the panel passes
+- no perf budget broken or regression over 10%
+- net test passes, with a VERSION bump if wire formats changed
+- commit identity from the config, no secrets, PR links the issue
+
+## Safety built in
+
+- Test runs are hidden, muted and at below-normal priority. Only the processes the factory started are stopped (by PID),
+  so a copy of the game you're playing is never killed. The factory never screenshots your screen.
+- Builds go to a separate target dir so your own build is never overwritten.
+- All work happens in `worktree_root/<game>-<N>`; the main checkout (where you or other sessions are editing) is never touched.
+- Pushing to the default branch, new labels and closing issues need your yes in chat; PRs are the default delivery.
+
+## 3D assets: Blender, sourced or built
+
+The repo includes a **model factory** (`skills/model-factory` + the `model-judge` agent). It drives Blender over the
+[Blender MCP](https://github.com/ahujasid/blender-mcp) server through a loop: spec → model → rig/animate → render
+turntables and animation sheets → deterministic gates → independent judge → revise → export `.glb`.
+Setup: [skills/model-factory/references/setup.md](skills/model-factory/references/setup.md).
+
+Assets are **sourced before they are built**, checked in this order:
+1. Reuse something already in the game.
+2. Download a free CC0/CC-BY model (Poly Pizza, Quaternius, Kenney, Poly Haven, Sketchfab…).
+3. Buy one. The plan shows the price, and **you** make the purchase; the factory never pays.
+4. Build it from scratch.
+
+Sourced models are adapted in Blender (`/model-factory improve <file> <goal>`) to the game's scale, pivot, poly budget,
+style, rig and animation names. Plans list every candidate with its link, license, price and size; approving a plan
+approves only the free downloads it marks. License rules (credits, no paid source files in public repos) are in
+[reference/assets.md](skills/factory/reference/assets.md). Long Blender work can run in its own Claude Code session
+(set `assets.model_factory_session`); the factory asks you before contacting another session.
+
+Defaults: game code in **Rust** (Bevy), 3D in **Blender**. A project config can override them.
+
+## Layout
+
+```
+install.ps1                     installer
+skills/factory/SKILL.md         the orchestrator (/factory)
+skills/factory/reference/       config schema, standards, judging protocol, asset hand-off
+skills/factory/templates/       plan, report, example config
+skills/factory/scripts/         run-game, net-test, build-check, summarise-log, contact-sheet (PowerShell)
+skills/model-factory/           Blender asset factory (/model-factory) + its Blender-side scripts
+agents/factory-*.md             the 12 team members
+agents/model-judge.md           the 3D asset judge
+examples/horse/config.json      a real project config
+```

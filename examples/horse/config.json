@@ -1,0 +1,136 @@
+{
+  "_doc": "Game Factory config for HORSE. Schema: ~/.claude/skills/factory/reference/config.md. Tokens: {home} the user home folder, {root} main checkout, {wt} issue worktree, {exe} the exe under test, {out} the current evidence folder, {skill} the factory skill folder.",
+
+  "project": {
+    "name": "horse",
+    "title": "HORSE",
+    "pitch": "Comedy horse-racing roguelike: race, fight with items and pistols, shop between races, online multiplayer.",
+    "repo": "srschreiber/a-bunch-of-horse",
+    "default_branch": "main",
+    "base": "origin/main",
+    "engine": "Rust 2021, Bevy =0.20.1 (WESL shaders), renet 2.0.1 netcode, optional steamworks 0.13",
+    "commit_identity": { "name": "srschreiber", "email": "srschreiber@users.noreply.github.com" }
+  },
+
+  "paths": {
+    "worktree_root": "{home}/.factory/wt",
+    "evidence_root": "{home}/.factory/runs"
+  },
+
+  "context": {
+    "docs": ["README.md", "docs/CRITIC.md"],
+    "module_map": "src/main.rs app setup + test flags; race.rs sim, AI, items, camera, replication (bottom); track.rs procedural tracks; data.rs breeds, upgrades, maps, run state; menus.rs screens; hud.rs; net.rs host-authoritative renet (VERSION const); real.rs glb models; audio.rs; gfx.rs post FX; watch.rs HORSE_WATCH log",
+    "design_pillars": [
+      "Comedy first: slapstick physics, silly items, big readable reactions",
+      "Skill first: skill should decide most races (critic corr(skill, place) about -0.5 to -0.7), luck still lets a weak rider win sometimes",
+      "Readable at speed: the player always knows where to go and what hit them",
+      "Online parity: host-authoritative; everyone sees and hears the same race"
+    ],
+    "research": { "web": true, "note": "Look for current Bevy 0.20 idioms and state-of-the-art techniques; cite sources in the plan. Never put private details in queries." }
+  },
+
+  "build": {
+    "command": "cargo build",
+    "env": ["CARGO_TARGET_DIR={home}/.cargo/targets/horse-factory"],
+    "exe": "{home}/.cargo/targets/horse-factory/debug/horse.exe",
+    "checks": [
+      "cargo check --features steam"
+    ],
+    "warning_regex": "^warning(\\[|:)",
+    "error_regex": "^error(\\[|:)",
+    "notes": "Never build into {home}/.cargo/targets/horse (the user's own exe). The worktree has no .cargo/config.toml (it is git-ignored), so CARGO_TARGET_DIR is what keeps paths short. A first build of a new target dir takes several minutes: run it in the background."
+  },
+
+  "run": {
+    "script": "{skill}/scripts/run-game.ps1",
+    "workdir": "{wt}",
+    "base_env": ["HORSE_AUTOPLAY=1", "HORSE_MUTE=1", "HORSE_NO_STEAM=1", "HORSE_WATCH=1"],
+    "forbidden_env": ["HORSE_SHOW"],
+    "fail_patterns": ["panicked at", "thread '.*' panicked", "version mismatch", "\\bFATAL\\b"],
+    "flow_markers": ["\\[watch\\] screen: Race", "RESULT race=\\d+ place=1 ", "\\[watch\\] screen: Shop"],
+    "fps_regex": "\\[watch\\] .* fps=([\\d.]+)",
+    "worst_regex": "\\[watch\\] .* worst=([\\d.]+)ms",
+    "exe_siblings": [],
+    "flags_doc": "README.md section 'Testing flags': HORSE_MAP=<n> (5 = Cloud Nine), HORSE_MODE=race|elim|dm|chariot, HORSE_BREED=<i>, HORSE_FORM=<n>, HORSE_ITEM_CYCLE=1, HORSE_ICONS=1, HORSE_SHOT_EVERY/HORSE_SHOT_AFTER, HORSE_TIMESCALE, HORSE_PROPCAM, HORSE_SNDLOG=1, HORSE_PAD=1, HORSE_TRACKCHECK",
+    "profiles": {
+      "smoke": {
+        "what": "Autoplay at 3x through races, results and shop. No panics, flow markers present.",
+        "secs": 150,
+        "env": ["HORSE_TIMESCALE=3"]
+      },
+      "shots": {
+        "what": "Real-time autoplay with a screenshot every 3 s (1600x900). Then contact-sheet.ps1 -Dir {out}/shots -OutFile {out}/shots_sheet.png. Plans add HORSE_MAP / HORSE_MODE / HORSE_SHOT_EVERY=0.1 + HORSE_SHOT_AFTER=<s> for slow-motion sequences.",
+        "secs": 120,
+        "env": ["HORSE_SHOTS={out}/shots", "HORSE_SHOT_EVERY=3"]
+      },
+      "perf": {
+        "what": "Uncapped frame rate (HORSE_SHOTS forces continuous updates; shots every 30 s so capture cost is negligible). Same profile on baseline and new exe, one after the other, never at the same time.",
+        "secs": 120,
+        "env": ["HORSE_SHOTS={out}/perfshots", "HORSE_SHOT_EVERY=30", "HORSE_MAP=5"]
+      },
+      "balance": {
+        "what": "tools/critic.ps1: about 2 races a minute at 4x; reports corr(skill, place), upsets, hazards, item use, hits/race and a Fun check block (OK/FIX lines). It hides, mutes and lowers priority itself and only stops its own process.",
+        "command": "powershell -ExecutionPolicy Bypass -File \"{wt}/tools/critic.ps1\" -Minutes 8 -Scale 4 -Out \"{out}/balance\" -Exe \"{exe}\" | Out-File -Encoding utf8 \"{out}/balance/report.txt\"",
+        "secs": 480
+      }
+    }
+  },
+
+  "net": {
+    "script": "{skill}/scripts/net-test.ps1",
+    "preflight": "UDP port 5757 must be free: if (Get-NetUDPEndpoint -LocalPort 5757 -ErrorAction SilentlyContinue) the user may be hosting a real game: skip the net test and ask.",
+    "secs": 240,
+    "host_env": ["HORSE_AUTOPLAY=1", "HORSE_MUTE=1", "HORSE_NO_STEAM=1", "HORSE_HOST=2", "HORSE_NAME=FactoryHost", "HORSE_SNDLOG=1"],
+    "client_env": ["HORSE_AUTOPLAY=1", "HORSE_MUTE=1", "HORSE_NO_STEAM=1", "HORSE_JOIN=127.0.0.1", "HORSE_NAME=FactoryClient", "HORSE_SNDLOG=1"],
+    "pairs": ["races started|net: starting race (\\d+)|net: host started race (\\d+)"],
+    "must_see": ["host|net: hosting on", "host|joined as slot", "client|net: joined as slot"],
+    "fail_patterns": ["panicked at", "version mismatch", "race already in progress", "lobby full"],
+    "version": { "file": "src/net.rs", "regex": "const VERSION: u32 = (\\d+);" },
+    "wire_paths": ["src/net.rs", "src/race.rs (replication code at the bottom)", "any type with #[derive(Serialize, Deserialize)] reachable from ClientMsg / ServerMsg / snapshots"],
+    "rule": "Any change to a serialized message, snapshot or replicated field bumps VERSION by 1. Gameplay that only the host simulates must still reach clients through the snapshot or an event."
+  },
+
+  "saves": {
+    "paths": ["%APPDATA%/Horse/ (rider look and other settings)"],
+    "rule": "Changing a saved struct must keep old files loading or fall back to defaults without a crash. Test runs must not overwrite the user's real save files: if a change writes saves, tell the judge and back up %APPDATA%/Horse first."
+  },
+
+  "perf": {
+    "build": "debug (opt-level 1, deps at 3)",
+    "budgets": { "fps_avg_min": 120, "fps_p05_min": 80, "worst_ms_p95_max": 60 },
+    "max_regression_pct": 10,
+    "note": "Calibrated 2026-12-17 on the main-branch debug build, 90 s HORSE_WATCH run: avg 174 fps, p05 124, worst p95 47 ms. Budgets are for the debug build on the dev PC in a hidden 1600x900 window. Compare against the baseline exe from the same session; absolute numbers move with whatever else the machine is doing."
+  },
+
+  "assets": {
+    "model_factory_session": "38e17ee9-87c6-428c-a1aa-af7000b1809c",
+    "import_dir": "assets/models",
+    "format": "glb (glTF binary), embedded textures",
+    "conventions": "Match the existing CC0 Quaternius models in assets/models (low-poly, flat-shaded, bright palette). Metres, glTF Y-up (Blender's default glTF export), facing the same way as horse.glb. Animations as named glTF actions (e.g. Gallop, Walk, Death); check src/real.rs for how clips are looked up and what scale/rotation is applied on load.",
+    "credits": "README.md 'Art' bullets: add one line per new asset (author/source/license)."
+  },
+
+  "judges": {
+    "always": ["code-reviewer", "playtester"],
+    "bars": { "default": 6, "code-reviewer": 7, "net-judge": 8 },
+    "hints": {
+      "visual-judge": "anything you can see: models, HUD, menus, effects, camera, lighting",
+      "balance-judge": "items, stats, AI, upgrades, economy, pace, hazards",
+      "fun-judge": "player-facing gameplay or feel",
+      "level-critic": "tracks, maps, shortcuts, props, layout (track.rs, data.rs maps)",
+      "perf-judge": "anything per-frame, spawning, particles, shaders, models, physics",
+      "net-judge": "net.rs, race.rs replication, anything a client must see or hear"
+    }
+  },
+
+  "delivery": { "mode": "pr", "labels": true },
+
+  "limits": { "max_iterations": 4, "max_suggestions": 3, "new_warn_tolerance": 0 },
+
+  "safety": [
+    "The user records their screen: game runs are hidden (never HORSE_SHOW) and muted. Never take screenshots of the user's screen.",
+    "Never stop a horse.exe this factory didn't start (by PID). The user may be playing.",
+    "Other sessions edit the main checkout (currently src/data.rs, src/menus.rs, src/net.rs route-choice/hub work): never edit, stash, reset or switch branches there. Work only in the issue worktree.",
+    "Commit as srschreiber <srschreiber@users.noreply.github.com>. Never commit secrets, tools/*openai* keys, or redist/*.dll."
+  ]
+}

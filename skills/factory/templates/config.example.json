@@ -1,0 +1,53 @@
+{
+  "_doc": "Game Factory config. Schema: ~/.claude/skills/factory/reference/config.md. Delete sections a game doesn't have (net, saves, balance).",
+  "project": {
+    "name": "mygame",
+    "title": "My Game",
+    "pitch": "One line on what the game is.",
+    "repo": "owner/repo",
+    "default_branch": "main",
+    "base": "origin/main",
+    "engine": "e.g. Rust + Bevy 0.20 / Godot 4.4 GDScript / Unity 6 C#",
+    "commit_identity": { "name": "github-user", "email": "github-user@users.noreply.github.com" }
+  },
+  "paths": { "worktree_root": "{home}/.factory/wt", "evidence_root": "{home}/.factory/runs" },
+  "context": {
+    "docs": ["README.md"],
+    "module_map": "file: what it does; …",
+    "design_pillars": ["…"],
+    "research": { "web": true }
+  },
+  "build": {
+    "command": "cargo build",
+    "env": ["CARGO_TARGET_DIR={home}/.cargo/targets/mygame-factory"],
+    "exe": "{home}/.cargo/targets/mygame-factory/debug/mygame.exe",
+    "checks": ["cargo test"],
+    "warning_regex": "^warning(\\[|:)",
+    "error_regex": "^error(\\[|:)"
+  },
+  "run": {
+    "workdir": "{wt}",
+    "base_env": ["MYGAME_AUTOPLAY=1", "MYGAME_MUTE=1"],
+    "forbidden_env": [],
+    "fail_patterns": ["panicked at"],
+    "flow_markers": ["level complete"],
+    "fps_regex": "fps=([\\d.]+)",
+    "worst_regex": "worst=([\\d.]+)ms",
+    "profiles": {
+      "smoke": { "what": "autoplay through the main loop", "secs": 120, "env": [] },
+      "shots": { "what": "screenshots every few seconds", "secs": 120, "env": ["MYGAME_SHOTS={out}/shots"] },
+      "perf": { "what": "uncapped fps, fixed scene", "secs": 120, "env": [] }
+    }
+  },
+  "perf": { "budgets": { "fps_avg_min": 60, "fps_p05_min": 45, "worst_ms_p95_max": 33 }, "max_regression_pct": 10 },
+  "assets": {
+    "model_factory_session": "",
+    "import_dir": "assets/models",
+    "format": "glb",
+    "conventions": "metres, Y-up, …"
+  },
+  "judges": { "always": ["code-reviewer", "playtester"], "bars": { "default": 6 }, "hints": {} },
+  "delivery": { "mode": "pr" },
+  "limits": { "max_iterations": 4, "max_suggestions": 3, "new_warn_tolerance": 0 },
+  "safety": []
+}

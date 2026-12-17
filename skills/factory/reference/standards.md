@@ -1,0 +1,32 @@
+# Implementation standards (the fixed bar)
+
+A change ships only when every applicable line is true. Judges check these too; the orchestrator must not argue a gate away.
+
+## Gate 1: code
+1. **Builds clean.** `config.build.command` exits 0 in the worktree with the config's build env. Zero errors.
+2. **No new warnings.** `build-check.ps1 -Baseline baseline/build.json` reports `new_warnings: []`. Silencing a warning
+   with an `allow`/pragma counts as a new warning unless the plan says why.
+3. **Checks pass.** Every command in `config.build.checks` (tests, `cargo check --features …`, lints) exits 0.
+4. **Stays in scope.** The diff touches the files the plan named, plus small, obviously needed neighbours. Anything else is
+   listed in the iteration comment with a reason.
+5. **Compatibility.** If a wire format, network message, replicated state or save file changed, the version constant(s) in
+   `config.net.version` / `config.saves.version` were bumped, and old saves either load or fail with a clear message.
+6. **No secrets, no machine paths** in committed files (except config files that are machine-specific by design and already ignored).
+7. **Readable.** It follows the surrounding code's style and naming; new tuning numbers are named constants with a comment.
+
+## Gate 2: runs
+8. **Smoke run passes**: `smoke` profile, no fail-pattern hits (panics, crashes), the game ran the full time or exited
+   cleanly at its own end, the expected flow markers appear (`config.run.flow_markers`).
+9. **No new log noise**: WARN/ERROR counts not higher than baseline by more than `config.limits.new_warn_tolerance` (default 0)
+   unless the plan explains them.
+10. **Acceptance evidence exists**: each acceptance criterion in the plan maps to a log line, number or screenshot in `evidence.md`.
+
+## Gate 3: panel
+11. Every judge on the panel returns `pass`, or `fail` with only non-blocking items left (written on the issue as follow-ups).
+12. Performance: no budget broken (`config.perf.budgets`) and no regression beyond `config.perf.max_regression_pct` vs baseline.
+13. Networking (if on the panel): `net-test.ps1` passes and both sides reach the same races/rounds.
+
+## Delivery
+14. One commit per iteration is fine; final history is squashed only if the config asks. Message `<title> (#N)`, body ends `Refs #N`.
+15. PR body: summary, `Closes #N`, gate results, the verdict table, and how to try it by hand.
+16. The issue gets the final report with **Lessons**.
