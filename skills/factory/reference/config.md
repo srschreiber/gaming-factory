@@ -10,6 +10,8 @@ Start from `templates/config.example.json`; `/factory init` fills it in by readi
 | `project.name / title / pitch` | Slug for folders, display name, one-line pitch the judges get |
 | `project.repo` | `owner/name` for `gh -R` |
 | `project.default_branch`, `project.base` | PR target, and what new worktrees branch from (e.g. `origin/main`) |
+| `project.mode` | `singleplayer` or `multiplayer` (decides the net judge, net gates and what `/factory new` scaffolds) |
+| `steam` | `{enabled, feature, dev_app_id, app_id, features: [lobbies, invites, achievements, cloud_saves, rich_presence, steam_input]}`; see reference/steam-games.md |
 | `project.engine` | Language/engine/versions: the architect and reviewer must respect it (API versions matter) |
 | `project.commit_identity` | `{name, email}` used for every commit (use a noreply address) |
 | `paths.worktree_root` | Where issue worktrees go. Keep it short on Windows (260-char paths) |

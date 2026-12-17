@@ -8,6 +8,7 @@
     "repo": "srschreiber/a-bunch-of-horse",
     "default_branch": "main",
     "base": "origin/main",
+    "mode": "multiplayer",
     "engine": "Rust 2021, Bevy =0.20.1 (WESL shaders), renet 2.0.1 netcode, optional steamworks 0.13",
     "commit_identity": { "name": "srschreiber", "email": "srschreiber@users.noreply.github.com" }
   },
@@ -74,6 +75,15 @@
         "secs": 480
       }
     }
+  },
+
+  "steam": {
+    "enabled": true,
+    "feature": "steam",
+    "dev_app_id": 480,
+    "app_id": null,
+    "features": ["lobbies", "invites", "rich_presence", "steam_networking"],
+    "notes": "src/steam.rs + transport enum in net.rs; init before App::new; HORSE_NO_STEAM falls back to direct IP; build.rs copies redist/steam_api64.dll (git-ignored). Friend-join is unverified (needs a second account on a second PC)."
   },
 
   "net": {

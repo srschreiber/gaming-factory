@@ -7,6 +7,7 @@
     "repo": "owner/repo",
     "default_branch": "main",
     "base": "origin/main",
+    "mode": "singleplayer",
     "engine": "e.g. Rust + Bevy 0.20 / Godot 4.4 GDScript / Unity 6 C#",
     "commit_identity": { "name": "github-user", "email": "github-user@users.noreply.github.com" }
   },
@@ -39,6 +40,7 @@
       "perf": { "what": "uncapped fps, fixed scene", "secs": 120, "env": [] }
     }
   },
+  "steam": { "enabled": true, "feature": "steam", "dev_app_id": 480, "app_id": null, "features": ["achievements", "cloud_saves", "rich_presence", "steam_input"] },
   "perf": { "budgets": { "fps_avg_min": 60, "fps_p05_min": 45, "worst_ms_p95_max": 33 }, "max_regression_pct": 10 },
   "assets": {
     "model_factory_session": "",

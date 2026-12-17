@@ -48,6 +48,8 @@ In Claude Code, opened in the game's folder:
 | `/factory approve 12` | implements in a worktree → gates → judge panel → iterate → PR `Closes #12` → final report on #12 → files up to 3 follow-up suggestions |
 | `/factory status` | open factory issues by state; cleans up merged worktrees |
 | `/factory judge 12` / `/factory judge main` | re-runs the tests + panel without changing code (an audit) |
+| `/factory new mygame singleplayer` (or `multiplayer`) | scaffolds a new Rust/Bevy Steam game with the test harness built in, as issue #1 for your approval |
+| `/factory new mygame singleplayer` (or `multiplayer`) | scaffolds a new Rust/Bevy Steam game with the test harness built in, posted as issue 1 for your approval |
 | `/factory suggest` | play-tests the current main branch and files improvement ideas as `factory:suggestion` issues |
 
 Plain words work too ("approve #12", "revise #12 to …").
@@ -72,6 +74,19 @@ Plain words work too ("approve #12", "revise #12 to …").
 
 Judges only read evidence (logs, screenshots, diffs, numbers) and reply with a JSON verdict
 ([reference/judging.md](skills/factory/reference/judging.md)). The orchestrator runs the game, never the judges.
+
+## Single-player or multiplayer Steam games
+
+Set `project.mode` to `singleplayer` or `multiplayer` and fill the `steam` section. The factory knows the Steam patterns
+for both, written up in [reference/steam-games.md](skills/factory/reference/steam-games.md):
+- **Both:** steamworks-rs behind a `steam` feature with a no-Steam fallback, dev app 480, the redistributable copied by
+  `build.rs` and never committed, rich presence, gamepad/Steam Deck readiness.
+- **Single-player:** achievements, cloud-save paths, seeded determinism.
+- **Multiplayer:** host-authoritative netcode (direct IP plus Steam lobbies and invites), a protocol `VERSION`, bots,
+  and host/join test flags for the net judge.
+
+Single-player games get no net judge. Uploading builds and the Steamworks partner site stay with you: the factory never
+handles your Steam login.
 
 ## Standards every change must meet
 

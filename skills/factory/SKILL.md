@@ -1,7 +1,7 @@
 ---
 name: factory
-description: Game development software factory. Turns a plain-words feature request into a reviewed GitHub-issue plan, and after the user approves it, implements it in an isolated worktree, gates it on build/tests/automated play runs, has a panel of judge agents (code, play test, visual, balance, fun, level design, performance, networking) review it, iterates until they pass, then opens a PR and reports on the issue. Works on any game project that has a .factory/config.json. Use when the user says /factory, "propose", "approve #N", "revise #N", asks the factory/team/judges to plan, build, review or audit a game change, or wants follow-up suggestions filed.
-argument-hint: "propose <request> | revise <N> <changes> | approve <N> | status [N] | judge [N|main] | suggest | init"
+description: Game development software factory. Turns a plain-words feature request into a reviewed GitHub-issue plan, and after the user approves it, implements it in an isolated worktree, gates it on build/tests/automated play runs, has a panel of judge agents (code, play test, visual, balance, fun, level design, performance, networking) review it, iterates until they pass, then opens a PR and reports on the issue. Works on any game project that has a .factory/config.json, and can scaffold a new single-player or multiplayer Steam game in Rust/Bevy (/factory new). Use when the user says /factory, "propose", "approve #N", "revise #N", asks the factory/team/judges to plan, build, review or audit a game change, or wants follow-up suggestions filed.
+argument-hint: "propose <request> | revise <N> <changes> | approve <N> | status [N] | judge [N|main] | suggest | init | new <name> singleplayer|multiplayer"
 ---
 
 # Game Factory
@@ -20,6 +20,8 @@ Read as needed: `reference/config.md` (config schema), `reference/standards.md` 
 `config.project.engine`), 3D in **Blender** via the bundled `model-factory` skill, and for assets *source before build*:
 reuse, then free CC0/CC-BY downloads, then paid models the user buys, then build. Sourced models are adapted in Blender
 (scale, pivot, budget, style, rig, action names). See `reference/assets.md`.
+Games are **single-player or multiplayer Steam games** (`config.project.mode`); Steam, test-harness and netcode patterns
+for both are in `reference/steam-games.md`. Single-player projects have no net judge and no net gates.
 
 ## 0. Preflight (every command)
 
@@ -121,6 +123,8 @@ reuse, then free CC0/CC-BY downloads, then paid models the user buys, then build
 - `judge [N|main]`: Gates 2–3 only, no code changes: on issue N's worktree, or on a fresh worktree of the default branch for
   an audit. Post the verdict table on issue N (or show it in chat for `main`).
 - `suggest`: run `smoke` + `shots` on the default branch, the play tester and fun judge, then the suggester (as in step 11).
+- `new <name> singleplayer|multiplayer [pitch]`: scaffold a new Steam game (Rust + Bevy) per `reference/steam-games.md`:
+  ask the few things it lists, then post issue #1 "Scaffold" as a normal plan for approval.
 - `init`: inspect a new project (build system, run flags, test tools, net mode), write `.factory/config.json` from
   `templates/config.example.json`, show it to the user, and with their yes create the labels
   (`gh label create <name> --color … --description … -R <repo>`). Don't commit the config without asking.
