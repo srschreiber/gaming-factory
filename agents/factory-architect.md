@@ -31,6 +31,9 @@ Then plan:
   sessions are editing (config `safety`), and anything you're unsure of.
 - **Language**: game code in Rust unless the config says otherwise; new tools/test hooks in the game's own language
   (or PowerShell for harness scripts).
+- **Panel**: size it by "Token budget" in `~/.claude/skills/factory/reference/judging.md`; don't name judges whose area the change doesn't touch.
+- **Lore**: if the change adds names, text, creatures, places or story, say so, name the LORE.md facts it relies on, and
+  list what the `lore` skill must write.
 - **Visual review**: list every visual the player will keep (models, effects, animation, lighting, UI art) for the
   `visual-review` skill, with the options to show and how they are captured; the user approves each one. Placeholders
   are not reviewed: write "none: placeholders only".

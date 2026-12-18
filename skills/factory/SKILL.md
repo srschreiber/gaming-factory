@@ -14,7 +14,8 @@ but native to Claude Code and specialised for games (automated play runs, judges
 Base directory of this skill = `~/.claude/skills/factory` (`SKILL_DIR` below). Agents are in `~/.claude/agents/factory-*.md`.
 Read as needed: `reference/config.md` (config schema), `reference/standards.md` (the fixed bar),
 `reference/judging.md` (verdict format, panel rules), `reference/assets.md` (model-factory hand-off),
-`templates/plan.md`, `templates/report.md`. The `visual-review` skill is how the user approves looks.
+`templates/plan.md`, `templates/report.md`. The `visual-review` skill is how the user approves looks;
+`lore` writes and checks names, text and story; `playtest` turns the user's own play sessions into fixes.
 
 **House defaults** (a project config can override them): game code in **Rust** (Bevy; respect the exact version in
 `config.project.engine`), 3D in **Blender** via the bundled `model-factory` skill, and for assets *source before build*:
@@ -122,7 +123,7 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
    (`git -C <wt> diff <base>...HEAD` plus uncommitted changes) and `iter-K/evidence.md` listing every file and what produced it.
 7. **Gate 3, judge panel.** Spawn every panel judge **in parallel, in one message**, each a fresh subagent
    (`subagent_type: "factory-<judge>"`), passing: issue number, plan text (or path), acceptance criteria, `evidence.md` path,
-   worktree path. Judges read; they never run the game or edit code. Collect their JSON verdicts into `iter-K/verdicts.json`.
+   worktree path. Follow "Token budget" in `reference/judging.md`. Judges read; they never run the game or edit code. Collect their JSON verdicts into `iter-K/verdicts.json`.
 8. **Iterate.** Any `fail` with blocking items → fix, then Gate 1 → 3 again in `iter-K+1` (re-judge only judges that failed
    plus code-reviewer and play tester). Comment a verdict table on the issue every iteration (`templates/report.md`, short form).
    After `config.limits.max_iterations` (default 4) without a full pass, stop, label `factory:blocked`, post the open items, ask the user.
@@ -200,6 +201,8 @@ Building:
 | Implementer (gameplay, netcode, tools) | factory-implementer | big approved plans (else the orchestrator implements) |
 | Release engineer (implement mode) | factory-release-engineer | infra/deploy work in approved plans |
 | 3D artist | model-factory skill + model-judge | new or adapted 3D assets (`reference/assets.md`) |
+| Lore writer and keeper | lore skill (no agent) | any new names, dialogue, creatures, places, relics or story |
+| Playtest host | playtest skill (no agent) | the user or friends play; offer it after a delivery they can play |
 | The user | visual-review skill | picks and tweaks every non-placeholder visual: models, effects, lighting, UI art |
 | Graphics engineer (plan + implement) | factory-graphics-engineer | shaders (WGSL/WESL), compute, render graph, GPU cost, RT/raster fallbacks |
 | VFX artist (plan mode) | factory-vfx-artist | particles, shaders, post FX, juice: anatomy, budgets, evidence plan |

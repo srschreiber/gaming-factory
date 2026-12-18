@@ -36,6 +36,26 @@ Reply with **only** this JSON:
 `criteria` lists only the acceptance criteria in your area (others leave them to their judge). `numbers` holds the key
 metrics you read (fps, corr, hits/race…) so future plans can cite them.
 
+## Token budget
+The user's rule: **use judges when it makes sense. Be conscious of tokens: not stingy, but they are not free.** Before
+spawning one, ask what it could find that the gates, the tests or your own read of the diff would not. A good answer is
+reason enough to spend; no answer means skip it. The same goes for every other agent the factory starts.
+Judging is the largest cost of a run. Save on reading, never on the bar:
+- **Panel fits the change.** Trivial (docs, a text fix, one tuning number): no judges; gates plus your own read, and say so
+  on the issue. Small (one area, no wire or save format, no new visuals): code-reviewer and playtester, plus
+  one judge for the area touched. Medium: add each area it really changes. Large or first of its kind: full panel.
+  Anything replicated always gets the net judge.
+- **The orchestrator writes a brief**, `iter-K/evidence.md`, of at most ~80 lines: what changed, measured numbers, where
+  each proof is (file and line or search term), what is unverified. Re-judging: the diff since the last iteration, the
+  judge's own last verdict and the fix list, not the whole change again.
+- **Judges read in this order:** the brief, the diff of their area, then evidence for each criterion by search or line
+  range. Open a full log, the whole diff or every screenshot only when something doesn't add up, and then do it: a doubt
+  is always worth the tokens. Images: contact sheet first, then single shots that matter.
+- **Verdicts are short:** one or two sentences per criterion; no repeating of numbers that are in the brief.
+- **Models:** judges that compare numbers (perf, balance, release engineer in judge mode) run on a cheaper model
+  (`model: "sonnet"`). Code, net, play test and visual judges keep the session's model. A borderline result from a
+  cheaper judge (within 1 of the pass score) is re-judged on the session's model.
+
 ## Audit mode (`/factory audit`)
 
 In an audit there is no change to grade: you review the game as it is, in your area, and propose improvements.
