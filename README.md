@@ -17,7 +17,7 @@ Claude Code skills and agents and specialised for games.
 ```powershell
 git clone https://github.com/srschreiber/gaming-factory.git
 cd gaming-factory
-.\install.ps1                      # copies the 2 skills + 20 agents into ~/.claude (backs up anything it replaces)
+.\install.ps1                      # copies the 3 skills + 20 agents into ~/.claude (backs up anything it replaces)
 .\install.ps1 -Labels -Repo you/yourgame   # once per game repo: creates the factory:* labels
 ```
 
@@ -68,6 +68,7 @@ A whole game studio, 19 agents plus the 3D model factory:
 | factory-architect | technical plan: code, past issues, web research; folds the briefs into one plan |
 | factory-release-engineer | infra and deployment: CI, release builds, packaging, Steam depots (plans, builds and judges) |
 | factory-implementer | gameplay, netcode and tools programmer; implements approved plans in a worktree |
+| visual-review skill | shows you models, effects and lighting on a private page; you answer good, tweak or use something else (not for placeholders) |
 | model-factory skill + model-judge | 3D artist: sources, adapts or builds Blender models and exports .glb |
 | factory-code-reviewer | correctness, scope, engine-version APIs, compatibility |
 | factory-playtester | autoplay logs: crashes, stuck flow, does the feature actually trigger |

@@ -31,6 +31,9 @@ Assets: <none | briefs below>
 
   Approving this plan approves the free downloads marked ✅ above. Paid picks are bought by you, not the factory.
 
+## Visual review
+<"none: no visible change" | "none: placeholders only" | one line per item the user will look at: id, what, options to show, how it is captured>
+
 ## Risks
 - <gameplay, performance, networking/protocol VERSION, saves, other sessions' files, …> → <mitigation>
 

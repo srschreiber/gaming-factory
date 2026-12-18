@@ -24,3 +24,5 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-17 · HORSE grass plan · the only perf profile ran on a map with no grass, so ground rendering changes couldn't be measured → perf_grass profile (map 0); planners must check the perf map shows what the change touches.
 - 2026-12-17 · HORSE audit · balance profile lost its quotes ("sam r" path) through powershell -Command → run-profile runs command profiles from a .ps1 file; command profiles create their output dir.
 - 2026-12-17 · factory · install.ps1 deleted the installed skill before copying; a running job held a script open and the install was left half-done → installer syncs file by file and warns about files in use.
+- 2026-12-18 · user · wants to see and steer visuals (models, particle effects) before they go in, not for placeholders → `visual-review` skill: private page with 3D viewer and effect player, good/tweak/other answers; a step in approve, plan template, architect and assets.md.
+- 2026-12-18 · Gullfjord scaffold · game-control.ps1 reused sequence numbers and took old acks for new ones → numbers start above any already used in cmd.txt and ack.txt.

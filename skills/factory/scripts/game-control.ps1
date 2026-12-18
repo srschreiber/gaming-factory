@@ -17,6 +17,13 @@ param(
 $ErrorActionPreference = "Stop"
 if ($File) { $Commands += @(Get-Content $File | Where-Object { $_.Trim() -and -not $_.TrimStart().StartsWith('#') }) }
 $seq = [int](Get-Date -UFormat %s) % 100000
+# Calls in quick succession would reuse numbers and read an earlier call's ack as their own: start above every number used here.
+foreach ($d in $Dir) {
+    foreach ($f in "cmd.txt", "ack.txt") {
+        $p = Join-Path $d $f
+        if (Test-Path $p) { foreach ($l in Get-Content $p) { if ($l -match '^\W*(\d+) ' -and [int]$Matches[1] -gt $seq) { $seq = [int]$Matches[1] } } }
+    }
+}
 $results = @()
 foreach ($c in $Commands) {
     foreach ($d in $Dir) {

@@ -14,7 +14,7 @@ but native to Claude Code and specialised for games (automated play runs, judges
 Base directory of this skill = `~/.claude/skills/factory` (`SKILL_DIR` below). Agents are in `~/.claude/agents/factory-*.md`.
 Read as needed: `reference/config.md` (config schema), `reference/standards.md` (the fixed bar),
 `reference/judging.md` (verdict format, panel rules), `reference/assets.md` (model-factory hand-off),
-`templates/plan.md`, `templates/report.md`.
+`templates/plan.md`, `templates/report.md`. The `visual-review` skill is how the user approves looks.
 
 **House defaults** (a project config can override them): game code in **Rust** (Bevy; respect the exact version in
 `config.project.engine`), 3D in **Blender** via the bundled `model-factory` skill, and for assets *source before build*:
@@ -107,6 +107,9 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
    the same base commit, reuse its build.json and runs as the baseline instead of rebuilding.
 3. **Assets** (only if the plan has asset briefs): follow `reference/assets.md`. The first contact with the model-factory
    session in a conversation needs the user's yes. Code work continues meanwhile; wire placeholders until the .glb arrives.
+   **Visuals the player will keep** (not placeholders): the plan's *Visual review* list goes through the `visual-review`
+   skill: the user sees options and answers good or tweak. Nothing on that list is delivered without their "good"; code
+   work goes on while you wait. Judges still check the result in game, but a judge's pass never replaces the user's.
 4. **Implement.** Do it yourself, or for a large plan delegate to `factory-implementer` with the plan, worktree path and
    config. Stay inside the plan. If the plan turns out wrong in a way that changes scope, files or player-facing behaviour,
    stop: comment on the issue with what you found and options, label `factory:blocked`, ask the user.
@@ -123,7 +126,7 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
 8. **Iterate.** Any `fail` with blocking items → fix, then Gate 1 → 3 again in `iter-K+1` (re-judge only judges that failed
    plus code-reviewer and play tester). Comment a verdict table on the issue every iteration (`templates/report.md`, short form).
    After `config.limits.max_iterations` (default 4) without a full pass, stop, label `factory:blocked`, post the open items, ask the user.
-9. **Deliver** (all judges pass or only non-blocking notes remain):
+9. **Deliver** (all judges pass or only non-blocking notes remain, and every Visual review item has the user's "good"):
    commit with the identity (message: `<title> (#N)`, body: summary + `Refs #N`), check for secrets, `git push -u origin <branch>`,
    then per `config.delivery.mode`: `pr` (default) → `gh pr create --base <default_branch> --head <branch> --title "<title>" --body "Closes #N …"`;
    `push` → only with the user's yes in this chat. Label `factory:review` (PR) or `factory:done` (merged).
@@ -197,6 +200,7 @@ Building:
 | Implementer (gameplay, netcode, tools) | factory-implementer | big approved plans (else the orchestrator implements) |
 | Release engineer (implement mode) | factory-release-engineer | infra/deploy work in approved plans |
 | 3D artist | model-factory skill + model-judge | new or adapted 3D assets (`reference/assets.md`) |
+| The user | visual-review skill | picks and tweaks every non-placeholder visual: models, effects, lighting, UI art |
 | Graphics engineer (plan + implement) | factory-graphics-engineer | shaders (WGSL/WESL), compute, render graph, GPU cost, RT/raster fallbacks |
 | VFX artist (plan mode) | factory-vfx-artist | particles, shaders, post FX, juice: anatomy, budgets, evidence plan |
 | Audio designer (plan mode) | factory-audio-designer | music, SFX, voice: source or make, mix spec |

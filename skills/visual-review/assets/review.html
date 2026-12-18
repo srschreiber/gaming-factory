@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visual review</title>
+<meta name="claude:search" content="Review page for a game's visuals. Shows proposed 3D models that can be turned and zoomed, and effects that play in real time or slow motion, side by side with source, license and price. The person answers good, tweak or use something else for each item.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121314);--ink:light-dark(#141516,#f1f1ef);--dim:light-dark(#5c6064,#a5a9ad);--line:light-dark(#d6d8da,#34373a);--stage:light-dark(#c9ced2,#2a2e32);--go:light-dark(#1450c8,#8db4ff);--goink:light-dark(#fff,#0d1a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:20px 16px}header{padding-bottom:0}
+h1{font-size:32px;line-height:1.1;font-weight:800;margin:0 0 4px}h2{font-size:26px;line-height:1.15;font-weight:800;margin:0}h3{font-size:18px;margin:0}
+p{margin:4px 0;max-width:70ch;overflow-wrap:anywhere}.dim{color:var(--dim)}a{color:var(--go)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 4px;border-bottom:2px solid var(--ink)}
+button{font:600 16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+button[aria-pressed=true],button[aria-current=true],.go{background:var(--go);border-color:var(--go);color:var(--goink)}
+nav button{flex:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin:18px 0}
+.opt{display:flex;flex-direction:column;gap:8px}.opt .pick{margin-top:auto}
+.stage{position:relative;background:var(--stage);aspect-ratio:16/10;border-radius:6px;overflow:hidden;display:grid;place-items:center}
+.stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;touch-action:pan-y}.stage .msg{position:relative;padding:16px;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar input[type=range]{flex:1 1 140px;min-height:44px;accent-color:var(--go)}.bar select{font:16px Archivo,system-ui,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 10px;max-width:100%}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:0}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}
+.answer{border-top:2px solid var(--ink);padding:16px 0;margin-top:8px}
+textarea{width:100%;max-width:800px;display:block;font:16px/1.5 Archivo,system-ui,sans-serif;min-height:92px;padding:10px;margin:8px 0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#status{font-weight:600}#all{white-space:pre-wrap}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<header><h1 id="title">Visual review</h1><p id="intro" class="dim">Loading…</p><nav id="nav" aria-label="Things to decide"></nav></header>
+<main id="main"></main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null && k !== '')); return e; };
+const button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const answers = {}; // item id -> {verdict, option, note, saved}
+let review, items = [], current = 0, db = null, live = [];
+
+/* ---------- 3D models: all viewers of one item share the same angle ---------- */
+const view = {};
+let libs;
+const loadLibs = () => libs ??= Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js')]);
+async function modelView(opt, stage, bar) {
+  const msg = el('div', { className: 'msg', textContent: 'Loading model…' });
+  stage.append(msg);
+  let dead = false, renderer, raf = 0;
+  live.push(() => { dead = true; cancelAnimationFrame(raf); renderer?.dispose(); renderer?.forceContextLoss(); });
+  try {
+    const [T, { GLTFLoader }] = await loadLibs();
+    const loader = new GLTFLoader();
+    // textures inside a .glb are blob: URLs; load them as images, since a published page may not fetch() blobs
+    loader.register(parser => { parser.textureLoader = new T.TextureLoader(parser.options.manager); return { name: 'image-textures' }; });
+    const gltf = await loader.loadAsync(opt.glb);
+    if (dead) return;
+    const canvas = el('canvas', { tabIndex: 0 });
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', `${opt.name}, 3D model. Drag or use the arrow keys to turn it, plus and minus to zoom.`);
+    renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(35, 1.6, 0.01, 1000), root = gltf.scene;
+    const sun = new T.DirectionalLight(0xffffff, 2.6); sun.position.set(3, 5, 4);
+    scene.add(new T.HemisphereLight(0xffffff, 0x777777, 2.2), sun, root);
+    root.updateMatrixWorld(true);
+    const ball = new T.Box3().setFromObject(root, true).getBoundingSphere(new T.Sphere());
+    const r = ball.radius || 1;
+    let tris = 0; root.traverse(o => { if (o.isMesh) tris += (o.geometry.index ?? o.geometry.attributes.position).count / 3; });
+    cam.near = r / 50; cam.far = r * 50;
+    const mixer = new T.AnimationMixer(root);
+    if (gltf.animations.length) {
+      const play = i => { mixer.stopAllAction(); if (gltf.animations[i]) mixer.clipAction(gltf.animations[i]).play(); };
+      const pick = el('select', { ariaLabel: 'Animation' }, ...gltf.animations.map((a, i) => el('option', { value: i, textContent: a.name || `Animation ${i + 1}` })), el('option', { value: -1, textContent: 'No animation' }));
+      pick.onchange = () => play(+pick.value);
+      if (calm) pick.value = -1; else play(0);
+      bar.append(pick);
+    }
+    const turn = (dx, dy) => { view.yaw -= dx; view.pitch = Math.max(-1.4, Math.min(1.4, view.pitch + dy)); };
+    const zoom = k => { view.zoom = Math.max(0.3, Math.min(4, view.zoom * k)); };
+    let held = null;
+    canvas.onpointerdown = e => { held = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
+    canvas.onpointermove = e => { if (!held) return; turn((e.clientX - held[0]) * 0.01, e.pointerType === 'touch' ? 0 : (e.clientY - held[1]) * 0.01); held = [e.clientX, e.clientY]; };
+    canvas.onpointerup = canvas.onpointercancel = () => { held = null; };
+    canvas.addEventListener('wheel', e => { if (document.activeElement === canvas) { e.preventDefault(); zoom(e.deltaY > 0 ? 1.1 : 0.9); } }, { passive: false });
+    canvas.onkeydown = e => {
+      const k = { ArrowLeft: [0.15, 0], ArrowRight: [-0.15, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key];
+      if (k) turn(...k); else if (e.key === '+' || e.key === '=') zoom(0.9); else if (e.key === '-') zoom(1.1); else return;
+      e.preventDefault();
+    };
+    bar.append(button('Zoom in', () => zoom(0.85)), button('Zoom out', () => zoom(1.18)), el('span', { className: 'dim', textContent: `${Math.round(tris).toLocaleString()} triangles` }));
+    msg.remove(); stage.append(canvas);
+    let last = performance.now(), size = '';
+    const frame = now => {
+      if (dead) return;
+      raf = requestAnimationFrame(frame);
+      mixer.update(Math.min(0.1, (now - last) / 1000)); last = now;
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (size !== `${w}x${h}`) { size = `${w}x${h}`; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      const far = r / Math.sin(T.MathUtils.degToRad(cam.fov / 2)) / Math.min(1, cam.aspect) * view.zoom;
+      cam.position.set(Math.sin(view.yaw) * Math.cos(view.pitch), Math.sin(view.pitch), Math.cos(view.yaw) * Math.cos(view.pitch)).multiplyScalar(far).add(ball.center);
+      cam.lookAt(ball.center);
+      renderer.render(scene, cam);
+    };
+    raf = requestAnimationFrame(frame);
+  } catch (e) { console.error(e); msg.textContent = `This model could not be shown (${e.message}).`; }
+}
+
+/* ---------- effects: frames in a sprite sheet, all options in step ---------- */
+const clock = { t: 0, speed: 1, playing: !calm };
+function sheetView(opt, stage) {
+  const s = opt.sheet, canvas = el('canvas', { width: s.w, height: s.h }), g = canvas.getContext('2d'), img = new Image();
+  canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `${opt.name}, animation`);
+  const msg = el('div', { className: 'msg', textContent: 'Loading animation…' });
+  stage.append(canvas, msg); stage.style.aspectRatio = `${s.w}/${s.h}`;
+  const draw = () => {
+    if (!img.naturalWidth) return;
+    const f = Math.min(s.count - 1, Math.floor(clock.t * s.fps + 1e-6));
+    g.drawImage(img, (f % s.cols) * s.w, Math.floor(f / s.cols) * s.h, s.w, s.h, 0, 0, s.w, s.h);
+  };
+  img.onload = () => { msg.remove(); draw(); }; img.onerror = () => { msg.textContent = 'This animation could not be loaded.'; };
+  img.src = s.src;
+  return { draw, length: s.count / s.fps, fps: s.fps };
+}
+function transport(sheets) {
+  const length = Math.max(...sheets.map(s => s.length)), step = 1 / Math.max(...sheets.map(s => s.fps));
+  clock.t = 0;
+  const play = button('', () => { clock.playing = !clock.playing; show(); });
+  const seek = el('input', { type: 'range', min: 0, max: length, step: 0.001, value: 0, ariaLabel: 'Position' }), time = el('span', { className: 'dim' });
+  const show = () => { play.textContent = clock.playing ? 'Pause' : 'Play'; seek.value = clock.t; time.textContent = `${clock.t.toFixed(2)} of ${length.toFixed(2)} s`; sheets.forEach(s => s.draw()); };
+  const hold = t => { clock.playing = false; clock.t = Math.max(0, Math.min(length - step, t)); show(); };
+  seek.oninput = () => hold(+seek.value);
+  const speeds = [[1, 'Real time'], [0.25, 'Quarter speed'], [0.1, 'Tenth speed']].map(([v, t]) => Object.assign(button(t, () => { clock.speed = v; mark(); }), { speed: v }));
+  const mark = () => speeds.forEach(b => b.setAttribute('aria-pressed', b.speed === clock.speed)); mark();
+  let last = performance.now(), raf = 0;
+  const tick = now => { raf = requestAnimationFrame(tick); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (clock.playing) { clock.t += dt * clock.speed; if (clock.t >= length) clock.t = 0; show(); } };
+  raf = requestAnimationFrame(tick); live.push(() => cancelAnimationFrame(raf)); show();
+  return el('div', { className: 'bar' }, play, button('Frame back', () => hold(clock.t - step)), button('Frame forward', () => hold(clock.t + step)), seek, time, ...speeds);
+}
+
+/* ---------- answers ---------- */
+const key = id => `review-draft-${review.project}-${review.round}-${id}`;
+const draft = { get: id => { try { return localStorage.getItem(key(id)) ?? ''; } catch { return ''; } }, set: (id, v) => { try { v ? localStorage.setItem(key(id), v) : localStorage.removeItem(key(id)); } catch {} } };
+const optName = (it, id) => it.options.find(o => o.id === id)?.name ?? id;
+const say = it => {
+  const a = answers[it.id]; if (!a) return 'no answer yet';
+  const what = a.verdict === 'good' ? `good, use "${optName(it, a.option)}"` : a.verdict === 'tweak' ? `tweak "${optName(it, a.option)}"` : 'use something else';
+  return what + (a.note ? `. Note: ${a.note}` : '');
+};
+async function answer(it, verdict, option, note) {
+  const a = { item: it.id, title: it.title, round: review.round, verdict, option: option ?? null, note, at: new Date().toISOString() };
+  answers[it.id] = { ...a, saving: !!db }; refresh();
+  let saved = false;
+  if (db) try { await db.doc(`verdicts/r${review.round}-${it.id}`).set(a); saved = true; draft.set(it.id, ''); } catch (e) { console.error(e); }
+  answers[it.id] = { ...a, saved }; refresh();
+}
+function refresh() {
+  nav();
+  const it = items[current], a = answers[it.id], done = items.filter(i => answers[i.id]).length;
+  $('status').textContent = !a ? '' : `Your answer: ${say(it)} (${a.saving ? 'saving…' : a.saved ? 'saved' : 'not saved here: copy your answers below and paste them in the chat'})`;
+  $('all').textContent = items.map(i => `${i.title}: ${say(i)}`).join('\n');
+  $('next').textContent = done < items.length ? `${done} of ${items.length} answered.` : items.every(i => answers[i.id].saved) ? 'All answered and saved. Tell Claude in the chat that you are done.' : 'All answered. Copy your answers and paste them in the chat.';
+}
+
+/* ---------- page ---------- */
+function nav() {
+  $('nav').replaceChildren(...items.map((it, i) => { const b = button((answers[it.id] ? '✓ ' : '') + it.title, () => { current = i; show(); }); b.setAttribute('aria-current', i === current); return b; }));
+}
+function facts(o) {
+  const rows = [['Made by', o.author], ['License', o.license], ['Price', o.price], ['I would change', o.changes], ['Good to know', o.notes]].filter(r => r[1]);
+  const dl = el('dl', {}, ...rows.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]));
+  if (/^https:\/\//.test(o.url ?? '')) dl.append(el('dt', { textContent: 'Source' }), el('dd', {}, el('a', { href: o.url, target: '_blank', rel: 'noopener', textContent: new URL(o.url).hostname.replace(/^www\./, '') })));
+  return dl;
+}
+function show() {
+  live.forEach(f => f()); live = []; Object.assign(view, { yaw: 0.6, pitch: 0.25, zoom: 1 });
+  const it = items[current], sheets = [], models = [];
+  const note = el('textarea', { id: 'note', value: draft.get(it.id) || answers[it.id]?.note || '', placeholder: 'For example: fewer sparks, slower, warmer color. Or a link to a pack you like better.' });
+  note.oninput = () => draft.set(it.id, note.value);
+  const text = () => note.value.trim();
+  const need = () => { if (text()) return true; $('status').textContent = 'Write a few words in the box first, so it is clear what to change.'; note.focus(); return false; };
+  const cards = it.options.map(o => {
+    const stage = el('div', { className: 'stage' }), bar = el('div', { className: 'bar' });
+    if (o.glb) models.push([o, stage, bar]); else if (o.sheet) sheets.push(sheetView(o, stage));
+    else if (o.image) stage.append(el('img', { src: o.image, alt: o.name }));
+    else stage.append(el('div', { className: 'msg', textContent: o.external ? 'Not bought yet, so you can only see it on the store page. Use the source link below.' : 'Nothing to show for this option.' }));
+    return el('section', { className: 'opt' }, stage, o.glb ? bar : null, el('h3', { textContent: o.name + (o.id === it.recommend ? ' (recommended)' : '') }), o.mockup ? el('p', { className: 'dim', textContent: 'Mock-up, not captured in the game' }) : null, facts(o),
+      el('div', { className: 'bar pick' }, button('Good, use this', () => answer(it, 'good', o.id, text()), 'go'), button('Tweak this', () => need() && answer(it, 'tweak', o.id, text()))));
+  });
+  const copy = button('Copy my answers', async () => { try { await navigator.clipboard.writeText($('all').textContent); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select the text above to copy it'; } });
+  $('main').replaceChildren(el('h2', { textContent: it.title }), el('p', { className: 'dim', textContent: it.where ?? '' }),
+    ...(it.reason ? [el('p', { textContent: `I recommend ${optName(it, it.recommend)}. ${it.reason}` })] : []), ...(sheets.length ? [transport(sheets)] : []), el('div', { className: 'opts' }, ...cards),
+    el('section', { className: 'answer' }, el('label', { htmlFor: 'note', textContent: 'What should change, or what would you rather have?' }), note, button('None of these, use my suggestion', () => need() && answer(it, 'other', null, text())), el('p', { id: 'status', role: 'status' })),
+    el('section', { className: 'answer' }, el('h3', { textContent: 'All your answers' }), el('p', { id: 'next' }), el('p', { id: 'all' }), copy));
+  models.forEach(m => modelView(...m));
+  refresh();
+}
+async function connect() {
+  try { db = await window.claude?.use?.('db') ?? null; } catch { db = null; }
+  if (!db) return;
+  for (const it of items) try { const s = await db.doc(`verdicts/r${review.round}-${it.id}`).get(); if (s.exists && !answers[it.id]) answers[it.id] = { ...s.data(), saved: true }; } catch (e) { console.error(e); }
+  refresh();
+}
+try {
+  review = await (await fetch('review.json')).json(); items = review.items;
+  $('title').textContent = `${review.project}: visual review`; $('intro').textContent = `Round ${review.round}. ${review.intro ?? ''}`;
+  show(); connect();
+} catch (e) { console.error(e); $('intro').textContent = `The review could not be loaded (${e.message}).`; }
+</script></body></html>

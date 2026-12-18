@@ -25,6 +25,9 @@ The plan's Assets section lists 1–3 candidates per asset as a table: name, lin
 file size, and a recommendation (reuse / download / buy / build) with a one-line reason. Search the web for candidates;
 never put private details in queries.
 
+**The user picks the look.** Non-placeholder models go through the `visual-review` skill before they enter the game: a page
+where the user turns each candidate, sees source, license and price, and says good, tweak, or names another pack.
+
 **Rules for sourcing**
 - **Downloads need the user's yes.** Approving a plan approves exactly the free downloads it lists (file, source, size).
   Anything not listed is asked for in chat first.

@@ -31,6 +31,9 @@ Then plan:
   sessions are editing (config `safety`), and anything you're unsure of.
 - **Language**: game code in Rust unless the config says otherwise; new tools/test hooks in the game's own language
   (or PowerShell for harness scripts).
+- **Visual review**: list every visual the player will keep (models, effects, animation, lighting, UI art) for the
+  `visual-review` skill, with the options to show and how they are captured; the user approves each one. Placeholders
+  are not reviewed: write "none: placeholders only".
 - **Assets**: if new 3D models are needed, follow `~/.claude/skills/factory/reference/assets.md`: source before build
   (reuse → free CC0/CC-BY download → paid, bought by the user → build in Blender), search the web for 1–3 candidates per
   asset, fill the options table (link, license, price, format, tris, rig, size, pick), and write the Blender brief for
