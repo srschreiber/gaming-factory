@@ -51,8 +51,13 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
      Never screenshot the user's screen; judges look only at the game's own screenshot output.
    - Builds use the config's separate target dir (`config.build.env`) so the user's own exe is never overwritten or locked,
      suffixed per issue or audit (`…-<slug>`) when more than one build or run can be live at once.
-   - **Take turns on the PC.** The run and build scripts queue by themselves (`scripts/turn-lib.ps1`): one game job at a time,
-     never beside a build, at most 2 builds together. Run any other heavy command through it too, never bare `cargo`:
+   - **Take turns on the PC.** The run and build scripts queue by themselves (`scripts/turn-lib.ps1`): up to 2 game
+     jobs share the PC, up to 2 builds share it, never games beside builds. Speed tests (perf, bench) always run alone.
+     **Ask to run alone when there is a reason to think sharing affects the result:** `-Alone "<why>"` on `run-game.ps1`,
+     `run-profile.ps1` and `turn.ps1 -Kind game`, or `$env:FACTORY_ALONE = "<why>"` for `net-test.ps1` (clear it afterwards). Good
+     reasons: a run that shared (`shared_with` in its `.turn.json`, or the `[turn] shared the PC with` line) failed, timed out,
+     stuttered or measured time. A failure in a shared run counts only after it fails alone too. Runs that can overlap need
+     their own ports and `-Out` folders. Run any other heavy command through it too, never bare `cargo`:
      `turn.ps1 -Run "cargo test --workspace" -Dir <worktree>`. `[turn] … is waiting` is normal, not a hang: run long jobs in
      the background or with `start-detached.ps1` so a wait can't hit a shell timeout, and look with `turn.ps1` (no arguments).
      Never delete the state file or stop another job to get ahead. `build_beside_s` above 0 in a run's summary means a build

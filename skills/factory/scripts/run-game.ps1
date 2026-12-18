@@ -3,7 +3,8 @@
 #   run-game.ps1 -Exe <path> -Out <dir> -Secs 120 [-Env "K=V","K2=V2"] [-WorkDir <dir>] [-Tag smoke]
 #                [-FailPattern "panicked","ERROR"] [-ShowWindow] [-NoWait]
 #
-# Waits for its turn first (turn-lib.ps1): one game job at a time on this PC, never beside a build. With -NoWait the game
+# Waits for its turn first (turn-lib.ps1): up to 2 game jobs share this PC, never beside a build. -Alone "<why>" asks for the
+# PC alone (speed tests get that by themselves). "shared_with" in <Tag>.turn.json names the jobs beside it. With -NoWait the game
 # keeps the turn until it quits; a second -NoWait game with the same -Out (host + guest) joins it.
 #
 # Safety rules (the user records their screen and may be playing the game):
@@ -22,6 +23,7 @@ param(
     [string[]]$FailPattern = @("panicked at", "thread '.*' panicked", "\bFATAL\b"),
     [switch]$ShowWindow,
     [switch]$NoWait,
+    [string]$Alone,            # why this run needs the PC for itself
     [int]$TurnWaitMins = 120,  # give up if it isn't our turn by then (gaming mode doesn't count)
     [int]$IdleWaitMins = 45,   # then wait for builds started outside the factory scripts; 0 = don't wait
     [switch]$AllowBusy         # run even if such a build is still going (numbers will be unreliable)
@@ -35,7 +37,7 @@ if (-not $WorkDir) { $WorkDir = Split-Path $Exe }
 . (Join-Path $PSScriptRoot "turn-lib.ps1")
 $label = (($Out -split '[\\/]' | Where-Object { $_ } | Select-Object -Last 3) -join '/') + " $Tag"
 $group = if ($NoWait) { [IO.Path]::GetFullPath($Out) } else { "" }
-$turn = Enter-Turn -Kind game -Label $label -Group $group -MaxWaitMins $TurnWaitMins
+$turn = Enter-Turn -Kind game -Label $label -Group $group -MaxWaitMins $TurnWaitMins -Alone $Alone
 $toGames = $false
 try {
 if (-not $turn.nested) { Wait-BuildsIdle $IdleWaitMins -AllowBusy:$AllowBusy }
@@ -70,8 +72,11 @@ while (-not ($exited = $p.WaitForExit([int][math]::Max(0, [math]::Min(2000, $Sec
     if (Test-BuildRunning) { $busy += 2 }
 }
 if (-not $exited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep 1 }
-} finally { Exit-Turn $turn -ToGames:$toGames }
-Set-Content (Join-Path $Out "$Tag.turn.json") "{""waited_s"": $($turn.waited_s), ""build_beside_s"": $busy}"
+} finally {
+    $with = Get-TurnShared $turn
+    Exit-Turn $turn -ToGames:$toGames
+}
+Set-Content (Join-Path $Out "$Tag.turn.json") (@{ waited_s = $turn.waited_s; build_beside_s = $busy; shared_with = @($with) } | ConvertTo-Json -Compress)
 
 & (Join-Path $PSScriptRoot "summarise-log.ps1") -Logs $stdout, $stderr -Tag $Tag -Out $Out -FailPattern $FailPattern `
     -ExitedEarly:$exited -ExitCode $(if ($exited) { $p.ExitCode } else { -1 }) -Secs $Secs

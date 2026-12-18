@@ -36,3 +36,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-18 · Gullfjord tools · every test exe opened a Windows firewall prompt → automated runs and tests bind to 127.0.0.1.
 - 2026-12-18 · user · a save window waited on the PC and was mentioned far down in a message → lead with anything that waits on the user, at once.
 - 2026-12-18 · user · designs grew too many rules ("no over engineered", "no pressure") → one sentence per mechanic; cut modifiers before proposing.
+- 2026-12-18 · user · the look scene waited through every houses test → two game runs share the PC, speed tests stay alone, and any run may ask to be alone with a reason (`-Alone "<why>"`, `FACTORY_ALONE`); runs name whom they shared with.

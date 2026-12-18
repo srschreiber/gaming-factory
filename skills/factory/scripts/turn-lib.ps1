@@ -3,12 +3,16 @@
 #   $turn = Enter-Turn -Kind game -Label "gullfjord smoke" -Group $Out
 #   try { ... } finally { Exit-Turn $turn }
 #
-# Rules: one "game" job at a time, never beside a build; up to 2 "build" jobs together. First come, first served.
+# Rules: up to 2 "game" jobs together, up to 2 "build" jobs together, never games beside builds (a game beside a build was
+# seen at 0.1 fps). First come, first served.
+# A game job can ask for the PC alone, with a reason: -Alone "<why>", or FACTORY_ALONE="<why>" for scripts without that
+# switch (net-test.ps1). Speed tests (perf, bench, speed in the label) always run alone. Jobs that shared say with whom.
 # Inside a held turn (a script that calls another factory script) Enter-Turn returns at once: FACTORY_TURN names the turn.
 # A turn ends when its process ends, however it ends, so a crash or a killed shell never blocks the others.
 # State: ~/.factory/turns/state.json (FACTORY_TURN_DIR overrides the folder, for tests). See turn.ps1 for -Status/-Pause.
 
 $script:TurnMaxBuilds = 2
+$script:TurnMaxGames = 2
 
 function Get-TurnNow { [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 
@@ -56,10 +60,25 @@ function Use-TurnState([scriptblock]$Body) {
     } finally { $stream.Dispose() }
 }
 
-function Test-TurnFits([string]$Kind, $Others) {
+# A game entry without "alone" was written by an older script, which expects the PC for itself.
+function Test-TurnAlone($h) {
+    if ($h.kind -ne "game") { return $false }
+    if (-not $h.PSObject.Properties["alone"]) { return $true }
+    [bool]$h.alone
+}
+function Test-TurnTogether($a, $b) { $a.kind -eq $b.kind -and -not (Test-TurnAlone $a) -and -not (Test-TurnAlone $b) }
+
+function Test-TurnFits($Me, $Others) {
     $o = @($Others | Where-Object { $_ })
-    if ($Kind -eq "game") { return $o.Count -eq 0 }
-    -not ($o | Where-Object { $_.kind -eq "game" }) -and $o.Count -lt $script:TurnMaxBuilds
+    foreach ($h in $o) { if (-not (Test-TurnTogether $Me $h)) { return $false } }
+    $o.Count -lt $(if ($Me.kind -eq "game") { $script:TurnMaxGames } else { $script:TurnMaxBuilds })
+}
+
+# who else had a turn at the same time as this one, so far
+function Get-TurnShared($Turn) {
+    $r = @{ with = @() }
+    Use-TurnState { param($st) foreach ($h in $st.holders) { if ($h.id -eq $Turn.id) { $r.with = @($h.shared | Where-Object { $_ }) } } }
+    , @($r.with)
 }
 
 function Enter-Turn {
@@ -67,11 +86,15 @@ function Enter-Turn {
         [ValidateSet("game", "build")][string]$Kind = "game",
         [string]$Label = "job",
         [string]$Group = "",      # games started with -NoWait into the same folder share a turn (host + guest)
-        [int]$MaxWaitMins = 120   # paused time doesn't count
+        [int]$MaxWaitMins = 120,  # paused time doesn't count
+        [string]$Alone = ""       # why this job needs the PC for itself
     )
+    if (-not $Alone) { $Alone = [Environment]::GetEnvironmentVariable("FACTORY_ALONE") }
+    if (-not $Alone -and $Label -match 'perf|bench|speed') { $Alone = "speed test" }
+    if ($Kind -ne "game") { $Alone = "" }
     $prev = [Environment]::GetEnvironmentVariable("FACTORY_TURN")
     $me = [pscustomobject]@{ id = [guid]::NewGuid().ToString("N").Substring(0, 8); kind = $Kind; label = $Label; group = $Group
-        owner = (Get-TurnProc $PID); games = @(); since = (Get-TurnNow); until = [long]0 }
+        owner = (Get-TurnProc $PID); games = @(); alone = "$Alone"; shared = @(); since = (Get-TurnNow); until = [long]0 }
     $res = @{ got = $false; nested = $false; id = $me.id; why = "" }
     $waited = 0.0; $counted = 0.0; $said = ""
     $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -80,16 +103,21 @@ function Enter-Turn {
             Use-TurnState {
                 param($st)
                 $mine = @($st.holders | Where-Object { $_.id -eq $prev -or ($Group -and $_.group -eq $Group) })
+                if ($mine.Count -and $Alone -and -not (Test-TurnAlone $mine[0])) { $res.late = $true }
                 if ($mine.Count) { $res.got = $true; $res.nested = $true; $res.id = $mine[0].id; return }
                 if (-not @($st.waiters | Where-Object { $_.id -eq $me.id }).Count) { $st.waiters = @($st.waiters) + $me }
                 $ahead = @(foreach ($w in $st.waiters) { if ($w.id -eq $me.id) { break }; $w })
-                $blocked = @($ahead | Where-Object { $_.kind -eq "game" -or $Kind -eq "game" })
+                $blocked = @($ahead | Where-Object { -not (Test-TurnTogether $me $_) })
                 if ($st.paused) { $res.why = "paused (gaming mode); resume with turn.ps1 -Resume" }
-                elseif (-not (Test-TurnFits $Kind $st.holders)) { $res.why = "running: " + (@($st.holders | ForEach-Object { "$($_.label) [$($_.id)]" }) -join ", ") }
+                elseif (-not (Test-TurnFits $me $st.holders)) { $res.why = "running: " + (@($st.holders | ForEach-Object { "$($_.label) [$($_.id)]" }) -join ", ") }
                 elseif ($blocked.Count) { $res.why = "next in line: " + $blocked[0].label }
                 else {
                     $st.waiters = @($st.waiters | Where-Object { $_.id -ne $me.id })
                     $me.since = Get-TurnNow
+                    if ($Kind -eq "game") {
+                        $me.shared = @($st.holders | ForEach-Object { $_.label })
+                        foreach ($h in $st.holders) { $h.shared = @(@($h.shared) + $Label | Where-Object { $_ }) }
+                    }
                     $st.holders = @($st.holders) + $me
                     $res.got = $true
                 }
@@ -106,6 +134,8 @@ function Enter-Turn {
     }
     $waited = [int]$clock.Elapsed.TotalSeconds
     if ($said) { Write-Host "[turn] $Label starts after ${waited}s" }
+    if ($Alone -and -not $res.nested) { Write-Host "[turn] $Label has the PC alone: $Alone" }
+    if ($res.late) { Write-Host "[turn] $Label asked to be alone, but the turn it runs in is shared; ask when that turn starts" }
     if (-not $res.nested) { [Environment]::SetEnvironmentVariable("FACTORY_TURN", $res.id) }
     [pscustomobject]@{ id = $res.id; nested = $res.nested; prev = $prev; waited_s = $waited }
 }
@@ -127,6 +157,8 @@ function Add-TurnGame($Turn, [int]$GameId, [int]$Secs) {
 # End the turn. -ToGames: this script stops waiting but its games run on, and keep the turn until they quit.
 function Exit-Turn($Turn, [switch]$ToGames) {
     if (-not $Turn -or $Turn.nested) { return }
+    $with = Get-TurnShared $Turn
+    if ($with.Count) { Write-Host "[turn] shared the PC with: $($with -join ', '). If this run looks slowed down, repeat it with -Alone `"<why>`"" }
     Use-TurnState {
         param($st)
         if ($ToGames) { foreach ($h in $st.holders) { if ($h.id -eq $Turn.id) { $h.owner = "" } } }

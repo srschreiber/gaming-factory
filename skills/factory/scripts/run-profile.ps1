@@ -2,6 +2,7 @@
 #
 #   run-profile.ps1 -Config <root>\.factory\config.json -Profile smoke|shots|perf|balance|net -Out <dir>
 #                   [-Exe <path>] [-Wt <worktree>] [-Root <main checkout>] [-Extra "K=V",...] [-Secs n] [-Tag name]
+#                   [-Alone "<why>"]   # needs the PC for itself; speed tests get that by themselves
 #
 # Expands {home} {root} {wt} {exe} {out} {skill}; merges run.base_env + profile env + -Extra; checks run.forbidden_env.
 # "net" uses the config's net section (net-test.ps1). Profiles with "command" run that command (e.g. a balance tool).
@@ -16,9 +17,13 @@ param(
     [string[]]$Extra = @(),
     [int]$Secs = 0,
     [string]$Tag,
+    [string]$Alone,
     [int]$TurnWaitMins = 120   # give up if it isn't our turn by then (turn-lib.ps1)
 )
 $ErrorActionPreference = "Stop"
+$aloneBefore = $env:FACTORY_ALONE
+if ($Alone) { $env:FACTORY_ALONE = $Alone }   # read by every Enter-Turn below, also in child scripts
+try {
 $cfg = Get-Content $Config -Raw | ConvertFrom-Json
 $skill = Split-Path $PSScriptRoot
 if (-not $Root) { $Root = Split-Path (Split-Path $Config) }
@@ -88,3 +93,4 @@ if ($shotDir -and (Test-Path $shotDir) -and (Get-ChildItem $shotDir -Filter *.pn
 $json = $sum | ConvertTo-Json -Depth 5
 Set-Content (Join-Path $Out "$Tag.summary.json") $json -Encoding utf8
 $json
+} finally { $env:FACTORY_ALONE = $aloneBefore }
