@@ -1,7 +1,10 @@
 # Game Factory: launch ONE automated game run safely and summarise its log.
 #
 #   run-game.ps1 -Exe <path> -Out <dir> -Secs 120 [-Env "K=V","K2=V2"] [-WorkDir <dir>] [-Tag smoke]
-#                [-FailPattern "panicked","ERROR"] [-ShowWindow]
+#                [-FailPattern "panicked","ERROR"] [-ShowWindow] [-NoWait]
+#
+# Waits for its turn first (turn-lib.ps1): one game job at a time on this PC, never beside a build. With -NoWait the game
+# keeps the turn until it quits; a second -NoWait game with the same -Out (host + guest) joins it.
 #
 # Safety rules (the user records their screen and may be playing the game):
 #   * the window is hidden (-WindowStyle Hidden) unless -ShowWindow; the game's own env vars should also hide/mute it
@@ -18,13 +21,24 @@ param(
     [string]$Tag = "run",
     [string[]]$FailPattern = @("panicked at", "thread '.*' panicked", "\bFATAL\b"),
     [switch]$ShowWindow,
-    [switch]$NoWait
+    [switch]$NoWait,
+    [int]$TurnWaitMins = 120,  # give up if it isn't our turn by then (gaming mode doesn't count)
+    [int]$IdleWaitMins = 45,   # then wait for builds started outside the factory scripts; 0 = don't wait
+    [switch]$AllowBusy         # run even if such a build is still going (numbers will be unreliable)
 )
 
 $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force $Out | Out-Null
 if (-not (Test-Path $Exe)) { throw "exe not found: $Exe" }
 if (-not $WorkDir) { $WorkDir = Split-Path $Exe }
+
+. (Join-Path $PSScriptRoot "turn-lib.ps1")
+$label = (($Out -split '[\\/]' | Where-Object { $_ } | Select-Object -Last 3) -join '/') + " $Tag"
+$group = if ($NoWait) { [IO.Path]::GetFullPath($Out) } else { "" }
+$turn = Enter-Turn -Kind game -Label $label -Group $group -MaxWaitMins $TurnWaitMins
+$toGames = $false
+try {
+if (-not $turn.nested) { Wait-BuildsIdle $IdleWaitMins -AllowBusy:$AllowBusy }
 
 # env for the child only: set, start, restore
 $saved = @{}
@@ -46,10 +60,18 @@ try {
 }
 try { $p.PriorityClass = "BelowNormal" } catch {}
 Set-Content (Join-Path $Out "$Tag.pid") $p.Id
-if ($NoWait) { "{""pid"": $($p.Id)}"; return }
+Add-TurnGame $turn $p.Id $(if ($NoWait) { [math]::Max($Secs, 3600) } else { $Secs })
+if ($NoWait) { $toGames = $true; "{""pid"": $($p.Id), ""turn"": ""$($turn.id)""}"; return }
 
-$exited = $p.WaitForExit($Secs * 1000)
+# count seconds with a build going on beside the game, so judges know when the numbers are unreliable
+$busy = 0
+$clock = [Diagnostics.Stopwatch]::StartNew()
+while (-not ($exited = $p.WaitForExit([int][math]::Max(0, [math]::Min(2000, $Secs * 1000 - $clock.ElapsedMilliseconds)))) -and $clock.ElapsedMilliseconds -lt $Secs * 1000) {
+    if (Test-BuildRunning) { $busy += 2 }
+}
 if (-not $exited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep 1 }
+} finally { Exit-Turn $turn -ToGames:$toGames }
+Set-Content (Join-Path $Out "$Tag.turn.json") "{""waited_s"": $($turn.waited_s), ""build_beside_s"": $busy}"
 
 & (Join-Path $PSScriptRoot "summarise-log.ps1") -Logs $stdout, $stderr -Tag $Tag -Out $Out -FailPattern $FailPattern `
     -ExitedEarly:$exited -ExitCode $(if ($exited) { $p.ExitCode } else { -1 }) -Secs $Secs

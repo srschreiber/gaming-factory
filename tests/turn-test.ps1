@@ -1,0 +1,112 @@
+# Tests the turn lock with stand-in programs (no game, no cargo): powershell -File tests\turn-test.ps1
+# Uses its own state folder, so it never touches real factory jobs. Takes about 3 minutes.
+$ErrorActionPreference = "Stop"
+$S = (Resolve-Path (Join-Path $PSScriptRoot "..\skills\factory\scripts")).Path
+$T = Join-Path ([IO.Path]::GetTempPath()) ("turn test " + [guid]::NewGuid().ToString("N").Substring(0, 6))
+New-Item -ItemType Directory -Force $T | Out-Null
+$env:FACTORY_TURN_DIR = "$T\turns"; $env:FACTORY_BUILD_PROCS = "fakebuild"; $env:FACTORY_TURN = $null
+$shell = (Get-Process -Id $PID).Path
+
+# a program that logs its start and end (ms) to EV_FILE and lives EV_SECS
+Set-Content "$T\p.cs" @'
+using System; using System.IO; using System.Threading;
+class P {
+    static void W(string s) {
+        for (;;) { try { File.AppendAllText(Environment.GetEnvironmentVariable("EV_FILE"), s + " " + DateTime.UtcNow.Ticks / 10000 + "\n"); return; } catch (IOException) { Thread.Sleep(5); } }
+    }
+    static void Main(string[] a) {
+        string n = a.Length > 0 ? a[0] : Environment.GetEnvironmentVariable("EV_NAME");
+        Console.WriteLine("fps=60 worst=5ms"); Console.Out.Flush();
+        W("start " + n);
+        Thread.Sleep(1000 * int.Parse(Environment.GetEnvironmentVariable("EV_SECS")));
+        W("end " + n);
+    }
+}
+'@
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$T\game.exe" "$T\p.cs" | Out-Null
+Copy-Item "$T\game.exe" "$T\fakebuild.exe"; Copy-Item "$T\game.exe" "$T\tool.exe"
+
+$script:bad = 0
+function Check($name, $ok, $info = "") { if (-not $ok) { $script:bad++ }; "{0}  {1}  {2}" -f $(if ($ok) { "PASS" } else { "FAIL" }), $name, $info }
+function Job($file, $argline, $tag) {
+    $p = Start-Process $shell "-NoProfile -ExecutionPolicy Bypass -File `"$S\$file`" $argline" -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput "$T\$tag.txt" -RedirectStandardError "$T\$tag.err"
+    [void]$p.Handle; $p
+}
+function Game($tag) { Job "run-game.ps1" "-Exe `"$T\game.exe`" -Out `"$T\out $tag`" -Tag $tag -Secs 60 -Env EV_NAME=$tag" $tag }
+function Build($tag) { Job "build-check.ps1" "-Cmd `".\tool.exe $tag`" -Dir `"$T`" -Out `"$T\out $tag`" -Tag $tag" $tag }
+function Fresh($secs = 4) { $env:EV_FILE = "$T\ev$([guid]::NewGuid().ToString('N')).txt"; $env:EV_SECS = "$secs" }
+function Ev {
+    $h = @{}
+    Get-Content $env:EV_FILE -ErrorAction SilentlyContinue | ForEach-Object { $a = $_ -split ' '; if (-not $h[$a[1]]) { $h[$a[1]] = @{} }; $h[$a[1]][$a[0]] = [long]$a[2] }
+    $h
+}
+function Overlap($a, $b) { $a.start -lt $b.end -and $b.start -lt $a.end }
+function Await($ps) { foreach ($p in $ps) { if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "job hung" } } }
+function Until([scriptblock]$c) { for ($i = 0; $i -lt 100; $i++) { if (& $c) { return }; Start-Sleep -Milliseconds 200 }; throw "never happened: $c" }
+function Status { & "$S\turn.ps1" | Out-String }
+
+try {
+    Fresh; $js = 1..4 | ForEach-Object { Game "g$_" }; Await $js
+    $e = Ev; $r = @($e.Values | Sort-Object { $_.start }); $n = @(1..3 | Where-Object { $r[$_].start -lt $r[$_ - 1].end }).Count
+    Check "4 games at once run one at a time" ($r.Count -eq 4 -and $n -eq 0) "ran=$($r.Count) overlaps=$n"
+    Check "each run still writes its summary" (@(1..4 | Where-Object { Test-Path "$T\out g$_\g$_.summary.json" }).Count -eq 4)
+
+    Fresh; $js = @((Build "b1"), (Build "b2"), (Build "b3")); Until { (Ev).Count -ge 2 }; $js += Game "g"; Await $js; $e = Ev
+    $bs = @($e["b1"], $e["b2"], $e["b3"] | Sort-Object { $_.start })
+    Check "two builds run together, the third waits" ((Overlap $bs[0] $bs[1]) -and $bs[2].start -ge [math]::Min($bs[0].end, $bs[1].end))
+    Check "no game beside a build" (-not ($bs | Where-Object { Overlap $_ $e["g"] }))
+    $bj = Get-Content "$T\out b3\b3.json" -Raw | ConvertFrom-Json
+    Check "build result and time unchanged by waiting" ($bj.pass -and $bj.seconds -le 6) "pass=$($bj.pass) seconds=$($bj.seconds)"
+
+    Fresh 6; $b = Build "b1"; Until { (Ev)["b1"] }; $g = Game "g"; Until { (Status) -match "waiting: game" }; $b2 = Build "b2"; Await @($b, $g, $b2); $e = Ev
+    Check "a later build can't jump ahead of a waiting game" ($e["b2"].start -ge $e["g"].end)
+
+    Fresh 40; $g = Game "dead"; Until { (Test-Path "$T\out dead\dead.pid") -and (Ev)["dead"] }; Start-Sleep 1; $env:EV_SECS = "2"
+    $gp = Get-Content "$T\out dead\dead.pid"; $w = Game "next"; Until { (Status) -match "waiting: game" }
+    Stop-Process -Id $g.Id -Force; Start-Sleep 4
+    Check "script killed but its game still running: others keep waiting" (-not (Ev)["next"])
+    Stop-Process -Id $gp -Force; $t0 = Get-Date; Await @($w)
+    Check "game gone too: the turn frees itself" ((Ev)["next"].end) "done after $([int]((Get-Date) - $t0).TotalSeconds)s"
+
+    Fresh 30; $g = Game "run"; Until { (Ev)["run"] }; $w = Game "quit"; Until { (Status) -match "waiting: game" }; Stop-Process -Id $w.Id -Force; $w.WaitForExit()
+    Check "a killed waiter leaves the line" ((Status) -notmatch "waiting:")
+    Stop-Process -Id (Get-Content "$T\out run\run.pid") -Force; Await @($g)
+
+    Fresh; & "$S\turn.ps1" -Pause | Out-Null; $g = Game "p"; Until { (Status) -match "waiting: game" }; Start-Sleep 4
+    Check "gaming mode holds new jobs" (-not (Ev)["p"] -and (Status) -match "PAUSED")
+    & "$S\turn.ps1" -Resume | Out-Null; Await @($g); Check "resume lets them go" ((Ev)["p"].end)
+
+    Fresh 30; $net = Job "net-test.ps1" "-Exe `"$T\game.exe`" -Out `"$T\net`" -Secs 8 -ClientDelay 1 -HostEnv EV_NAME=host -ClientEnv EV_NAME=client" "net"
+    Until { (Ev)["client"] }; $env:EV_SECS = "2"; $g = Game "after"; Await @($net, $g); $e = Ev
+    Check "host and client share one turn; others wait for both" ($e["host"].start -and $e["after"].start - $e["client"].start -gt 6000)
+    Check "net summary written" ($null -ne (Get-Content "$T\net\net.summary.json" -Raw | ConvertFrom-Json).build_beside_s)
+
+    Fresh 8; $a = Job "run-game.ps1" "-Exe `"$T\game.exe`" -Out `"$T\duo`" -Tag h -NoWait -Env EV_NAME=h" "h"; Await @($a)
+    $b = Job "run-game.ps1" "-Exe `"$T\game.exe`" -Out `"$T\duo`" -Tag c -NoWait -Env EV_NAME=c" "c"; Await @($b); $g = Game "solo"; Await @($g); $e = Ev
+    Check "-NoWait pair runs together, others wait for both" ((Overlap $e["h"] $e["c"]) -and $e["solo"].start -ge $e["c"].end)
+
+    Fresh; Set-Content "$T\cfg.json" @'
+{"build":{"exe":"x"},"run":{"workdir":"{wt}","base_env":["EV_NAME=prof"],"forbidden_env":[],"fail_patterns":["zzz"],"flow_markers":["fps="],
+ "fps_regex":"fps=([\\d.]+)","worst_regex":"worst=([\\d.]+)ms","profiles":{"smoke":{"secs":20,"env":[]},
+ "tool":{"command":"& \"{skill}/scripts/run-game.ps1\" -Exe \"{exe}\" -Out \"{out}/in\" -Secs 20 -Env EV_NAME=inner"}}}}
+'@
+    $js = @("smoke", "tool" | ForEach-Object { Job "run-profile.ps1" "-Config `"$T\cfg.json`" -Profile $_ -Out `"$T\p $_`" -Exe `"$T\game.exe`" -Wt `"$T`"" "prof$_" }); Await $js; $e = Ev
+    Check "profiles take turns; a tool's own game runs don't deadlock" ($e["prof"].end -and $e["inner"].end -and -not (Overlap $e["prof"] $e["inner"]))
+    $pj = Get-Content "$T\p smoke\smoke.summary.json" -Raw | ConvertFrom-Json
+    Check "profile summary has the turn info" ($null -ne $pj.turn.build_beside_s) ($pj.turn | ConvertTo-Json -Compress)
+
+    Fresh; $x = Start-Process "$T\fakebuild.exe" "stray" -WindowStyle Hidden -PassThru; $g = Game "g"; Await @($g); $e = Ev
+    Check "waits for a build started outside the scripts" ($e["g"].start -ge $e["stray"].end)
+    Fresh 8; $g = Game "g"; Until { (Ev)["g"] }; $x = Start-Process "$T\fakebuild.exe" "stray" -WindowStyle Hidden -PassThru; Await @($g, $x)
+    Check "reports a build that started mid-run" ((Get-Content "$T\out g\g.turn.json" -Raw | ConvertFrom-Json).build_beside_s -gt 0)
+
+    $r = Job "turn.ps1" "-Run `"cmd /c exit 3`"" "rc"; Await @($r); Check "turn.ps1 -Run passes the exit code on" ($r.ExitCode -eq 3) "code=$($r.ExitCode)"
+    Check "nothing left behind" ((Status) -match "running: nothing" -and (Status) -notmatch "waiting:")
+    if (-not $script:bad) { $done = $true }
+} finally {
+    Get-Process game, fakebuild, tool -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$T\*" } | Stop-Process -Force
+    if ($done) { Start-Sleep 1; Remove-Item $T -Recurse -Force -ErrorAction SilentlyContinue } else { "files: $T" }
+}
+"failed: $script:bad"
+exit $script:bad

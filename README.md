@@ -156,7 +156,8 @@ skills/factory/SKILL.md         the orchestrator (/factory)
 skills/factory/reference/       config schema, standards, judging protocol, asset hand-off
 skills/factory/templates/       plan, report, example config
 skills/factory/scripts/         run-profile (any config profile), run-game, net-test, game-control (step/shot/dump),
-                                build-check, summarise-log, contact-sheet (PowerShell)
+                                build-check, summarise-log, contact-sheet (PowerShell); turn (who is running, gaming mode)
+tests/turn-test.ps1             tests for the turn lock (stand-in programs, about 3 min)
 skills/model-factory/           Blender asset factory (/model-factory) + its Blender-side scripts
 agents/factory-*.md             the 12 team members
 agents/model-judge.md           the 3D asset judge

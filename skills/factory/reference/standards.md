@@ -6,7 +6,8 @@ A change ships only when every applicable line is true. Judges check these too; 
 1. **Builds clean.** `config.build.command` exits 0 in the worktree with the config's build env. Zero errors.
 2. **No new warnings.** `build-check.ps1 -Baseline baseline/build.json` reports `new_warnings: []`. Silencing a warning
    with an `allow`/pragma counts as a new warning unless the plan says why.
-3. **Checks pass.** Every command in `config.build.checks` (tests, `cargo check --features …`, lints) exits 0.
+3. **Checks pass.** Every command in `config.build.checks` (tests, `cargo check --features …`, lints) exits 0, run
+   through `turn.ps1 -Run` so it never starves another agent's game run.
 4. **Stays in scope.** The diff touches the files the plan named, plus small, obviously needed neighbours. Anything else is
    listed in the iteration comment with a reason.
 5. **Compatibility.** If a wire format, network message, replicated state or save file changed, the version constant(s) in

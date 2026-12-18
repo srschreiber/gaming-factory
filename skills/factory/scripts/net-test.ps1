@@ -7,7 +7,7 @@
 # -Pair "name|hostRegex|clientRegex": the counts of each regex on each side must match (within -Tolerance),
 #        and if both regexes capture group 1, the captured value sequences must match too.
 # -MustSee "host|regex" or "client|regex": at least one hit required on that side.
-# Same safety rules as run-game.ps1: hidden, BelowNormal, only our own two PIDs are stopped.
+# Same safety rules as run-game.ps1: hidden, BelowNormal, only our own two PIDs are stopped. Host and client share one turn.
 
 param(
     [Parameter(Mandatory)][string]$Exe,
@@ -20,20 +20,27 @@ param(
     [string[]]$FailPattern = @("panicked at", "version mismatch"),
     [int]$Tolerance = 1,
     [int]$ClientDelay = 5,
-    [string]$WorkDir
+    [string]$WorkDir,
+    [int]$TurnWaitMins = 120
 )
 $ErrorActionPreference = "Stop"
 $run = Join-Path $PSScriptRoot "run-game.ps1"
 New-Item -ItemType Directory -Force $Out | Out-Null
+. (Join-Path $PSScriptRoot "turn-lib.ps1")
+$turn = Enter-Turn -Kind game -Label ((($Out -split '[\\/]' | Where-Object { $_ } | Select-Object -Last 3) -join '/') + " host+client") -MaxWaitMins $TurnWaitMins
+$busy = 0
+try {
+if (-not $turn.nested) { Wait-BuildsIdle 45 }
 $h = & $run -Exe $Exe -Out $Out -Tag host -Env $HostEnv -WorkDir $WorkDir -NoWait | ConvertFrom-Json
 Start-Sleep $ClientDelay
 $c = & $run -Exe $Exe -Out $Out -Tag client -Env $ClientEnv -WorkDir $WorkDir -NoWait | ConvertFrom-Json
 $deadline = (Get-Date).AddSeconds($Secs)
 $alive = { param($id) $null -ne (Get-Process -Id $id -ErrorAction SilentlyContinue) }
-while ((Get-Date) -lt $deadline -and ((& $alive $h.pid) -or (& $alive $c.pid))) { Start-Sleep 2 }
+while ((Get-Date) -lt $deadline -and ((& $alive $h.pid) -or (& $alive $c.pid))) { Start-Sleep 2; if (Test-BuildRunning) { $busy += 2 } }
 $early = @{ host = -not (& $alive $h.pid); client = -not (& $alive $c.pid) }
 foreach ($id in $h.pid, $c.pid) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
 Start-Sleep 1
+} finally { Exit-Turn $turn }
 
 $sum = Join-Path $PSScriptRoot "summarise-log.ps1"
 $side = @{}
@@ -62,6 +69,7 @@ foreach ($t in "host", "client") {
     $checks += [ordered]@{ check = "$t ran the whole time"; ok = -not $early[$t] }
 }
 $res = [ordered]@{ pass = -not ($checks | Where-Object { -not $_.ok }); checks = $checks; host = $side.host; client = $side.client }
+$res.build_beside_s = $busy   # above 0: a build ran beside the games, timings are unreliable
 $json = $res | ConvertTo-Json -Depth 5
 Set-Content (Join-Path $Out "net.summary.json") $json -Encoding utf8
 $json

@@ -5,6 +5,7 @@
 #
 # With -Baseline, "new_warnings" lists warnings that weren't in the baseline (line numbers stripped,
 # so moved code doesn't count as new). The standard is: exit 0, zero errors, zero new warnings.
+# Waits for its turn first (turn-lib.ps1): up to 2 builds at a time, never beside a game run. "seconds" excludes the wait.
 param(
     [Parameter(Mandatory)][string]$Cmd,
     [Parameter(Mandatory)][string]$Dir,
@@ -13,11 +14,16 @@ param(
     [string]$WarningRegex = '^warning(\[|:)',
     [string]$ErrorRegex = '^error(\[|:)',
     [string]$Tag = "build",
-    [string]$Baseline
+    [string]$Baseline,
+    [int]$TurnWaitMins = 120
 )
 New-Item -ItemType Directory -Force $Out | Out-Null
 foreach ($kv in $Env) { $k, $v = $kv -split '=', 2; [Environment]::SetEnvironmentVariable($k, $v, "Process") }
 $log = Join-Path $Out "$Tag.log.txt"
+. (Join-Path $PSScriptRoot "turn-lib.ps1")
+$ErrorActionPreference = "Stop"
+$turn = Enter-Turn -Kind build -Label "$(Split-Path $Dir -Leaf) $Tag" -MaxWaitMins $TurnWaitMins
+$ErrorActionPreference = "Continue"
 Push-Location $Dir
 try {
     $sw = [Diagnostics.Stopwatch]::StartNew()
@@ -25,7 +31,7 @@ try {
     cmd /c "$Cmd 2>&1" | Tee-Object -FilePath $log | Out-Null
     $code = $LASTEXITCODE
     $sw.Stop()
-} finally { Pop-Location }
+} finally { Pop-Location; Exit-Turn $turn }
 $lines = @(Get-Content $log)
 # a warning "key" = the warning line + the following location line, minus line/col numbers
 $keys = for ($i = 0; $i -lt $lines.Count; $i++) {

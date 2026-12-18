@@ -15,7 +15,8 @@ param(
     [string]$Root,
     [string[]]$Extra = @(),
     [int]$Secs = 0,
-    [string]$Tag
+    [string]$Tag,
+    [int]$TurnWaitMins = 120   # give up if it isn't our turn by then (turn-lib.ps1)
 )
 $ErrorActionPreference = "Stop"
 $cfg = Get-Content $Config -Raw | ConvertFrom-Json
@@ -41,7 +42,7 @@ if ($Profile -eq "net") {
     foreach ($kv in $hostEnv + $clientEnv) { if ($forbid -contains ($kv -split '=', 2)[0]) { throw "forbidden env: $kv" } }
     $s = if ($Secs) { $Secs } else { [int]$n.secs }
     & (Join-Path $PSScriptRoot "net-test.ps1") -Exe $Exe -Out $Out -Secs $s -HostEnv $hostEnv -ClientEnv $clientEnv `
-        -Pair @($n.pairs) -MustSee @($n.must_see) -FailPattern @($n.fail_patterns) -WorkDir (X $cfg.run.workdir)
+        -Pair @($n.pairs) -MustSee @($n.must_see) -FailPattern @($n.fail_patterns) -WorkDir (X $cfg.run.workdir) -TurnWaitMins $TurnWaitMins
     return
 }
 
@@ -54,15 +55,22 @@ if ($p.command) {
     # around paths with spaces (Windows PowerShell 5.1 native argument passing)
     $tmp = Join-Path $Out "$Tag.command.ps1"
     Set-Content $tmp $cmd -Encoding utf8
-    powershell -NoProfile -ExecutionPolicy Bypass -File $tmp
-    "{""profile"": ""$Profile"", ""exit_code"": $LASTEXITCODE}"
+    # project tools start the game themselves, so the whole command is one game turn
+    . (Join-Path $PSScriptRoot "turn-lib.ps1")
+    $turn = Enter-Turn -Kind game -Label "$(Split-Path $Wt -Leaf) $Tag" -MaxWaitMins $TurnWaitMins
+    try {
+        if (-not $turn.nested) { Wait-BuildsIdle 45 }
+        powershell -NoProfile -ExecutionPolicy Bypass -File $tmp
+        $code = $LASTEXITCODE
+    } finally { Exit-Turn $turn }
+    "{""profile"": ""$Profile"", ""exit_code"": $code}"
     return
 }
 $envs = @($cfg.run.base_env | ForEach-Object { X $_ }) + @($p.env | ForEach-Object { X $_ }) + $Extra
 foreach ($kv in $envs) { if ($forbid -contains ($kv -split '=', 2)[0]) { throw "forbidden env: $kv" } }
 $s = if ($Secs) { $Secs } else { [int]$p.secs }
 $fail = @($cfg.run.fail_patterns)
-$json = & (Join-Path $PSScriptRoot "run-game.ps1") -Exe $Exe -Out $Out -Secs $s -Env $envs -Tag $Tag -FailPattern $fail -WorkDir (X $cfg.run.workdir)
+$json = & (Join-Path $PSScriptRoot "run-game.ps1") -Exe $Exe -Out $Out -Secs $s -Env $envs -Tag $Tag -FailPattern $fail -WorkDir (X $cfg.run.workdir) -TurnWaitMins $TurnWaitMins
 # re-summarise with the project's fps/worst regexes and flow markers
 $sum = & (Join-Path $PSScriptRoot "summarise-log.ps1") -Logs (Join-Path $Out "$Tag.out.txt"), (Join-Path $Out "$Tag.err.txt") -Tag $Tag -Out $Out `
     -FailPattern $fail -Secs $s -FpsRegex $cfg.run.fps_regex -WorstRegex $cfg.run.worst_regex | ConvertFrom-Json
@@ -70,6 +78,7 @@ $log = @(Get-Content (Join-Path $Out "$Tag.out.txt"), (Join-Path $Out "$Tag.err.
 $flow = @(foreach ($m in @($cfg.run.flow_markers)) { [ordered]@{ marker = $m; hits = @($log | Where-Object { $_ -match $m }).Count } })
 $sum | Add-Member -NotePropertyName flow -NotePropertyValue $flow
 $sum | Add-Member -NotePropertyName env -NotePropertyValue $envs
+$sum | Add-Member -NotePropertyName turn -NotePropertyValue (Get-Content (Join-Path $Out "$Tag.turn.json") -Raw | ConvertFrom-Json)
 $shotDir = $envs | Where-Object { $_ -match '_SHOTS=' } | ForEach-Object { ($_ -split '=', 2)[1] } | Select-Object -First 1
 if ($shotDir -and (Test-Path $shotDir) -and (Get-ChildItem $shotDir -Filter *.png -ErrorAction SilentlyContinue)) {
     $sheet = Join-Path $Out "${Tag}_sheet.png"

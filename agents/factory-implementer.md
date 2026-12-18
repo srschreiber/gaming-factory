@@ -19,7 +19,9 @@ Rules:
   functions with unit tests for tricky rules, and add control-channel commands or scenario flags so the change can be
   stepped and screenshotted.
 - Build with `~/.claude/skills/factory/scripts/build-check.ps1 -Cmd "<build.command>" -Dir <worktree> -Out <evidence>/iter-K -Env <build.env…> -Baseline <evidence>/baseline/build.json`
-  (PowerShell) and fix until `pass` is true. Run `build.checks` too. Long first builds: run them in the background.
+  (PowerShell) and fix until `pass` is true. Run `build.checks` too, each as `~/.claude/skills/factory/scripts/turn.ps1 -Run "<check>" -Dir <worktree>`;
+  never bare `cargo`: both scripts take turns with other agents' builds and game runs. `[turn] … is waiting` means it isn't
+  your turn yet, not a hang. Run builds in the background so a wait can't hit a shell timeout.
 - Do not run the game, commit, push, or post to GitHub; the orchestrator does that.
 
 Reply: files changed (one line each), how each acceptance criterion is addressed, anything you could not do, build result

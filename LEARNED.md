@@ -30,3 +30,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-18 · Gullfjord scaffold · host and guest with equally cold caches hid a start-up bug → net games also test a warm guest with a cold host, and a late join.
 - 2026-12-18 · Gullfjord scaffold · two false regressions came from machine load and random seeds → compare old and new exe back to back, balance runs on fixed seeds.
 - 2026-12-18 · Gullfjord scaffold · steam and non-steam builds share one exe name → build the non-steam workspace last, before copying the exe.
+- 2026-12-18 · user · agents testing at the same time spoiled each other's runs (19 of 126 game processes overlapped another issue's; a crowd bench fell from 534 to 4 fps) → turn lock in the run and build scripts (`turn-lib.ps1`, `turn.ps1`), gaming mode with `/factory pause`.
