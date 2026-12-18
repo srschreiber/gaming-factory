@@ -31,3 +31,8 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-18 · Gullfjord scaffold · two false regressions came from machine load and random seeds → compare old and new exe back to back, balance runs on fixed seeds.
 - 2026-12-18 · Gullfjord scaffold · steam and non-steam builds share one exe name → build the non-steam workspace last, before copying the exe.
 - 2026-12-18 · user · agents testing at the same time spoiled each other's runs (19 of 126 game processes overlapped another issue's; a crowd bench fell from 534 to 4 fps) → turn lock in the run and build scripts (`turn-lib.ps1`, `turn.ps1`), gaming mode with `/factory pause`.
+- 2026-12-18 · Gullfjord tools · an edit script failed, the old code was measured and called faster → scripts stop on the first failure; check the new exe differs before timing it.
+- 2026-12-18 · Gullfjord tools · a judge failed a change because the gate log was still empty → start judges only when the final check log is complete.
+- 2026-12-18 · Gullfjord tools · every test exe opened a Windows firewall prompt → automated runs and tests bind to 127.0.0.1.
+- 2026-12-18 · user · a save window waited on the PC and was mentioned far down in a message → lead with anything that waits on the user, at once.
+- 2026-12-18 · user · designs grew too many rules ("no over engineered", "no pressure") → one sentence per mechanic; cut modifiers before proposing.
