@@ -27,3 +27,6 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-18 · user · wants to see and steer visuals (models, particle effects) before they go in, not for placeholders → `visual-review` skill: private page with 3D viewer and effect player, good/tweak/other answers; a step in approve, plan template, architect and assets.md.
 - 2026-12-18 · Gullfjord scaffold · game-control.ps1 reused sequence numbers and took old acks for new ones → numbers start above any already used in cmd.txt and ack.txt.
 - 2026-12-18 · user · wants lore kept consistent, a lore writer, real playtests, and fewer tokens → `lore` and `playtest` skills (no agents); judging.md "Token budget": panel sized to the change, 80-line brief, read by search, cheaper model for number checks. Pass scores unchanged.
+- 2026-12-18 · Gullfjord scaffold · host and guest with equally cold caches hid a start-up bug → net games also test a warm guest with a cold host, and a late join.
+- 2026-12-18 · Gullfjord scaffold · two false regressions came from machine load and random seeds → compare old and new exe back to back, balance runs on fixed seeds.
+- 2026-12-18 · Gullfjord scaffold · steam and non-steam builds share one exe name → build the non-steam workspace last, before copying the exe.
