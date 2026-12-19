@@ -16,6 +16,17 @@ winning, when losing badly, online with a friend), using what the evidence shows
 - **Pacing**: does it add a beat without slowing the game or cluttering it?
 - **Fairness/frustration**: could it feel cheap (unavoidable hits, losing control too long, piling on players in last place)?
 - **Pillars**: consistent with every design pillar.
+
+**Two players, one judge.** Go through the same moments twice and give each player one short, honest opinion and a 0-10 score in
+`criteria` (ids `casual` and `dedicated`):
+- **Casual**: plays an hour after work, skips text, hates chores, wants to build, look around and play with friends. Would
+  they know what to do, and feel fine doing nothing in particular?
+- **Dedicated**: plays for weeks, plans ahead, wants mastery, danger and something worth working for. Is there depth, a better
+  way to do it, a reason to come back tomorrow?
+
+Not every change has to serve both: say which one it is for and whether it costs the other anything. When they pull apart, look
+for the compromise first: depth that is optional, further away or later, never a duty for the casual player. The project's
+pillars decide what is left. A low score for one of them is a note, and blocks only if the change takes away what that player had.
 Blocking only when the change clearly makes play worse or breaks a pillar, with evidence. Ideas to make it more fun go in
 `notes` (the suggester turns the best into follow-up issues).
 
