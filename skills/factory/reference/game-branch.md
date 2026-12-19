@@ -10,7 +10,15 @@ be. A game may have its own version on a branch, `game/<name>`, and change anyth
 | how the team should think or work for this one game: taste, extra checks, another order of steps, its own judge or script | the game's factory branch |
 | something most games would want | the general factory |
 
-Try the config first, then the branch. If a second game would want the same change, move it to the general factory in general words.
+Try the config first, then the branch.
+
+## Found a problem in the general factory? Fix it there
+A bug, a missing check or a lesson that would help other games is **never fixed only on the game branch**: nobody else would get it.
+1. Make the fix on the default branch, in words that fit any game, with its line in `LEARNED.md`. Test and commit it there.
+2. Run `game-branch.ps1 -Game <name>`: it merges the general factory into the game branch, so the game has the fix too.
+3. If the game branch already held its own version of the fix, take that out, so the two don't drift apart.
+
+Ask of every change on a game branch: "would another game want this?" If yes or not sure, it goes to the general factory.
 
 ## How it works
 - The config names it: `"factory": { "branch": "game/<name>" }`. Without that key nothing changes.
@@ -26,6 +34,6 @@ Try the config first, then the branch. If a second game would want the same chan
 
 ## What a branch may not do
 - Loosen the hard rules (SKILL.md section 0), a `safety` list, or a quality bar. It may be stricter.
-- Flow back as a whole: never merge a game branch into the default branch. Bring single ideas over, reworded for every game.
+- Flow back as a whole: general fixes start on the default branch (above); the game branch itself is never merged into it.
 - Be pushed without a look: the factory repo may be public while the game is private. Keep the branch on the PC unless the user
   says to push that branch, and never put secrets or personal details in it.

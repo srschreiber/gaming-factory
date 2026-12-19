@@ -153,6 +153,7 @@ instead. Details: `skills/factory/reference/self-improvement.md`.
 The default branch fits any game. If your game needs a different taste, extra checks or another way of working, give it its own
 branch, `game/<name>`: the factory checks it out beside the general one, uses it for that game only, and may change itself there.
 It keeps getting the general updates, and your other games never notice. It can be stricter than the base, never looser.
+A general problem found by one game is fixed in the base first and then merged into that game's branch, so every game gets it.
 Details: `skills/factory/reference/game-branch.md`.
 
 ## Layout

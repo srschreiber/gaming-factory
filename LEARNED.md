@@ -39,3 +39,6 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-18 · user · the look scene waited through every houses test → two game runs share the PC, speed tests stay alone, and any run may ask to be alone with a reason (`-Alone "<why>"`, `FACTORY_ALONE`); runs name whom they shared with.
 - 2026-12-18 · user · "Should judge have both casual and more hardcore gamers opinions too" → the fun judge scores every change as a casual and as a dedicated player and looks for the compromise; one agent, not two.
 - 2026-12-18 · user · "base factory is more general but you can check it out and override" → a game may have its own factory branch (`game/<name>`, `game-branch.ps1`, `GAME.md`); the general factory stays general.
+- 2026-12-18 · user · "don't just fix it on game branch doesn't help others" → general problems are fixed on the default branch first, then merged into the game branch.
+- 2026-12-18 · Gullfjord look · a shader that failed to compile passed the build and every test → search each run's log for shader and pipeline errors.
+- 2026-12-18 · Gullfjord houses · two bots acting on the same beat opened and closed one door forever → give every bot its own phase and period.
