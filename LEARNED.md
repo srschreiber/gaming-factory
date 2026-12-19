@@ -43,3 +43,8 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-18 · Gullfjord look · a shader that failed to compile passed the build and every test → search each run's log for shader and pipeline errors.
 - 2026-12-18 · Gullfjord houses · two bots acting on the same beat opened and closed one door forever → give every bot its own phase and period.
 - 2026-12-18 · user · "our goal is to not get stuck with stale flows" → a reflection after every third shipped issue (`REFLECTIONS.md`), and a "Factory:" line in every report; the playtest skill runs the exact command and looks at the first minutes.
+- 2026-12-19 · Gullfjord piles · game-control.ps1 stopped a test because the game was reading the command file at that moment → it tries again for a second.
+- 2026-12-19 · Gullfjord people · an edit silently did nothing and every check stayed green → after scripted edits look at the list of changed files, not only at the checks.
+- 2026-12-19 · Gullfjord people · a model was shown from the front only, its side had half a face missing → look at every new model from front, side and back before showing it.
+- 2026-12-19 · Gullfjord shore · a net run said pass while its log held 27 warnings about misplaced animals → read the warnings of a run before reporting it; a run with a stopped clock says nothing about evenings.
+- 2026-12-19 · Gullfjord shore · two check runs wrote to one result file and a film nearly began on the old build → every run gets its own result file.
