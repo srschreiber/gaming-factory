@@ -24,7 +24,7 @@ For each item, pick the smallest fix at the right layer:
 | Problem lives in | Fix |
 |---|---|
 | one project | that project's `.factory/config.json` (flags, profiles, budgets, hints, gaps) |
-| one project, but more than settings: taste, extra checks, another way of working | that game's factory branch (`reference/game-branch.md`) |
+| one project, but more than settings: taste, extra checks, another way of working | that game's factory branch (`reference/game-branch.md`). Never a general problem: that is fixed in the general factory first, then merged into the game branch |
 | every project | the general factory, in words that fit any game: `skills/factory/**`, `agents/*.md`, `scripts/*.ps1`, templates |
 | the asset pipeline | `skills/model-factory/**` |
 
