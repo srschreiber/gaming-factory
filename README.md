@@ -74,6 +74,7 @@ A whole game studio, 19 agents plus the 3D model factory:
 | model-factory skill + model-judge | 3D artist: sources, adapts or builds Blender models and exports .glb |
 | factory-code-reviewer | correctness, scope, engine-version APIs, compatibility |
 | factory-playtester | autoplay logs: crashes, stuck flow, does the feature actually trigger |
+| factory-longrun-tester | old, much played worlds: what runs out, who gets stuck or idle, what gets slow or lost with time |
 | factory-visual-judge | models, effects, camera, art style, from the game's own screenshots |
 | factory-ux-judge | menus, HUD, onboarding, prompts, accessibility |
 | factory-controls-judge | input ergonomics: gamepad/keyboard layouts, reach, prompts, remapping, Steam Deck |

@@ -32,14 +32,16 @@ When it outgrows the page, move one topic to `docs/lore/<topic>.md` and leave a 
 Check every new text against:
 - **Canon:** contradicts nothing in LORE.md. If it does, change the text, or ask the user to change the canon.
 - **Direction:** serves a theme or moves the story along. If it does neither, cut it or make it plain flavour.
-- **History:** mark each claim as *real*, *adapted* or *invented*. Look up anything stated as real (1 or 2 searches);
-  never present invented history as fact. Say where real events and later ones are mixed on purpose.
+- **History:** mark each claim as *found* (archaeology), *told* (sagas, chronicles), *guess* or *invented*. Every claim of the first two needs a
+  source that was opened and read, not a search summary and not memory: museum, university, excavation report or the text itself; two when
+  they could disagree. Write it into `docs/lore/SOURCES.md`: claim, kind, source, link, date. No source: call it a guess or cut it.
+  Never present invented history as fact. Where fun breaks history on purpose, say so in the canon and let the item's text make a joke of it.
 - **Originality:** no names, creatures, text or distinctive ideas from other games, films or living authors. Myths and
   sagas themselves are free to use; modern translations are not, so use your own words.
 - **Respect:** real faiths and peoples are portrayed as people, not jokes. Avoid symbols that hate groups have adopted,
   or tell the user about the association first.
 
-Then add the new facts to LORE.md, one line each. Report only conflicts and open questions, not a list of what passed.
+Then add the new facts to LORE.md, one line each. Anything shown to players as true is checked against SOURCES.md before each release. Report only conflicts and open questions, not a list of what passed.
 
 ## In the factory
 Runs inside the feature's issue: write while planning or implementing, keep before the judges. The user's own words about

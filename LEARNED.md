@@ -50,3 +50,5 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-19 · Gullfjord shore · two check runs wrote to one result file and a film nearly began on the old build → every run gets its own result file.
 - 2026-12-19 · reflection · chosen pictures hid a bonfire floating on a slope → look at all shots of a run as one sheet before sending or judging pictures.
 - 2026-12-19 · reflection · the last fixes after a review reached no judge in four issues → late fixes to rules, saving or networking go back to that area's judge, with only their diff.
+- 2026-12-19 · Gullfjord people · neighbors were fine in every fresh world and idle 62 to 89 % of the day in the creator's own town, which had run out of trees → a long-term tester and `old-worlds.ps1`: new versions are played on old worlds, which age with every release.
+- 2026-12-19 · user · history should be learned by playing → the lore keeper needs an opened source for every claim that is shown as true (`docs/lore/SOURCES.md`).
