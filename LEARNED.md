@@ -54,3 +54,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-19 · user · history should be learned by playing → the lore keeper needs an opened source for every claim that is shown as true (`docs/lore/SOURCES.md`).
 - 2026-12-19 · user · sound was neglected ("should be part of the dev process") although the team had an audio designer → every plan has a Sound section and the play tester checks that new events are heard.
 - 2026-12-19 · user · "sound isnt to be tacked on, its part of development" → sound is part of the definition of done (standards.md item 9), built by whoever builds the feature.
+- 2026-12-19 · Gullfjord sound · picks made by file name and overall loudness: the player rejected 10 of 35 groups (thuds no small speaker plays, ringing stone, a creak for sitting) → `sound-check.py` measures what is heard, the audio judge must use it, and nothing is presented as listened to.
