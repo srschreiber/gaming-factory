@@ -45,6 +45,8 @@ Judging is the largest cost of a run. Save on reading, never on the bar:
   on the issue. Small (one area, no wire or save format, no new visuals): code-reviewer and playtester, plus
   one judge for the area touched. Medium: add each area it really changes. Large or first of its kind: full panel.
   Anything replicated always gets the net judge.
+- **Proven areas get a smaller look.** A judge whose area passed at the first try three issues in a row gets the summary and its own part
+  of the diff, on a smaller model, with the same bar. Back to the full look at its first fail, or when the change reworks that area.
 - **The orchestrator writes a brief**, `iter-K/evidence.md`, of at most ~80 lines: what changed, measured numbers, where
   each proof is (file and line or search term), what is unverified. Re-judging: the diff since the last iteration, the
   judge's own last verdict and the fix list, not the whole change again.

@@ -10,8 +10,10 @@ Only people can say whether a game is fun. Keep it light for the player and chea
 ## Before: hand over a build
 1. Use a build that has passed the factory's gates. Copy it to `<evidence_root>/<project>/playtest/<date>/`, so later
    builds don't overwrite it. Keep the log and a save folder there; never use or change the player's normal saves.
-2. Check once, with the factory's hidden and muted run, that the copy starts and writes its log.
-3. Tell the player, in under ten lines: the one command or file that starts it, the controls, how to invite a friend if
+2. Check it as the player will meet it, hidden and muted: run **the exact command you will give them**, from a plain shell in
+   another folder, until the game is playable. Then look at five or six pictures of its first minutes yourself: would this make
+   you stop and say "that looks wrong"? Fix it, or name it in step 3.
+3. Tell the player, in under ten lines: what it looks like now if that differs from pictures they have seen, the one command or file that starts it, the controls, how to invite a friend if
    it is multiplayer, two or three things to try, and what is known to be unfinished. The player starts it, not you:
    this run is visible and has sound.
 

@@ -18,6 +18,24 @@ Collect the friction, with evidence:
 - **The user's words:** any "actually, do X instead", correction or new preference the user stated about how the
   factory should work.
 
+## Stepping back: the reflection
+A retro fixes what broke. A reflection asks whether the way of working still makes sense, so habits don't go stale unnoticed.
+
+**When:** after every third shipped issue, or sooner when the user corrects the same kind of thing twice. `REFLECTIONS.md` in the
+factory repo holds the date and issues of the last one; preflight reads its newest entry. Do it at the end of a delivery, alone, from
+records that exist already (issue comments, verdicts, LEARNED.md, the user's words). No agents, no new runs, about ten minutes.
+
+**Ask:**
+1. What did the **user** have to find or ask for that the factory should have caught? This counts most.
+2. Which judge, check or step found something real, and which has found nothing for three issues? Shrink or drop a stale one;
+   a judge the plan requires keeps its bar and gets a smaller brief or a cheaper model.
+3. Where did time and tokens go without changing anything?
+4. Did the changes from the last reflection help? Undo those that didn't.
+5. Which lines in LEARNED.md repeat or no longer hold? Build lasting ones into the skill; preflight reads only the newest 30.
+
+**Then:** name what works and stays, change at most three things, and prefer taking away over adding. **"All working, no changes" is a
+good result.** Add an entry to `REFLECTIONS.md` and tell the user in two or three sentences. The guardrails below hold here too.
+
 ## What to change, and how
 For each item, pick the smallest fix at the right layer:
 
