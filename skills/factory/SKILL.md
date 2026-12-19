@@ -36,7 +36,7 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
    in worktrees on local branches, and every GitHub write (issues, comments, labels, push, PR) waits and is replayed from
    the drafts once gh works. Never read, ask for, paste or reuse tokens or git credentials.
 3. **Read what the factory has learned:** the last 30 lines of `LEARNED.md` in the factory source repo
-   (`source_repo` in `~/.factory/factory.json`). Follow it where it updates this skill.
+   (`source_repo` in `~/.factory/factory.json`). Follow it where it updates this skill. Read the newest entry of `REFLECTIONS.md` too.
    Save every agent output you will need again (plans, verdicts) to the evidence folder yourself as soon as it arrives:
    planners and judges are read-only.
 4. **Hard rules** (plus anything in `config.safety`):
@@ -151,6 +151,8 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
     duplicates among open factory issues. These are ideas, not plans; the user promotes one with `/factory propose`.
 12. **Retro** (`reference/self-improvement.md`): collect what went wrong in the factory itself this run, fix it in the
     factory source repo (never the hard rules or quality bars), log it in LEARNED.md, and list it in the report.
+    The report always has the line "Factory:" with the changes or "no changes", so a skipped retro shows. Third issue shipped since
+    the last entry in `REFLECTIONS.md`? Do a reflection too.
 13. Leave the worktree until the PR is merged; `status` cleans up worktrees whose branches are merged.
 
 ## 5. Other commands

@@ -42,3 +42,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-18 · user · "don't just fix it on game branch doesn't help others" → general problems are fixed on the default branch first, then merged into the game branch.
 - 2026-12-18 · Gullfjord look · a shader that failed to compile passed the build and every test → search each run's log for shader and pipeline errors.
 - 2026-12-18 · Gullfjord houses · two bots acting on the same beat opened and closed one door forever → give every bot its own phase and period.
+- 2026-12-18 · user · "our goal is to not get stuck with stale flows" → a reflection after every third shipped issue (`REFLECTIONS.md`), and a "Factory:" line in every report; the playtest skill runs the exact command and looks at the first minutes.

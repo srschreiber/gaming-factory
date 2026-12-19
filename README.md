@@ -145,7 +145,8 @@ Defaults: game code in **Rust** (Bevy), 3D in **Blender**. A project config can 
 After every `approve` and `audit` the factory runs a retro: what broke in its own scripts, what the judges missed,
 what you had to correct, which evidence was missing. It fixes the smallest right thing (the game's config, or the
 factory's skills, agents and scripts in this repo), commits it, and adds a line to [LEARNED.md](LEARNED.md), which
-every run reads first. It never loosens its own safety rules or quality bars; those changes are proposed to you
+every run reads first. After every third shipped issue it also steps back and asks whether its way of working is still right
+([REFLECTIONS.md](REFLECTIONS.md)): what works stays, what went stale goes, and "no changes" is a fine answer. It never loosens its own safety rules or quality bars; those changes are proposed to you
 instead. Details: `skills/factory/reference/self-improvement.md`.
 
 ## General by default, yours if you want
@@ -165,6 +166,7 @@ skills/factory/reference/       config schema, standards, judging protocol, asse
 skills/factory/templates/       plan, report, example config
 skills/factory/scripts/         run-profile (any config profile), run-game, net-test, game-control (step/shot/dump),
                                 build-check, summarise-log, contact-sheet (PowerShell); turn (who is running, gaming mode)
+LEARNED.md, REFLECTIONS.md      what went wrong and was changed; is the way of working still right
 tests/turn-test.ps1             tests for the turn lock (stand-in programs, about 3 min)
 skills/model-factory/           Blender asset factory (/model-factory) + its Blender-side scripts
 agents/factory-*.md             the 12 team members

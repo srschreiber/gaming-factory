@@ -36,6 +36,9 @@ Next: <what gets fixed>. Evidence: `<evidence_root>/<project>/issue-N/iter-K/`
 ### Lessons
 - <what surprised us, what the judges kept catching, numbers worth remembering, gotchas for the next plan in this area>
 
+### Factory
+- <changes to the factory from this run, or "no changes">
+
 ### Try it
 ```
 <one command a human can run to see it>
