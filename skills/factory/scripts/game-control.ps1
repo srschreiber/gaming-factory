@@ -31,7 +31,11 @@ foreach ($c in $Commands) {
         New-Item -ItemType Directory -Force $d | Out-Null
         $ack = Join-Path $d "ack.txt"
         $sw = [Diagnostics.Stopwatch]::StartNew()
-        Add-Content (Join-Path $d "cmd.txt") "$seq $c" -Encoding utf8
+        # the game may be reading the file at this very moment: try again for a second
+        for ($try = 1; ; $try++) {
+            try { Add-Content (Join-Path $d "cmd.txt") "$seq $c" -Encoding utf8 -ErrorAction Stop; break }
+            catch { if ($try -ge 20) { throw }; Start-Sleep -Milliseconds 50 }
+        }
         $reply = $null
         while ($sw.Elapsed.TotalSeconds -lt $TimeoutSecs) {
             if (Test-Path $ack) {
