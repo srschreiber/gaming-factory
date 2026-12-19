@@ -2,7 +2,7 @@
 
 One file per game project, at `<project root>/.factory/config.json`. Everything project-specific lives here, so the
 same skill and agents work for any game. Path tokens: `{root}` main checkout, `{wt}` issue worktree, `{exe}` exe under
-test, `{out}` current evidence folder, `{skill}` = `~/.claude/skills/factory`, `{home}` = the user's home folder (keeps personal paths out of committed configs). Keys starting with `_` are comments.
+test, `{out}` current evidence folder, `{skill}` = `~/.claude/skills/factory` (or the game's own factory branch, see game-branch.md), `{home}` = the user's home folder (keeps personal paths out of committed configs). Keys starting with `_` are comments.
 Start from `templates/config.example.json`; `/factory init` fills it in by reading the project.
 
 | Key | Meaning |
@@ -14,6 +14,7 @@ Start from `templates/config.example.json`; `/factory init` fills it in by readi
 | `steam` | `{enabled, feature, dev_app_id, app_id, features: [lobbies, invites, achievements, cloud_saves, rich_presence, steam_input]}`; see reference/steam-games.md |
 | `project.engine` | Language/engine/versions: the architect and reviewer must respect it (API versions matter) |
 | `project.commit_identity` | `{name, email}` used for every commit (use a noreply address) |
+| `factory.branch` | Optional, `game/<name>`: this game's own version of the factory, see reference/game-branch.md |
 | `paths.worktree_root` | Where issue worktrees go. Keep it short on Windows (260-char paths) |
 | `paths.evidence_root` | Where build logs, run logs, screenshots, verdicts go: `<root>/<project>/issue-<N>/…` |
 | `context.docs` | Files the architect reads for context (README, design doc, balance log) |

@@ -148,6 +148,13 @@ factory's skills, agents and scripts in this repo), commits it, and adds a line 
 every run reads first. It never loosens its own safety rules or quality bars; those changes are proposed to you
 instead. Details: `skills/factory/reference/self-improvement.md`.
 
+## General by default, yours if you want
+
+The default branch fits any game. If your game needs a different taste, extra checks or another way of working, give it its own
+branch, `game/<name>`: the factory checks it out beside the general one, uses it for that game only, and may change itself there.
+It keeps getting the general updates, and your other games never notice. It can be stricter than the base, never looser.
+Details: `skills/factory/reference/game-branch.md`.
+
 ## Layout
 
 ```

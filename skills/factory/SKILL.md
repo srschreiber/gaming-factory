@@ -28,6 +28,8 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
 
 1. **Find the project.** Walk up from the cwd (or the path the user named) to the folder with `.factory/config.json`.
    None? Offer `init`. Read the config fully; it overrides every default in this skill. Expand path tokens: `{home}` = $HOME, `{root}`, `{wt}`, `{exe}`, `{out}`, `{skill}` (see reference/config.md).
+   Does it name `factory.branch`? Then this game has its own version of the factory: run `scripts/game-branch.ps1 -Game <name>`,
+   read `GAME.md` and this skill from the folder it prints, and follow `reference/game-branch.md`.
 2. **GitHub CLI.** `gh auth status`. If `gh` is missing or signed out, tell the user to run
    `winget install --id GitHub.cli` then `gh auth login` themselves, and keep going locally: plans, reports and verdicts
    go to `<evidence_root>/<project>/drafts/` and `issue-<slug>/` (use a slug until there is an issue number), work happens
