@@ -8,12 +8,18 @@ implementer and judge must have in mind.
 2. **One sentence per feature.** If it needs more, cut rules until it fits.
 3. **Danger is somewhere you go.** Home is mild. Depth and mastery lie further out and are always a choice. Judge every player-facing change as a casual and
    as a dedicated player.
-4. **When in doubt, look up what real Vikings did,** then keep it simple. Our own names and art, nothing copied from other games.
-5. **The look:** pixel textures on simple shapes, misty light. Nothing flat-colored, nothing that seems dropped onto the land.
+4. **Real Viking history runs through everything.** Before planning buildings, tools, clothes, food, ships, animals, customs, gods or foes,
+   look up what real Vikings did and put the facts and sources in the plan. Say what is known, what is a guess and what we made up.
+   Example, houses: turf and straw roofs, plank or clay walls, a long hearth with a smoke hole above it.
+   Judges name anything that looks or sounds wrong for the time. Our own names and art, nothing copied from other games.
+5. **Quality of life beats accuracy.** History decides how a thing looks, what it is called and what it is for; fun decides how it plays.
+   Real fires need wood, ours burn forever. Real hunger slows people down, ours never does. If accuracy would add a chore, waiting
+   or confusion, keep the look and drop the chore.
+6. **The look:** pixel textures on simple shapes, misty light. Nothing flat-colored, nothing that seems dropped onto the land.
    A change that shows is compared with the approved look scene pictures before the creator sees it.
-6. **If you can see it, you can go there.** No painted backdrops.
-7. **Show the key** for whatever can be used. Every swing winds up.
-8. **Show the creator** pictures or a clip as soon as a visible step works, without being asked. Say plainly what a playtest build looks like.
-9. **Test the exact command** a player will type, not only the game.
-10. Raids, wars and big settlements are paused.
+7. **If you can see it, you can go there.** No painted backdrops.
+8. **Show the key** for whatever can be used. Every swing winds up.
+9. **Show the creator** pictures or a clip as soon as a visible step works, without being asked. Say plainly what a playtest build looks like.
+10. **Test the exact command** a player will type, not only the game.
+11. Raids, wars and big settlements are paused.
 
