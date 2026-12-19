@@ -31,6 +31,9 @@ Assets: <none | briefs below>
 
   Approving this plan approves the free downloads marked ✅ above. Paid picks are bought by you, not the factory.
 
+## Sound
+<what makes a sound now: event, sound, near or everywhere, variants; "none: nothing new happens" is rare. Music only if the mood changes>
+
 ## Visual review
 <"none: no visible change" | "none: placeholders only" | one line per item the user will look at: id, what, options to show, how it is captured>
 

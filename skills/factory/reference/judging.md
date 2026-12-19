@@ -45,6 +45,8 @@ Judging is the largest cost of a run. Save on reading, never on the bar:
   on the issue. Small (one area, no wire or save format, no new visuals): code-reviewer and playtester, plus
   one judge for the area touched. Medium: add each area it really changes. Large or first of its kind: full panel.
   Anything replicated always gets the net judge.
+  Sound is part of the feature: the play tester checks in the sound log that every new event in the plan is heard. The audio designer (judge mode)
+  joins when new files, music or mix rules come in.
   Anything that AI, resources, growth or saves depend on is played on old worlds first (`old-worlds.ps1`, worlds in `config.old_worlds.dir`);
   the long-term tester reads those runs when it is a new system or a number moved. Copies of real players' worlds are the best ones (with their yes).
 - **Proven areas get a smaller look.** A judge whose area passed at the first try three issues in a row gets the summary and its own part
