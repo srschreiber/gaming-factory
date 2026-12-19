@@ -21,7 +21,12 @@ $seq = [int](Get-Date -UFormat %s) % 100000
 foreach ($d in $Dir) {
     foreach ($f in "cmd.txt", "ack.txt") {
         $p = Join-Path $d $f
-        if (Test-Path $p) { foreach ($l in Get-Content $p) { if ($l -match '^\W*(\d+) ' -and [int]$Matches[1] -gt $seq) { $seq = [int]$Matches[1] } } }
+        $old = @()
+        for ($try = 1; Test-Path $p; $try++) {
+            # the game may be writing it at this very moment
+            try { $old = @(Get-Content $p -ErrorAction Stop); break } catch { if ($try -ge 20) { throw }; Start-Sleep -Milliseconds 50 }
+        }
+        foreach ($l in $old) { if ($l -match '^\W*(\d+) ' -and [int]$Matches[1] -gt $seq) { $seq = [int]$Matches[1] } }
     }
 }
 $results = @()
