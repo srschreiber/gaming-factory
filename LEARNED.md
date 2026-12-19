@@ -48,3 +48,5 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-19 · Gullfjord people · a model was shown from the front only, its side had half a face missing → look at every new model from front, side and back before showing it.
 - 2026-12-19 · Gullfjord shore · a net run said pass while its log held 27 warnings about misplaced animals → read the warnings of a run before reporting it; a run with a stopped clock says nothing about evenings.
 - 2026-12-19 · Gullfjord shore · two check runs wrote to one result file and a film nearly began on the old build → every run gets its own result file.
+- 2026-12-19 · reflection · chosen pictures hid a bonfire floating on a slope → look at all shots of a run as one sheet before sending or judging pictures.
+- 2026-12-19 · reflection · the last fixes after a review reached no judge in four issues → late fixes to rules, saving or networking go back to that area's judge, with only their diff.
