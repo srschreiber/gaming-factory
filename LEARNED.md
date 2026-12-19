@@ -53,3 +53,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-19 · Gullfjord people · neighbors were fine in every fresh world and idle 62 to 89 % of the day in the creator's own town, which had run out of trees → a long-term tester and `old-worlds.ps1`: new versions are played on old worlds, which age with every release.
 - 2026-12-19 · user · history should be learned by playing → the lore keeper needs an opened source for every claim that is shown as true (`docs/lore/SOURCES.md`).
 - 2026-12-19 · user · sound was neglected ("should be part of the dev process") although the team had an audio designer → every plan has a Sound section and the play tester checks that new events are heard.
+- 2026-12-19 · user · "sound isnt to be tacked on, its part of development" → sound is part of the definition of done (standards.md item 9), built by whoever builds the feature.

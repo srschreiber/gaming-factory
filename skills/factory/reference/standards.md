@@ -17,20 +17,23 @@ A change ships only when every applicable line is true. Judges check these too; 
 8. **Debuggable** (`reference/debuggability.md`): new events, decisions, fallbacks and net messages log under their
    subsystem target with key=value fields; new state shows up in state dumps; a test can reach and step through the new
    situation (control-channel command or scenario flag). Missing harness pieces the change needs are added in the same plan.
+9. **Sounds like something.** Sound is built with the feature, by whoever builds it, like its code and its looks: whatever is new and can be seen
+   moving, hit, opened, placed or finished can be heard, fitting what it is made of and where it is. A feature without its sounds is not done, and
+   "sounds later" is no follow-up. Only a game that has no sound system yet is excused: then that system comes next.
 
 ## Gate 2: runs
-8. **Smoke run passes**: `smoke` profile, no fail-pattern hits (panics, crashes), the game ran the full time or exited
+10. **Smoke run passes**: `smoke` profile, no fail-pattern hits (panics, crashes), the game ran the full time or exited
    cleanly at its own end, the expected flow markers appear (`config.run.flow_markers`).
-9. **No new log noise**: WARN/ERROR counts not higher than baseline by more than `config.limits.new_warn_tolerance` (default 0)
+11. **No new log noise**: WARN/ERROR counts not higher than baseline by more than `config.limits.new_warn_tolerance` (default 0)
    unless the plan explains them.
-10. **Acceptance evidence exists**: each acceptance criterion in the plan maps to a log line, number or screenshot in `evidence.md`.
+12. **Acceptance evidence exists**: each acceptance criterion in the plan maps to a log line, number or screenshot in `evidence.md`.
 
 ## Gate 3: panel
-11. Every judge on the panel returns `pass`, or `fail` with only non-blocking items left (written on the issue as follow-ups).
-12. Performance: no budget broken (`config.perf.budgets`) and no regression beyond `config.perf.max_regression_pct` vs baseline.
-13. Networking (if on the panel): `net-test.ps1` passes and both sides reach the same races/rounds.
+13. Every judge on the panel returns `pass`, or `fail` with only non-blocking items left (written on the issue as follow-ups).
+14. Performance: no budget broken (`config.perf.budgets`) and no regression beyond `config.perf.max_regression_pct` vs baseline.
+15. Networking (if on the panel): `net-test.ps1` passes and both sides reach the same races/rounds.
 
 ## Delivery
-14. One commit per iteration is fine; final history is squashed only if the config asks. Message `<title> (#N)`, body ends `Refs #N`.
-15. PR body: summary, `Closes #N`, gate results, the verdict table, and how to try it by hand.
-16. The issue gets the final report with **Lessons**.
+16. One commit per iteration is fine; final history is squashed only if the config asks. Message `<title> (#N)`, body ends `Refs #N`.
+17. PR body: summary, `Closes #N`, gate results, the verdict table, and how to try it by hand.
+18. The issue gets the final report with **Lessons**.

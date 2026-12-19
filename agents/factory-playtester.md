@@ -16,7 +16,7 @@ Check:
 - **The change happens (blocking)**: find log evidence that the new feature/behaviour actually triggered during play
   (an event line, a counter, a state). If the plan relied on a log line, it must be there.
 - **It is heard (blocking if the plan names sounds)**: each new event of the plan has its line in the sound log, once per event, not every frame.
-- **Noise**: WARN/ERROR counts vs baseline; new warnings explained by the plan or blocking per standards.md item 9.
+- **Noise**: WARN/ERROR counts vs baseline; new warnings explained by the plan or blocking per standards.md item 11.
 - **Observability**: if any acceptance criterion can't be checked from logs, dumps or control-channel shots, fail with
   "missing evidence" and name the log line, dump field or control command that would make it checkable.
 - **Observability**: if an acceptance criterion can't be checked from logs, state dumps or control-channel shots
