@@ -17,6 +17,3 @@ implementer and judge must have in mind.
 9. **Test the exact command** a player will type, not only the game.
 10. Raids, wars and big settlements are paused.
 
-## Lessons
-- A shader that fails to compile does not fail the build: look for pipeline_cache errors in the run's log.
-- Helpers acting on the same beat fight each other; give each its own.
