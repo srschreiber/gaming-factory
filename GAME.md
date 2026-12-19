@@ -19,6 +19,8 @@ implementer and judge must have in mind.
    A change that shows is compared with the approved look scene pictures before the creator sees it.
 7. **If you can see it, it is real.** You can go there; the fish you watch is the fish you catch; the fin belongs to a shark. No painted backdrops.
    Every batch leaves one small living detail nobody asked for and nothing depends on.
+   **No copies.** Whatever stands or lives there more than once differs a little: size, tint, shape, voice, timing. Alike enough to be known, different
+   enough not to look pasted. It comes from the thing's own number, so it is the same for everybody online.
 8. **Show the key** for whatever can be used. Every swing winds up.
 9. **Show the creator** pictures or a clip as soon as a visible step works, without being asked. Say plainly what a playtest build looks like.
 10. **Test the exact command** a player will type, not only the game.
