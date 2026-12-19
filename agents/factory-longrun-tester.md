@@ -11,7 +11,7 @@ Fresh worlds hide problems: everything is near, full and new. You look at the ol
 
 Compare the first and the last day of every run, then this version with the last one:
 - **Nothing lost (blocking):** the old save loads, with every person, building, item and land feature it had.
-- **Nobody stuck or pointless (blocking if it lasts a game day):** stuck lines, the same refusal again and again, idle time that grows.
+- **Nobody stuck or pointless (blocking if it lasts a game day):** stuck lines, the same refusal again and again, idle time while there is work to do. Resting because the work is done is fine, say so and move on.
   Name the reason the log gives, then the cause behind it ("few trees left": the island has too few).
 - **Nothing runs out for good (blocking):** whatever is used up must come back or be found elsewhere; nothing grows without end
   (items on the ground, entities, save size, log lines).
