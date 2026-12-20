@@ -67,3 +67,25 @@ The four before took 3.0. Waiting on the PC is only recorded from today on.
 3. Every report has a "Factory:" line, so a skipped retro shows; and this reflection.
 
 **Check next time:** did the user still find something a first look would have shown? Did the smaller network and play reviews miss anything?
+
+## 2026-12-20 · after Gullfjord's first batch built side by side (beach finds and library, Architect mode, danger)
+**Numbers:** three features from 7:40 pm to about half past midnight: some 5 hours together, 1.6 hours each, against 1.7 to 2.9 hours each in the five deliveries before.
+Each one alone was built in 1.8 to 2.6 hours; putting them together, testing and judging took the rest. Builds waited 4.5 minutes for
+their turn on average, games 5.4 (longest 12).
+
+**Works, stays**
+- Every judge found something real: controls 6, looks 6, fun 4, code 4. Tests alone (438, all green) had found none of it.
+- Network, frame rate and old worlds once for the batch instead of three times.
+- Duties come from the watchdog; none was forgotten.
+
+**Doesn't work well**
+- A promise of a plan was missing without anybody saying so ("more after a storm"), and a rule of the user ("falling kills, full stop")
+  held for jumps only. The fun judge found both by chance, the last one in line.
+- Looks and controls were judged after the merge. Their findings cost a second merge and a second round of all tests (about an hour).
+
+**Changed**
+1. Whoever builds ends the report with the plan line by line: built (with its test), or not built and why. The lead checks it before judging.
+2. Judges who need only pictures and key bindings (looks, controls, fun) judge each feature before the merge. Code, play and network
+   judge the merged batch.
+
+**Check next time:** hours per feature in the batch; was there a second full round? Did the user find a promise that was missing?
