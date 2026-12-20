@@ -1,50 +1,77 @@
 # How many helpers fit into the plan limits (rules in ../SKILL.md). Remembers every check in ~/.factory/crew/<project>.csv.
+# It only suggests: the lead decides.
 param(
     [Parameter(Mandatory)][double]$Used5h, [Parameter(Mandatory)][double]$Left5hMins,
     [Parameter(Mandatory)][double]$UsedWeek, [Parameter(Mandatory)][double]$LeftWeekHours,
     [Parameter(Mandatory)][int]$Workers, [int]$Most = 4, [string]$Project = "default",
-    [string]$StateDir = (Join-Path $HOME ".factory\crew")
+    [string]$StateDir = (Join-Path $HOME ".factory\crew"), [long]$Now = 0
 )
 $ErrorActionPreference = "Stop"
 $inv = [Globalization.CultureInfo]::InvariantCulture
+$Aim = 95      # where the 5 hours may lead with one more helper
+$Over = 99     # from here on it is too much
+$Start = 4     # percent a new helper needs to read itself in
 New-Item -ItemType Directory -Force $StateDir | Out-Null
 $file = Join-Path $StateDir "$($Project -replace '[^\w-]', '_').csv"
-$now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-$old = @(if (Test-Path $file) { Import-Csv $file })
-# the pace of another crew says nothing about this one: look back to the last check with another number of helpers
-$since = 0
-for ($i = $old.Count - 1; $i -ge 0; $i--) { if ([int]$old[$i].workers -ne $Workers) { $since = $i; break } }
-$crew = @($old | Select-Object -Skip $since)
+if (-not $Now) { $Now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
+$old = @(if (Test-Path $file) { Import-Csv $file | ForEach-Object {
+    [pscustomobject]@{ t = [long]$_.time; h = [double]::Parse($_.used5h, $inv); w = [double]::Parse($_.usedweek, $inv); n = [int]$_.workers; say = $_.say } } })
+$rows = @($old) + [pscustomobject]@{ t = $Now; h = $Used5h; w = $UsedWeek; n = $Workers; say = "" }
+$last = $rows.Count - 1
 
-# percent per hour since an earlier check of the same window, so many minutes ago; $null when there is none. The limits
-# come in whole percent: over a short time one step of the weekly one would look like a flood, so that looks back further.
-function Get-Rate([string]$col, [double]$used, [int]$from, [int]$to) {
-    $at = $(if ($col -eq "used5h") { $crew } else { $old }) | Where-Object { $age = $now - [long]$_.time; $age -ge $from * 60 -and $age -le $to * 60 -and [double]::Parse($_.$col, $inv) -le $used } | Select-Object -First 1
-    if ($at) { ($used - [double]::Parse($at.$col, $inv)) / (($now - [long]$at.time) / 3600) }
+# The 5 hours, looked at over about 10, 30 and 90 minutes. Counted per head (helpers + the lead), so that readings with
+# another number of helpers still count. A reading belongs to the stretch before it.
+$first = $last; while ($first -gt 0 -and $rows[$first - 1].h -le $rows[$first].h -and $Now - $rows[$first - 1].t -le 18000) { $first-- }
+$looks = @()
+foreach ($l in @(@(10, 1), @(30, 2), @(90, 1))) {
+    $from = $null
+    for ($i = $first; $i -lt $last; $i++) { $age = ($Now - $rows[$i].t) / 60; if ($age -ge 5 -and $age -le $l[0] * 1.5) { $from = $i; break } }
+    if ($null -eq $from -or ($looks | Where-Object { $_.from -eq $from })) { continue }
+    $heads = 0.0; for ($i = $from + 1; $i -le $last; $i++) { $heads += ($rows[$i].n + 1) * ($rows[$i].t - $rows[$i - 1].t) / 3600 }
+    # whole percents: the difference of two readings can be off by nearly one
+    $looks += [pscustomobject]@{ from = $from; mins = ($Now - $rows[$from].t) / 60; per = ($Used5h - $rows[$from].h) / $heads; off = 0.7 / $heads; weight = $l[1] }
 }
-function Get-End([double]$used, $rate, [double]$hours) { if ($null -eq $rate) { $null } else { $used + $rate * $hours } }
+$hours = $Left5hMins / 60
+function Get-End([double]$per, [int]$n) { $Used5h + $per * ($n + 1) * $hours }
+$mid = $null
+if ($looks) {
+    $sum = ($looks | Measure-Object weight -Sum).Sum
+    $per = 0.0; foreach ($l in $looks) { $per += $l.per * $l.weight / $sum }
+    # how unsure: how much the three disagree, and the rounding of the longest
+    $var = 0.0; foreach ($l in $looks) { $var += [math]::Pow($l.per - $per, 2) * $l.weight / $sum }
+    # (under half an hour there is nothing to compare with, and helpers cost most at their start: 30 % more doubt)
+    $young = if ($looks[-1].mins -lt 25) { 0.3 * $per } else { 0 }
+    $off = [math]::Sqrt($var + [math]::Pow($looks[-1].off, 2) + $young * $young)
+    $low = Get-End ([math]::Max(0, $per - $off)) $Workers; $mid = Get-End $per $Workers; $high = Get-End ($per + $off) $Workers
+}
+# The week: by the clock, nights and all; it moves in whole percents, so never over less than two and a half hours.
+$at = $old | Where-Object { $a = ($Now - $_.t) / 60; $a -ge 150 -and $a -le 1440 -and $_.w -le $UsedWeek } | Select-Object -First 1
+$week = if ($at) { $UsedWeek + ($UsedWeek - $at.w) / (($Now - $at.t) / 3600) * $LeftWeekHours } else { $null }
 
-$end5 = Get-End $Used5h (Get-Rate "used5h" $Used5h 5 40) ($Left5hMins / 60)
-$endW = Get-End $UsedWeek (Get-Rate "usedweek" $UsedWeek 150 1440) $LeftWeekHours
-$show = { param($e) if ($null -eq $e) { "not known yet" } else { "$([math]::Round($e)) %" } }
-# Only the pace decides (the user, 2026-12-19): 70 % used with four helpers is fine when it leads to 95 % at the reset.
-# $Aim is where it may lead; a new helper first reads for about $Start percent of the 5 hours.
-$Aim = 95; $Start = 4
-function Get-Fit([double]$used, $end) { if ($null -eq $end -or $end -le $used) { $Most } else { [math]::Floor($Workers * ($Aim - $used) / ($end - $used) + 0.05) } }
-$fit = [math]::Max(1, [math]::Min($Most, [math]::Min((Get-Fit $Used5h $end5), (Get-Fit $UsedWeek $endW))))
-$each = if ($null -ne $end5 -and $Workers) { ($end5 - $Used5h) / $Workers } else { $null }
+$fit = $Workers
+if ($null -ne $mid -and $per -gt 0 -and $hours -gt 0) { $fit = [math]::Floor(($Aim - $Used5h) / ($per * $hours) - 1 + 0.1) }
+$fit = [math]::Max(1, [math]::Min($Most, $fit))
+$before = if ($old) { $old[-1] } else { $null }
+$again = $before -and $before.n -eq $Workers -and $before.say -match "^(WATCH|DROP)" -and $Now - $before.t -le 2400
 
 if ($Workers -eq 0) { $say = "ADD"; $why = "what is left at the reset is lost: never nobody" }
-elseif ($null -eq $end5) { $say = if ($Workers -lt 3 -and $Used5h -lt 60) { "ADD" } else { "KEEP" }; $why = "pace not known yet, check again in 5 to 10 minutes" }
-elseif ($fit -lt $Workers -and ($end5 -gt 99 -or $endW -gt 99)) { $say = "DROP to $fit"; $why = "at this pace the limit is hit before it resets" }
-elseif ($Workers -lt $Most -and $fit -gt $Workers -and $end5 + $each + $Start -le $Aim) { $say = "ADD"; $why = "room would go unused" }
+elseif ($null -ne $week -and $week -gt $Over -and $Workers -gt 1) { $say = "DROP to $($Workers - 1)"; $why = "the week would be empty too early" }
+elseif ($null -eq $mid) { $say = if ($Workers -lt 3 -and $Used5h -lt 60) { "ADD" } else { "KEEP" }; $why = "pace not known yet, check again in 5 to 10 minutes" }
+elseif ($mid -gt $Over -and $fit -lt $Workers) {
+    if ($low -gt $Over) { $say = "DROP to $fit"; $why = "too much even at the low end" }
+    elseif ($again) { $say = "DROP to $fit"; $why = "too much for the second time in a row" }
+    else { $say = "WATCH"; $why = "maybe too much, not sure: check again in 5 to 10 minutes" }
+}
+elseif ($Workers -lt $Most -and (Get-End $per ($Workers + 1)) + $Start -le $Aim -and $high -le 100) { $say = "ADD"; $why = "room would go unused" }
 else { $say = "KEEP"; $why = "on track" }
 
 if (-not $old) { "time,used5h,usedweek,workers,say" | Set-Content $file -Encoding ascii }
-[string]::Format($inv, "{0},{1},{2},{3},{4}", $now, $Used5h, $UsedWeek, $Workers, $say) | Add-Content $file -Encoding ascii
-# the limits come in whole percent, so a short look back says little: show how far off the forecast can be
-$seen = @($crew | Where-Object { $a = $now - [long]$_.time; $a -ge 300 -and $a -le 2400 }) | Select-Object -First 1
-$range = if ($seen -and $null -ne $end5) { $off = $Left5hMins * 60 / ($now - [long]$seen.time); "  (between $([math]::Round([math]::Max($Used5h, $end5 - $off))) and $([math]::Round($end5 + $off)) %, from $([math]::Round(($now - [long]$seen.time) / 60)) min of looking)" }
+[string]::Format($inv, "{0},{1},{2},{3},{4}", $Now, $Used5h, $UsedWeek, $Workers, $say) | Add-Content $file -Encoding ascii
 "suggests $say  workers=$Workers  $why"
-"5 hours: $Used5h % now, $(& $show $end5) at the reset in $([math]::Round($Left5hMins)) min$range"
-"week:    $UsedWeek % now, $(& $show $endW) at the reset in $([math]::Round($LeftWeekHours)) h"
+if ($null -eq $mid) { "5 hours: $Used5h % now, reset in $([math]::Round($Left5hMins)) min, not enough readings" }
+else {
+    "5 hours: $Used5h % now, reset in $([math]::Round($Left5hMins)) min: likely $([math]::Round($mid)) % (between $([math]::Round($low)) and $([math]::Round($high)))"
+    "  by lookback: " + (($looks | ForEach-Object { "$([math]::Round($_.mins)) min -> $([math]::Round((Get-End $_.per $Workers))) %" }) -join ", ")
+    "  with helpers: " + ((1..$Most | ForEach-Object { "$_ -> $([math]::Round((Get-End $per $_))) %" }) -join ", ")
+}
+"week:    $UsedWeek % now, $(if ($null -eq $week) { 'forecast after 2.5 hours of readings' } else { "$([math]::Round($week)) %" }) at the reset in $([math]::Round($LeftWeekHours)) h"
