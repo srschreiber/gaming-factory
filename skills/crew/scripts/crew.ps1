@@ -11,11 +11,15 @@ New-Item -ItemType Directory -Force $StateDir | Out-Null
 $file = Join-Path $StateDir "$($Project -replace '[^\w-]', '_').csv"
 $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 $old = @(if (Test-Path $file) { Import-Csv $file })
+# the pace of another crew says nothing about this one: look back to the last check with another number of helpers
+$since = 0
+for ($i = $old.Count - 1; $i -ge 0; $i--) { if ([int]$old[$i].workers -ne $Workers) { $since = $i; break } }
+$crew = @($old | Select-Object -Skip $since)
 
 # percent per hour since an earlier check of the same window, so many minutes ago; $null when there is none. The limits
 # come in whole percent: over a short time one step of the weekly one would look like a flood, so that looks back further.
 function Get-Rate([string]$col, [double]$used, [int]$from, [int]$to) {
-    $at = $old | Where-Object { $age = $now - [long]$_.time; $age -ge $from * 60 -and $age -le $to * 60 -and [double]::Parse($_.$col, $inv) -le $used } | Select-Object -First 1
+    $at = $(if ($col -eq "used5h") { $crew } else { $old }) | Where-Object { $age = $now - [long]$_.time; $age -ge $from * 60 -and $age -le $to * 60 -and [double]::Parse($_.$col, $inv) -le $used } | Select-Object -First 1
     if ($at) { ($used - [double]::Parse($at.$col, $inv)) / (($now - [long]$at.time) / 3600) }
 }
 function Get-End([double]$used, $rate, [double]$hours) { if ($null -eq $rate) { $null } else { $used + $rate * $hours } }
