@@ -50,6 +50,7 @@ The script only suggests; pace jumps about. Weigh, then decide, and write one li
 - The helper's row in the queue names it, its worktree and its evidence folder.
 - The lead merges one branch at a time and tests the whole once.
 - **Tests per batch, not per helper:** helpers run the automatic tests and one short look at their feature (plus an old save if saves change). Several players, frame rate and judges come once, after the lead merged the branches one by one with the automatic tests after each. More bugs found by the user than before (`bugs_by_user`): test more again.
+- **Judges are the QA and never skipped for a batch:** code, play tester, net and visual on the merged result, every time; fun and controls when there is something new to do; balance, level, sound when touched. A fail is fixed and that judge looks again before the user gets the build. Only a change of looks alone goes without its own panel, and is then judged with the next batch.
 - **Nothing gets lost:** the pulse keeps unsaved work as local commits (`scripts/snapshot.sh`) without touching the helpers' files.
 - Cheaper models for comparing numbers; more effort only where the user or the project says so.
 
