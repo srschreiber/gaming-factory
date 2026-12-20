@@ -17,14 +17,15 @@ One table of every agreed task, and a small tree under it: state, size (S, M, L:
 
 ## Check (before a round, whenever a helper reports, and at least about every half hour of work)
 1. `mcp__ccd_session_mgmt__get_usage`: the 5-hour and weekly windows (percent, time left).
-2. `scripts/crew.ps1 -Used5h <%> -Left5hMins <min> -UsedWeek <%> -LeftWeekHours <h> -Workers <running now> -Project <name>`. It remembers each check, works out how fast the limits fill, and answers `ADD`, `KEEP`, `DROP` or `HOLD` with the reason. If usage cannot be read, keep the crew as it is and start nobody new.
+2. `scripts/crew.ps1 -Used5h <%> -Left5hMins <min> -UsedWeek <%> -LeftWeekHours <h> -Workers <running now> -Project <name>`. It remembers each check, works out how fast the limits fill, and answers `ADD`, `KEEP` or `DROP` with the reason. If usage cannot be read, keep the crew as it is and start nobody new.
 3. The PC: `turn.ps1` of the factory skill. Builds waiting over 10 minutes mean no more helpers who build; designers, planners, writers and reviewers still fit. Paused (the user plays) is no reason to stop anybody.
 
 ## Act
-- **Nearer the limit, fewer helpers,** whatever the pace: from 45 % of the 5 hours at most 3, from 60 % 2, from 75 % 1, from 88 % none (week: 75 % 2, 82 % 1, 90 % none). `DROP` may have to be done more than once: drop down to the number it names. Start nothing big (size L) from 60 % on.
+- **Nearer the limit, fewer helpers,** whatever the pace: from 45 % of the 5 hours at most 3, from 60 % 2, from 75 % 1 (week: 75 % 2, 82 % 1). `DROP` may have to be done more than once: drop down to the number it names. Start nothing big (size L) from 60 % on.
 - **ADD:** one more, only if there is a task that does not share files with a running one. Never invent work to spend tokens.
-- **DROP:** put the one with the lowest priority on hold now, as under HOLD.
-- **HOLD:** nobody new. Tell every helper (SendMessage): "Finish the edit you are on, leave the code compiling, write `handoff.md` in your evidence folder (done, open, next step), then stop." Then start a background timer that ends 2 minutes after the window resets (run it in the background); when it wakes you, check again and resume.
+- **DROP:** put the one with the lowest priority on hold now.
+- **Never stop everybody to save tokens:** what is left at the reset is lost. The last one works on until the limit itself stops it. From 88 % on that one works in small finished steps and keeps handoff.md current, snapshots run, and the timer for the reset is set.
+- **Putting one on hold:** tell it (SendMessage): "Finish the edit you are on, leave the code compiling, write `handoff.md` in your evidence folder (done, open, next step), then stop." As soon as anybody is on hold, or from 80 % on, start a background timer that ends 2 minutes after the window resets (run it in the background); when it wakes you, check again and resume.
 - **Resume:** SendMessage to the same helper ("Read handoff.md and go on"). It still has its context; a new one would have to read everything again. Only if it is gone, start a new one with handoff.md.
 - Who goes on hold first: the one whose work is least urgent to the user, then the one that has begun last. Never the one that holds a half-changed save or network format.
 

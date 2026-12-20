@@ -29,7 +29,8 @@ $worst = @($end5, $endW) | Where-Object { $null -ne $_ } | Sort-Object -Descendi
 # and the nearer a limit, the fewer helpers, whatever the pace: each one can still surprise
 $cap = if ($Used5h -ge 75 -or $UsedWeek -ge 82) { 1 } elseif ($Used5h -ge 60 -or $UsedWeek -ge 75) { 2 } elseif ($Used5h -ge 45) { 3 } else { $Most }
 $Most = [math]::Min($Most, $cap)
-if ($Used5h -ge 88 -or $UsedWeek -ge 90) { $say = "HOLD"; $why = "the headroom begins here" }
+# but never nobody: what is left at the reset is lost, so one works on until the limit stops it (the user, 2026-12-19)
+if (($Used5h -ge 88 -or $UsedWeek -ge 90) -and $Workers -le 1) { $say = if ($Workers) { "KEEP" } else { "ADD" }; $why = "one works on to the very limit: save often, set the timer for the reset" }
 elseif ($null -ne $worst -and $worst -gt 90) { $say = if ($Workers -gt 1) { "DROP" } else { "KEEP" }; $why = "at this pace more than 90 % is used at the reset" }
 elseif ($Workers -gt $Most) { $say = "DROP"; $why = "so near a limit at most $Most" }
 elseif ($Workers -ge $Most) { $say = "KEEP"; $why = "$Most is the most" }
