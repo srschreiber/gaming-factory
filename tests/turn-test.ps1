@@ -5,6 +5,7 @@ $S = (Resolve-Path (Join-Path $PSScriptRoot "..\skills\factory\scripts")).Path
 $T = Join-Path ([IO.Path]::GetTempPath()) ("turn test " + [guid]::NewGuid().ToString("N").Substring(0, 6))
 New-Item -ItemType Directory -Force $T | Out-Null
 $env:FACTORY_TURN_DIR = "$T\turns"; $env:FACTORY_BUILD_PROCS = "fakebuild"; $env:FACTORY_TURN = $null
+$env:FACTORY_MAX_GAMES = "1"   # waiting is tested with one game at a time
 $shell = (Get-Process -Id $PID).Path
 
 # a program that logs its start and end (ms) to EV_FILE and lives EV_SECS

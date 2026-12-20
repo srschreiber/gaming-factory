@@ -15,6 +15,14 @@ One table of every agreed task, and a small tree under it: state, size (S, M, L:
 - Rows stay one line. Plans, verdicts and lessons belong on the issue.
 - Only the lead writes it; helpers report.
 
+## Shipped: `~/.factory/crew/<project>-shipped.csv`
+One line per delivery: `shipped,what,hours,bugs_by_user,note` (hours from start to PR; bugs the user found in it later, added when they are found). Write it with `pulse.sh shipped`.
+
+## Pulse: nothing periodic hangs on memory
+`scripts/pulse.sh watch <project>` always runs in the background (`run_in_background`). It keeps snapshots and copies by itself, and ends as soon as a duty from `~/.factory/crew/<project>-duties.txt` is due or work on the PC stands still; its end wakes the lead. Do what it says, `pulse.sh done <project> <names>`, start it again in the same step. First thing in every session: read the queue, start the pulse. `pulse.sh list` shows what comes when.
+- Not now? `pulse.sh later <project> <name> <minutes> "<why>"`: it comes back, at most 2 hours later, and can be put off three times. After that it is done, or the user hears why not.
+- Whatever should happen "every so often" becomes a line in the duties file, never a sentence in a skill alone. A duty that found nothing five times gets rarer or goes.
+
 ## Check (before a round, whenever a helper reports, and at least about every half hour of work)
 1. `mcp__ccd_session_mgmt__get_usage`: the 5-hour and weekly windows (percent, time left).
 2. `scripts/crew.ps1 -Used5h <%> -Left5hMins <min> -UsedWeek <%> -LeftWeekHours <h> -Workers <running now> -Project <name>`. It remembers each check, works out how fast the limits fill, over about 10, 30 and 90 minutes, counted per helper, and suggests `ADD`, `KEEP`, `WATCH` (maybe too much: look again soon) or `DROP` with a likely end, a range and the reason. If usage cannot be read, keep the crew as it is and start nobody new.
@@ -41,7 +49,7 @@ The script only suggests; pace jumps about. Weigh, then decide, and write one li
 - Each helper: its own worktree, build folder and evidence folder, files that do not overlap, one shared brief, a clear end.
 - The helper's row in the queue names it, its worktree and its evidence folder.
 - The lead merges one branch at a time and tests the whole once.
-- **Nothing gets lost:** while helpers work, `scripts/snapshot.sh <name>=<worktree>...` runs every 10 minutes in the background. It keeps unsaved work as a local commit without touching their files.
+- **Nothing gets lost:** the pulse keeps unsaved work as local commits (`scripts/snapshot.sh`) without touching the helpers' files.
 - Cheaper models for comparing numbers; more effort only where the user or the project says so.
 
 ## Tell the user

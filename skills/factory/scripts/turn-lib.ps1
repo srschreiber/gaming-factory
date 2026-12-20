@@ -12,7 +12,7 @@
 # State: ~/.factory/turns/state.json (FACTORY_TURN_DIR overrides the folder, for tests). See turn.ps1 for -Status/-Pause.
 
 $script:TurnMaxBuilds = 2
-$script:TurnMaxGames = 4
+$script:TurnMaxGames = if ($env:FACTORY_MAX_GAMES) { [int]$env:FACTORY_MAX_GAMES } else { 4 }
 
 function Get-TurnNow { [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 
@@ -134,6 +134,7 @@ function Enter-Turn {
     }
     $waited = [int]$clock.Elapsed.TotalSeconds
     if ($said) { Write-Host "[turn] $Label starts after ${waited}s" }
+    if ($waited -ge 60 -and -not $res.nested) { try { Add-Content (Join-Path $HOME ".factory\turns\waits.csv") "$(Get-Date -Format 'yyyy-MM-dd HH:mm'),$Kind,$($Label -replace ',', ' '),$waited,$([int]($waited - $counted))" -Encoding ascii } catch { } }  # started, kind, job, seconds waited, of them paused
     if ($Alone -and -not $res.nested) { Write-Host "[turn] $Label has the PC alone: $Alone" }
     if ($res.late) { Write-Host "[turn] $Label asked to be alone, but the turn it runs in is shared; ask when that turn starts" }
     if (-not $res.nested) { [Environment]::SetEnvironmentVariable("FACTORY_TURN", $res.id) }

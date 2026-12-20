@@ -2,6 +2,28 @@
 
 Is the way of working still right? Newest first. How and when: `skills/factory/reference/self-improvement.md`.
 
+## 2026-12-19 evening · after five more Gullfjord deliveries (settlers, stockpiles, hints, sound 1, trees by size)
+**Numbers:** 2.7 hours each on average (4.3, 2.9, 2.8, 1.9, 1.7), one after the other, while 87 % of the 5-hour limit and over half of the week lay unused.
+The four before took 3.0. Waiting on the PC is only recorded from today on.
+
+**Last time's questions**
+- Did a late fix break something? Nothing known. Did the sheets catch what the chosen pictures hid? Yes, once: trees photographed from inside their crowns.
+- Has the user played a newer build? Yes, three times. They found: sounds they disliked (10 of 35 groups), stockpiles too strict to place, trees too much alike. Nothing broken.
+
+**Works, stays:** quality. The user calls it great; the builds they played had no errors. Judges by risk, one careful test round at the end.
+
+**Doesn't work well**
+- One builder at a time. The user had to point it out, and how to pace the limits as well.
+- Things stood still and nobody looked: 30 minutes because a game was left open on its title screen, a picture run that blocked builds, formatting code that queues behind games.
+- Whatever should happen "every so often" hung on memory: the retro of the last delivery, this reflection, the weekly limit, even the test of the PC's queue, which still tests rules from before games could share it.
+
+**Changed**
+1. Helpers side by side, as many as the limits carry (`crew`), one common test round and build at the end of a batch.
+2. The pulse: one background watchdog with a list of duties; it wakes the lead when one is due or the PC stands still, and what is put off comes back.
+3. Long tests run at 20 times speed without a window, up to four at once; `cargo fmt` needs no turn.
+
+**Check next time:** hours per delivery and deliveries per day against 2.7 hours. Bugs the user finds, now that three build at once. What do merges cost? Is the pulse useful or just noise?
+
 ## 2026-12-19 · after four more Gullfjord issues (new look, saving, building from piles, shore and meadow)
 **Last time's questions**
 - Did the user still find something a first look would have shown? Yes, in pictures sent by hand: a face missing from the side, a puny body,
