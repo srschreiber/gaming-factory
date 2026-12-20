@@ -8,7 +8,7 @@ description: Task manager for helper agents. Keeps the queue of tasks on disk an
 **Aim:** use what the plan gives, never run into a limit. Speed comes from independent work side by side, not from more agents on the same thing.
 
 ## The queue: `~/.factory/crew/<project>.md`
-One table of every agreed task: state, what it needs first, which files it touches, where its work lies. It is the memory of the crew, so read it first in every session and after every summary, and trust it over the conversation.
+One table of every agreed task, and a small tree under it: state, size (S, M, L: who does it and how hard it is tested), what it needs first, which files it touches, where its work lies. It is the memory of the crew, so read it first in every session and after every summary, and trust it over the conversation.
 - Change a row in the same step in which something changes: a helper starts, stops, hands off, a PR opens, the user decides.
 - New ideas of the user go in at once, at the place the user gives them, else where they fit. Only the user drops a task or changes the order of big ones.
 - **Next task:** the first *ready* row that touches nothing a *working* one touches. When a task is done, look which *waits* rows are *ready* now.
