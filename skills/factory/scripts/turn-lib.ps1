@@ -3,7 +3,7 @@
 #   $turn = Enter-Turn -Kind game -Label "gullfjord smoke" -Group $Out
 #   try { ... } finally { Exit-Turn $turn }
 #
-# Rules: up to 2 "game" jobs together, up to 2 "build" jobs together, never games beside builds (a game beside a build was
+# Rules: up to 4 "game" jobs together, up to 2 "build" jobs together, never games beside builds (a game beside a build was
 # seen at 0.1 fps). First come, first served.
 # A game job can ask for the PC alone, with a reason: -Alone "<why>", or FACTORY_ALONE="<why>" for scripts without that
 # switch (net-test.ps1). Speed tests (perf, bench, speed in the label) always run alone. Jobs that shared say with whom.
@@ -12,7 +12,7 @@
 # State: ~/.factory/turns/state.json (FACTORY_TURN_DIR overrides the folder, for tests). See turn.ps1 for -Status/-Pause.
 
 $script:TurnMaxBuilds = 2
-$script:TurnMaxGames = 2
+$script:TurnMaxGames = 4
 
 function Get-TurnNow { [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 
