@@ -31,7 +31,6 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-18 · Gullfjord scaffold · two false regressions came from machine load and random seeds → compare old and new exe back to back, balance runs on fixed seeds.
 - 2026-12-18 · Gullfjord scaffold · steam and non-steam builds share one exe name → build the non-steam workspace last, before copying the exe.
 - 2026-12-18 · user · agents testing at the same time spoiled each other's runs (19 of 126 game processes overlapped another issue's; a crowd bench fell from 534 to 4 fps) → turn lock in the run and build scripts (`turn-lib.ps1`, `turn.ps1`), gaming mode with `/factory pause`.
-- 2026-12-18 · Gullfjord tools · an edit script failed, the old code was measured and called faster → scripts stop on the first failure; check the new exe differs before timing it.
 - 2026-12-18 · Gullfjord tools · a judge failed a change because the gate log was still empty → start judges only when the final check log is complete.
 - 2026-12-18 · Gullfjord tools · every test exe opened a Windows firewall prompt → automated runs and tests bind to 127.0.0.1.
 - 2026-12-18 · user · a save window waited on the PC and was mentioned far down in a message → lead with anything that waits on the user, at once.
@@ -40,13 +39,11 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-18 · user · "Should judge have both casual and more hardcore gamers opinions too" → the fun judge scores every change as a casual and as a dedicated player and looks for the compromise; one agent, not two.
 - 2026-12-18 · user · "base factory is more general but you can check it out and override" → a game may have its own factory branch (`game/<name>`, `game-branch.ps1`, `GAME.md`); the general factory stays general.
 - 2026-12-18 · user · "don't just fix it on game branch doesn't help others" → general problems are fixed on the default branch first, then merged into the game branch.
-- 2026-12-18 · Gullfjord look · a shader that failed to compile passed the build and every test → search each run's log for shader and pipeline errors.
 - 2026-12-18 · Gullfjord houses · two bots acting on the same beat opened and closed one door forever → give every bot its own phase and period.
 - 2026-12-18 · user · "our goal is to not get stuck with stale flows" → a reflection after every third shipped issue (`REFLECTIONS.md`), and a "Factory:" line in every report; the playtest skill runs the exact command and looks at the first minutes.
 - 2026-12-19 · Gullfjord piles · game-control.ps1 stopped a test because the game was reading the command file at that moment → it tries again for a second.
 - 2026-12-19 · Gullfjord people · an edit silently did nothing and every check stayed green → after scripted edits look at the list of changed files, not only at the checks.
 - 2026-12-19 · Gullfjord people · a model was shown from the front only, its side had half a face missing → look at every new model from front, side and back before showing it.
-- 2026-12-19 · Gullfjord shore · a net run said pass while its log held 27 warnings about misplaced animals → read the warnings of a run before reporting it; a run with a stopped clock says nothing about evenings.
 - 2026-12-19 · Gullfjord shore · two check runs wrote to one result file and a film nearly began on the old build → every run gets its own result file.
 - 2026-12-19 · reflection · chosen pictures hid a bonfire floating on a slope → look at all shots of a run as one sheet before sending or judging pictures.
 - 2026-12-19 · reflection · the last fixes after a review reached no judge in four issues → late fixes to rules, saving or networking go back to that area's judge, with only their diff.
@@ -66,3 +63,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-20 · Gullfjord batch · a speed run whose graphics card dropped out printed an ordinary-looking frame rate; only "n=5" gave it away → the speed script says "did not run cleanly" when a log has errors; read errors before numbers. A crash seen once: repeat old and new in turn, hand over only with the result, and say so.
 - 2026-12-20 · gullfjord#36 · three multiplayer runs "passed" although the log comparison had crashed on a bad pattern; the reader only looked for failures and found none → a check that finds no summary FAILS; never report a pass without seeing how many things were compared.
 - 2026-12-20 · gullfjord#26 upstairs · a test run with a deadlock held the PC's turn and looked like a slow one (0 s CPU, "running for over 60 seconds") → run tests with a time limit; look at CPU time when a run takes twice as long as usual.
+- 2026-12-20 · tidy-up · five lessons said the same thing (shader errors, 27 warnings, an old exe timed, a crashed speed run, a crashed log comparison all "passed") → one rule in standards.md, Gate 2: a check counts only if it says what it compared.

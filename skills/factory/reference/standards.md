@@ -27,6 +27,8 @@ A change ships only when every applicable line is true. Judges check these too; 
 11. **No new log noise**: WARN/ERROR counts not higher than baseline by more than `config.limits.new_warn_tolerance` (default 0)
    unless the plan explains them.
 12. **Acceptance evidence exists**: each acceptance criterion in the plan maps to a log line, number or screenshot in `evidence.md`.
+    **A check counts only if it says what it compared.** No summary, zero compared, an error in its own log, a hang past its time limit, or a
+    run on the wrong exe is a FAILURE, never a pass. Read errors and warnings before numbers; name what did not happen in the run.
 
 ## Gate 3: panel
 13. Every judge on the panel returns `pass`, or `fail` with only non-blocking items left (written on the issue as follow-ups).
