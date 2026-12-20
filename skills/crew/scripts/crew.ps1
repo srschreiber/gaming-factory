@@ -32,7 +32,7 @@ $each = if ($null -ne $end5 -and $Workers) { ($end5 - $Used5h) / $Workers } else
 
 if ($Workers -eq 0) { $say = "ADD"; $why = "what is left at the reset is lost: never nobody" }
 elseif ($null -eq $end5) { $say = if ($Workers -lt 3 -and $Used5h -lt 60) { "ADD" } else { "KEEP" }; $why = "pace not known yet, check again in 5 to 10 minutes" }
-elseif ($fit -lt $Workers) { $say = "DROP to $fit"; $why = "at this pace the limit is hit before it resets" }
+elseif ($fit -lt $Workers -and ($end5 -gt 99 -or $endW -gt 99)) { $say = "DROP to $fit"; $why = "at this pace the limit is hit before it resets" }
 elseif ($Workers -lt $Most -and $fit -gt $Workers -and $end5 + $each + $Start -le $Aim) { $say = "ADD"; $why = "room would go unused" }
 else { $say = "KEEP"; $why = "on track" }
 
