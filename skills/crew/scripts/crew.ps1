@@ -73,7 +73,11 @@ elseif ($mid -gt $Over -and $fit -lt $Workers) {
 elseif ($Workers -lt $Most -and (Get-End $per ($Workers + 1)) + $Start -le $Aim -and $high -le 100) { $say = "ADD"; $why = "room would go unused" }
 else { $say = "KEEP"; $why = "on track" }
 
-if ($null -ne $weekHours -and $weekHours -lt $LeftWeekHours -and $Workers -gt 1) { $why += "; BUT the week: see below" }
+# the tighter limit decides: nobody new while the week would run dry before its reset
+if ($null -ne $weekHours -and $weekHours -lt $LeftWeekHours) {
+    if ($say -eq "ADD" -and $Workers -ge 1) { $say = "KEEP"; $why = "the 5 hours have room, the week has not" }
+    elseif ($Workers -gt 1) { $why += "; but the week runs dry first" }
+}
 
 if (-not $old) { "time,used5h,usedweek,workers,say" | Set-Content $file -Encoding ascii }
 [string]::Format($inv, "{0},{1},{2},{3},{4}", $Now, $Used5h, $UsedWeek, $Workers, $say) | Add-Content $file -Encoding ascii
@@ -90,3 +94,16 @@ else {
 }
 if ($null -eq $weekHours) { "week:    $UsedWeek % now, reset in $([math]::Round($LeftWeekHours)) h" }
 else { "week:    $UsedWeek % now, reset in $([math]::Round($LeftWeekHours)) h: at this pace it lasts about $([math]::Round($weekHours)) h of work; around the clock it carries about $([math]::Round([math]::Max(0, $weekHeads - 1), 1)) helpers beside the lead" }
+# Which limit comes first, by the clock. One window of 5 hours takes $full % of the week.
+if ($null -ne $weekHours) {
+    $rate = $per * ($Workers + 1)
+    $clock = { param($h) [DateTimeOffset]::FromUnixTimeSeconds($Now + [long]($h * 3600)).ToLocalTime().ToString("ddd HH:mm", $inv) }
+    $hit5 = ($Stop - $Used5h) / $rate; $five = $hit5 -lt $hours
+    "5 hours: " + $(if ($five) { "full at $(& $clock $hit5), BEFORE its reset at $(& $clock $hours)" } else { "reset at $(& $clock $hours) comes first" })
+    # the week moves in whole percents: one more or less changes the answer
+    $a = [math]::Max(0, ($StopWeek - $UsedWeek - 1)) / ($rate * $share); $b = ($StopWeek - $UsedWeek + 1) / ($rate * $share)
+    "week:    " + $(if ($weekHours -lt $LeftWeekHours) { "full about $(& $clock $weekHours) (between $(& $clock $a) and $(& $clock $b)), BEFORE its reset at $(& $clock $LeftWeekHours)" } else { "reset at $(& $clock $LeftWeekHours) comes first" })
+    $full = 100 * $share
+    $budget = [math]::Max(0, $StopWeek - $UsedWeek) / $share / [math]::Max(1, $LeftWeekHours / 5)
+    "budget:  a full 5-hour window takes about $([math]::Round($full)) % of the week; to last until the reset, $([math]::Round([math]::Min(100, $budget))) % of each window"
+}
