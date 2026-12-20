@@ -21,8 +21,9 @@ One table of every agreed task, and a small tree under it: state, size (S, M, L:
 3. The PC: `turn.ps1` of the factory skill. Builds waiting over 10 minutes mean no more helpers who build; designers, planners, writers and reviewers still fit. Paused (the user plays) is no reason to stop anybody.
 
 ## Act
+- **Nearer the limit, fewer helpers,** whatever the pace: from 45 % of the 5 hours at most 3, from 60 % 2, from 75 % 1, from 88 % none (week: 75 % 2, 82 % 1, 90 % none). `DROP` may have to be done more than once: drop down to the number it names. Start nothing big (size L) from 60 % on.
 - **ADD:** one more, only if there is a task that does not share files with a running one. Never invent work to spend tokens.
-- **DROP:** start nobody when the next one finishes. If a helper has just begun, put that one on hold.
+- **DROP:** put the one with the lowest priority on hold now, as under HOLD.
 - **HOLD:** nobody new. Tell every helper (SendMessage): "Finish the edit you are on, leave the code compiling, write `handoff.md` in your evidence folder (done, open, next step), then stop." Then start a background timer that ends 2 minutes after the window resets (run it in the background); when it wakes you, check again and resume.
 - **Resume:** SendMessage to the same helper ("Read handoff.md and go on"). It still has its context; a new one would have to read everything again. Only if it is gone, start a new one with handoff.md.
 - Who goes on hold first: the one whose work is least urgent to the user, then the one that has begun last. Never the one that holds a half-changed save or network format.

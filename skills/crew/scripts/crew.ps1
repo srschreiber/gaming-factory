@@ -26,10 +26,13 @@ $show = { param($e) if ($null -eq $e) { "not known yet" } else { "$([math]::Roun
 $worst = @($end5, $endW) | Where-Object { $null -ne $_ } | Sort-Object -Descending | Select-Object -First 1
 
 # aim: 85 to 90 % used when a window resets (the user, 2026-12-19)
+# and the nearer a limit, the fewer helpers, whatever the pace: each one can still surprise
+$cap = if ($Used5h -ge 75 -or $UsedWeek -ge 82) { 1 } elseif ($Used5h -ge 60 -or $UsedWeek -ge 75) { 2 } elseif ($Used5h -ge 45) { 3 } else { $Most }
+$Most = [math]::Min($Most, $cap)
 if ($Used5h -ge 88 -or $UsedWeek -ge 90) { $say = "HOLD"; $why = "the headroom begins here" }
 elseif ($null -ne $worst -and $worst -gt 90) { $say = if ($Workers -gt 1) { "DROP" } else { "KEEP" }; $why = "at this pace more than 90 % is used at the reset" }
+elseif ($Workers -gt $Most) { $say = "DROP"; $why = "so near a limit at most $Most" }
 elseif ($Workers -ge $Most) { $say = "KEEP"; $why = "$Most is the most" }
-elseif ($Used5h -ge 75 -or $UsedWeek -ge 82) { $say = "KEEP"; $why = "too close to a limit for another one" }
 elseif ($null -eq $end5) { $say = if ($Workers -lt 3) { "ADD" } else { "KEEP" }; $why = "pace not known yet, check again in 5 to 10 minutes" }
 elseif ($worst -lt 75) { $say = "ADD"; $why = "room would go unused" }
 else { $say = "KEEP"; $why = "on track" }
