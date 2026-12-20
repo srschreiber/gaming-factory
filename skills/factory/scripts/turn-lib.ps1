@@ -166,6 +166,7 @@ function Exit-Turn($Turn, [switch]$ToGames) {
     if ($with.Count) { Write-Host "[turn] shared the PC with: $($with -join ', '). If this run looks slowed down, repeat it with -Alone `"<why>`"" }
     Use-TurnState {
         param($st)
+        foreach ($h in $st.holders) { if ($h.id -eq $Turn.id -and -not $ToGames) { try { Add-Content (Join-Path $HOME ".factory\turns\ran.csv") "$(Get-Date -Format 'yyyy-MM-dd HH:mm'),$($h.kind),$($h.label -replace ',', ' '),$((Get-TurnNow) - $h.since)" -Encoding ascii } catch { } } }  # ended, kind, job, seconds it ran
         if ($ToGames) { foreach ($h in $st.holders) { if ($h.id -eq $Turn.id) { $h.owner = "" } } }
         else { $st.holders = @($st.holders | Where-Object { $_.id -ne $Turn.id }) }
     }
