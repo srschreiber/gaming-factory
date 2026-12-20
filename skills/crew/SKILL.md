@@ -5,7 +5,7 @@ description: Task manager for helper agents. Keeps the queue of tasks on disk an
 
 # Crew: how many helpers, and when
 
-**Aim:** use what the plan gives, never run into a limit. Speed comes from independent work side by side, not from more agents on the same thing.
+**Aim:** 85 to 90 % of each limit used when it resets: nothing wasted, headroom left. What counts is where the pace leads, not the percent now. Speed comes from independent work side by side, not from more agents on the same thing.
 
 ## The queue: `~/.factory/crew/<project>.md`
 One table of every agreed task, and a small tree under it: state, size (S, M, L: who does it and how hard it is tested), what it needs first, which files it touches, where its work lies. It is the memory of the crew, so read it first in every session and after every summary, and trust it over the conversation.
