@@ -46,7 +46,13 @@ if ($looks) {
 }
 # The week: by the clock, nights and all; it moves in whole percents, so never over less than two and a half hours.
 $at = $old | Where-Object { $a = ($Now - $_.t) / 60; $a -ge 150 -and $a -le 1440 -and $_.w -le $UsedWeek } | Select-Object -First 1
-$week = if ($at) { $UsedWeek + ($UsedWeek - $at.w) / (($Now - $at.t) / 3600) * $LeftWeekHours } else { $null }
+# Before that: both limits count the same work, so what the 5 hours took tells what the week takes (about 1 for every 7).
+$d5 = 0.0; $dw = 0.0; for ($i = 1; $i -le $last; $i++) { if ($rows[$i].h -ge $rows[$i - 1].h -and $rows[$i].w -ge $rows[$i - 1].w) { $d5 += $rows[$i].h - $rows[$i - 1].h; $dw += $rows[$i].w - $rows[$i - 1].w } }
+$share = if ($d5 -ge 60) { $dw / $d5 } else { ($dw + 60 / 7) / ($d5 + 60) }
+$week = if ($at) { $UsedWeek + ($UsedWeek - $at.w) / (($Now - $at.t) / 3600) * $LeftWeekHours } elseif ($null -ne $mid) { $UsedWeek + $per * ($Workers + 1) * $share * $LeftWeekHours } else { $null }
+# how many hours of work at this pace the week still holds, and how many heads could go on until it resets
+$weekHours = if ($null -ne $mid -and $per -gt 0) { (95 - $UsedWeek) / ($per * ($Workers + 1) * $share) } else { $null }
+$weekHeads = if ($null -ne $weekHours -and $LeftWeekHours -gt 0) { $weekHours / $LeftWeekHours * ($Workers + 1) } else { $null }
 
 $fit = $Workers
 if ($null -ne $mid -and $per -gt 0 -and $hours -gt 0) { $fit = [math]::Floor(($Aim - $Used5h) / ($per * $hours) - 1 + 0.1) }
@@ -55,7 +61,6 @@ $before = if ($old) { $old[-1] } else { $null }
 $again = $before -and $before.n -eq $Workers -and $before.say -match "^(WATCH|DROP)" -and $Now - $before.t -le 2400
 
 if ($Workers -eq 0) { $say = "ADD"; $why = "what is left at the reset is lost: never nobody" }
-elseif ($null -ne $week -and $week -gt $Over -and $Workers -gt 1) { $say = "DROP to $($Workers - 1)"; $why = "the week would be empty too early" }
 elseif ($null -eq $mid) { $say = if ($Workers -lt 3 -and $Used5h -lt 60) { "ADD" } else { "KEEP" }; $why = "pace not known yet, check again in 5 to 10 minutes" }
 elseif ($mid -gt $Over -and $fit -lt $Workers) {
     if ($low -gt $Over) { $say = "DROP to $fit"; $why = "too much even at the low end" }
@@ -64,6 +69,8 @@ elseif ($mid -gt $Over -and $fit -lt $Workers) {
 }
 elseif ($Workers -lt $Most -and (Get-End $per ($Workers + 1)) + $Start -le $Aim -and $high -le 100) { $say = "ADD"; $why = "room would go unused" }
 else { $say = "KEEP"; $why = "on track" }
+
+if ($null -ne $weekHours -and $weekHours -lt $LeftWeekHours -and $Workers -gt 1) { $why += "; BUT the week: see below" }
 
 if (-not $old) { "time,used5h,usedweek,workers,say" | Set-Content $file -Encoding ascii }
 [string]::Format($inv, "{0},{1},{2},{3},{4}", $Now, $Used5h, $UsedWeek, $Workers, $say) | Add-Content $file -Encoding ascii
@@ -74,4 +81,5 @@ else {
     "  by lookback: " + (($looks | ForEach-Object { "$([math]::Round($_.mins)) min -> $([math]::Round((Get-End $_.per $Workers))) %" }) -join ", ")
     "  with helpers: " + ((1..$Most | ForEach-Object { "$_ -> $([math]::Round((Get-End $per $_))) %" }) -join ", ")
 }
-"week:    $UsedWeek % now, $(if ($null -eq $week) { 'forecast after 2.5 hours of readings' } else { "$([math]::Round($week)) %" }) at the reset in $([math]::Round($LeftWeekHours)) h"
+if ($null -eq $weekHours) { "week:    $UsedWeek % now, reset in $([math]::Round($LeftWeekHours)) h" }
+else { "week:    $UsedWeek % now, reset in $([math]::Round($LeftWeekHours)) h: at this pace it lasts about $([math]::Round($weekHours)) h of work; around the clock it carries about $([math]::Round([math]::Max(0, $weekHeads - 1), 1)) helpers beside the lead" }

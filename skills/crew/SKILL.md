@@ -25,7 +25,7 @@ The script only suggests; pace jumps about. Weigh, then decide, and write one li
 - **How sure is the forecast?** Lookbacks that agree: trust it. The short one alone far above the others: a burst, wait. The short one falling below the others: it is calming down already. A wide range: change nothing big, look again in 5 to 10 minutes.
 - **Is it a burst?** Helpers cost most at the start (reading everything) and in long test output; they cost nearly nothing while builds run or the PC is paused. Judge by what they do next, not by what they just did.
 - **Headroom and time:** the same overshoot matters with two hours left (hours of standing still) and hardly with ten minutes left (the reset comes at once). Plenty of room shortly before a reset: start something small that is ready.
-- **The week:** five good hours are no use if the week is empty two days early. If both pull apart, the week wins.
+- **The week:** five good hours are no use if the week is empty two days early. If both pull apart, the week wins. A week that lasts fewer hours than are left is a budget to place, not an alarm: spend it on the big tasks and on the hours in which the user wants results, go down to one helper in between, and keep about 5 % for talking with the user.
 - **What would be lost?** Rather let one finish who is nearly done than stop it; rather hold one who has barely begun. Holding and resuming costs too, so not back and forth: at most one change per check.
 
 ## Act
