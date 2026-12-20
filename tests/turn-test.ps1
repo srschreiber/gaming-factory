@@ -6,6 +6,7 @@ $T = Join-Path ([IO.Path]::GetTempPath()) ("turn test " + [guid]::NewGuid().ToSt
 New-Item -ItemType Directory -Force $T | Out-Null
 $env:FACTORY_TURN_DIR = "$T\turns"; $env:FACTORY_BUILD_PROCS = "fakebuild"; $env:FACTORY_TURN = $null
 $env:FACTORY_MAX_GAMES = "1"   # waiting is tested with one game at a time
+$env:FACTORY_BATCH_SECS = "0"
 $shell = (Get-Process -Id $PID).Path
 
 # a program that logs its start and end (ms) to EV_FILE and lives EV_SECS
@@ -62,6 +63,11 @@ try {
 
     Fresh 6; $b = Build "b1"; Until { (Ev)["b1"] }; $g = Game "g"; Until { (Status) -match "waiting: game" }; $b2 = Build "b2"; Await @($b, $g, $b2); $e = Ev
     Check "a later build can't jump ahead of a waiting game" ($e["b2"].start -ge $e["g"].end)
+
+    $env:FACTORY_BATCH_SECS = "60"
+    Fresh 8; $b = Build "b1"; Until { (Ev)["b1"] }; $g = Game "g"; Until { (Status) -match "waiting: game" }; $b2 = Build "b2"; Await @($b, $g, $b2); $e = Ev
+    Check "batches: a build joins a running build although a game waits" ($e["b2"].start -lt $e["b1"].end -and $e["g"].start -ge $e["b2"].end)
+    $env:FACTORY_BATCH_SECS = "0"
 
     Fresh 40; $g = Game "dead"; Until { (Test-Path "$T\out dead\dead.pid") -and (Ev)["dead"] }; Start-Sleep 1; $env:EV_SECS = "2"
     $gp = Get-Content "$T\out dead\dead.pid"; $w = Game "next"; Until { (Status) -match "waiting: game" }
