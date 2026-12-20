@@ -42,6 +42,9 @@ else { $say = "KEEP"; $why = "on track" }
 
 if (-not $old) { "time,used5h,usedweek,workers,say" | Set-Content $file -Encoding ascii }
 [string]::Format($inv, "{0},{1},{2},{3},{4}", $now, $Used5h, $UsedWeek, $Workers, $say) | Add-Content $file -Encoding ascii
-"$say  workers=$Workers  $why"
-"5 hours: $Used5h % now, $(& $show $end5) at the reset in $([math]::Round($Left5hMins)) min"
+# the limits come in whole percent, so a short look back says little: show how far off the forecast can be
+$seen = @($crew | Where-Object { $a = $now - [long]$_.time; $a -ge 300 -and $a -le 2400 }) | Select-Object -First 1
+$range = if ($seen -and $null -ne $end5) { $off = $Left5hMins * 60 / ($now - [long]$seen.time); "  (between $([math]::Round([math]::Max($Used5h, $end5 - $off))) and $([math]::Round($end5 + $off)) %, from $([math]::Round(($now - [long]$seen.time) / 60)) min of looking)" }
+"suggests $say  workers=$Workers  $why"
+"5 hours: $Used5h % now, $(& $show $end5) at the reset in $([math]::Round($Left5hMins)) min$range"
 "week:    $UsedWeek % now, $(& $show $endW) at the reset in $([math]::Round($LeftWeekHours)) h"

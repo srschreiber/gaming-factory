@@ -20,6 +20,14 @@ One table of every agreed task, and a small tree under it: state, size (S, M, L:
 2. `scripts/crew.ps1 -Used5h <%> -Left5hMins <min> -UsedWeek <%> -LeftWeekHours <h> -Workers <running now> -Project <name>`. It remembers each check, works out how fast the limits fill, and answers `ADD`, `KEEP` or `DROP` with the reason. If usage cannot be read, keep the crew as it is and start nobody new.
 3. The PC: `turn.ps1` of the factory skill. Builds waiting over 10 minutes mean no more helpers who build; designers, planners, writers and reviewers still fit. Paused (the user plays) is no reason to stop anybody.
 
+## Decide: the lead's judgement, not the script's
+The script only suggests; pace jumps about. Weigh, then decide, and write one line why into the queue when you overrule it:
+- **How sure is the forecast?** A wide range or under 15 minutes of looking: change nothing big, look again in 5 to 10 minutes. Two checks in a row that say the same count more than one wild one.
+- **Is it a burst?** Helpers cost most at the start (reading everything) and in long test output; they cost nearly nothing while builds run or the PC is paused. Judge by what they do next, not by what they just did.
+- **Headroom and time:** the same overshoot matters with two hours left (hours of standing still) and hardly with ten minutes left (the reset comes at once). Plenty of room shortly before a reset: start something small that is ready.
+- **The week:** five good hours are no use if the week is empty two days early. If both pull apart, the week wins.
+- **What would be lost?** Rather let one finish who is nearly done than stop it; rather hold one who has barely begun. Holding and resuming costs too, so not back and forth: at most one change per check.
+
 ## Act
 - **Only the pace decides, never the percent alone:** 70 % used with four helpers stays at four when that leads to 95 % at the reset. Near the reset the forecast gets better, so check every 5 to 10 minutes from 70 % on.
 - **ADD:** one more, only if there is a task that does not share files with a running one. Never invent work to spend tokens.
