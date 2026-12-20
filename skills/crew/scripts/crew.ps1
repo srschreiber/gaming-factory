@@ -20,22 +20,20 @@ function Get-Rate([string]$col, [double]$used, [int]$from, [int]$to) {
 }
 function Get-End([double]$used, $rate, [double]$hours) { if ($null -eq $rate) { $null } else { $used + $rate * $hours } }
 
-$end5 = Get-End $Used5h (Get-Rate "used5h" $Used5h 5 120) ($Left5hMins / 60)
+$end5 = Get-End $Used5h (Get-Rate "used5h" $Used5h 5 40) ($Left5hMins / 60)
 $endW = Get-End $UsedWeek (Get-Rate "usedweek" $UsedWeek 150 1440) $LeftWeekHours
 $show = { param($e) if ($null -eq $e) { "not known yet" } else { "$([math]::Round($e)) %" } }
-$worst = @($end5, $endW) | Where-Object { $null -ne $_ } | Sort-Object -Descending | Select-Object -First 1
+# Only the pace decides (the user, 2026-12-19): 70 % used with four helpers is fine when it leads to 95 % at the reset.
+# $Aim is where it may lead; a new helper first reads for about $Start percent of the 5 hours.
+$Aim = 95; $Start = 4
+function Get-Fit([double]$used, $end) { if ($null -eq $end -or $end -le $used) { $Most } else { [math]::Floor($Workers * ($Aim - $used) / ($end - $used) + 0.05) } }
+$fit = [math]::Max(1, [math]::Min($Most, [math]::Min((Get-Fit $Used5h $end5), (Get-Fit $UsedWeek $endW))))
+$each = if ($null -ne $end5 -and $Workers) { ($end5 - $Used5h) / $Workers } else { $null }
 
-# aim: 85 to 90 % used when a window resets (the user, 2026-12-19)
-# and the nearer a limit, the fewer helpers, whatever the pace: each one can still surprise
-$cap = if ($Used5h -ge 75 -or $UsedWeek -ge 82) { 1 } elseif ($Used5h -ge 60 -or $UsedWeek -ge 75) { 2 } elseif ($Used5h -ge 45) { 3 } else { $Most }
-$Most = [math]::Min($Most, $cap)
-# but never nobody: what is left at the reset is lost, so one works on until the limit stops it (the user, 2026-12-19)
-if (($Used5h -ge 88 -or $UsedWeek -ge 90) -and $Workers -le 1) { $say = if ($Workers) { "KEEP" } else { "ADD" }; $why = "one works on to the very limit: save often, set the timer for the reset" }
-elseif ($null -ne $worst -and $worst -gt 90) { $say = if ($Workers -gt 1) { "DROP" } else { "KEEP" }; $why = "at this pace more than 90 % is used at the reset" }
-elseif ($Workers -gt $Most) { $say = "DROP"; $why = "so near a limit at most $Most" }
-elseif ($Workers -ge $Most) { $say = "KEEP"; $why = "$Most is the most" }
-elseif ($null -eq $end5) { $say = if ($Workers -lt 3) { "ADD" } else { "KEEP" }; $why = "pace not known yet, check again in 5 to 10 minutes" }
-elseif ($worst -lt 75) { $say = "ADD"; $why = "room would go unused" }
+if ($Workers -eq 0) { $say = "ADD"; $why = "what is left at the reset is lost: never nobody" }
+elseif ($null -eq $end5) { $say = if ($Workers -lt 3 -and $Used5h -lt 60) { "ADD" } else { "KEEP" }; $why = "pace not known yet, check again in 5 to 10 minutes" }
+elseif ($fit -lt $Workers) { $say = "DROP to $fit"; $why = "at this pace the limit is hit before it resets" }
+elseif ($Workers -lt $Most -and $fit -gt $Workers -and $end5 + $each + $Start -le $Aim) { $say = "ADD"; $why = "room would go unused" }
 else { $say = "KEEP"; $why = "on track" }
 
 if (-not $old) { "time,used5h,usedweek,workers,say" | Set-Content $file -Encoding ascii }
