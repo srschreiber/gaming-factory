@@ -16,6 +16,7 @@ duties() { # prints "left|name|unit|text", left <= 0 = due
   while IFS='|' read -r name every text; do
     name=$(echo "$name" | trim); case "$name" in ''|\#*) continue;; esac
     read -r _ num unit <<< "$(echo "$every" | trim)"; IFS='|' read -r _ t c <<< "$(grep "^$name|" "$L")"
+    [ -f "$C/$p-every-$name.txt" ] && num=$(tr -dc 0-9 < "$C/$p-every-$name.txt")   # a script may set a nearer time
     case $unit in min) left=$(( (${t:-0} + num*60 - now) / 60 ));; h) left=$(( (${t:-0} + num*3600 - now) / 60 ));; shipped) left=$(( ${c:-0} + num - n ));; *) left=0; text="unknown unit '$unit'";; esac
     text=$(echo "$text" | trim); IFS='|' read -r _ until times since why <<< "$(grep "^$name|" "$Z")"
     if [ "$left" -le 0 ] && [ -n "$until" ]; then

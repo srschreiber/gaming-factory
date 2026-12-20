@@ -10,6 +10,8 @@ $ErrorActionPreference = "Stop"
 $inv = [Globalization.CultureInfo]::InvariantCulture
 $Aim = 95      # where the 5 hours may lead with one more helper
 $Over = 99     # from here on it is too much
+$Stop = 97     # everybody stops here, with notes: the rest is for the lead, who picks up after the reset (the user, 2026-12-19)
+$StopWeek = 95
 $Start = 4     # percent a new helper needs to read itself in
 New-Item -ItemType Directory -Force $StateDir | Out-Null
 $file = Join-Path $StateDir "$($Project -replace '[^\w-]', '_').csv"
@@ -60,7 +62,8 @@ $fit = [math]::Max(1, [math]::Min($Most, $fit))
 $before = if ($old) { $old[-1] } else { $null }
 $again = $before -and $before.n -eq $Workers -and $before.say -match "^(WATCH|DROP)" -and $Now - $before.t -le 2400
 
-if ($Workers -eq 0) { $say = "ADD"; $why = "what is left at the reset is lost: never nobody" }
+if ($Used5h -ge $Stop -or $UsedWeek -ge $StopWeek) { $say = "STOP ALL"; $why = "the rest is for picking up after the reset: everybody on hold, wake-up timers set, then the lead goes quiet too" }
+elseif ($Workers -eq 0) { $say = "ADD"; $why = "what is left at the reset is lost: never nobody" }
 elseif ($null -eq $mid) { $say = if ($Workers -lt 3 -and $Used5h -lt 60) { "ADD" } else { "KEEP" }; $why = "pace not known yet, check again in 5 to 10 minutes" }
 elseif ($mid -gt $Over -and $fit -lt $Workers) {
     if ($low -gt $Over) { $say = "DROP to $fit"; $why = "too much even at the low end" }
@@ -74,7 +77,11 @@ if ($null -ne $weekHours -and $weekHours -lt $LeftWeekHours -and $Workers -gt 1)
 
 if (-not $old) { "time,used5h,usedweek,workers,say" | Set-Content $file -Encoding ascii }
 [string]::Format($inv, "{0},{1},{2},{3},{4}", $Now, $Used5h, $UsedWeek, $Workers, $say) | Add-Content $file -Encoding ascii
-"suggests $say  workers=$Workers  $why"
+# look again at half the time left until the stop, between 3 and 15 minutes; the pulse reads this
+$next = 15; if ($null -ne $mid -and $per -gt 0) { $next = [math]::Max(3, [math]::Min(15, [math]::Floor(($Stop - $Used5h) / ($per * ($Workers + 1)) * 30))) }
+if ($say -eq "WATCH") { $next = [math]::Min($next, 8) }
+Set-Content (Join-Path $StateDir "$($Project -replace '[^\w-]', '_')-every-limits.txt") $next -Encoding ascii
+"suggests $say  workers=$Workers  $why; look again in $next min"
 if ($null -eq $mid) { "5 hours: $Used5h % now, reset in $([math]::Round($Left5hMins)) min, not enough readings" }
 else {
     "5 hours: $Used5h % now, reset in $([math]::Round($Left5hMins)) min: likely $([math]::Round($mid)) % (between $([math]::Round($low)) and $([math]::Round($high)))"
