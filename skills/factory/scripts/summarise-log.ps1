@@ -19,8 +19,14 @@ $warn = @($lines | Where-Object { $_ -match '\bWARN\b' })
 $err = @($lines | Where-Object { $_ -match '\bERROR\b' })
 $fps = @(foreach ($l in $lines) { if ($l -match $FpsRegex) { [double]$matches[1] } })
 $fps = @($fps | Select-Object -Skip $SkipSamples)
-$worst = @(foreach ($l in $lines) { if ($l -match $WorstRegex) { [double]$matches[1] } })
-$worst = @($worst | Select-Object -Skip $SkipSamples)
+$worstAll = @(foreach ($l in $lines) { if ($l -match $WorstRegex) { [double]$matches[1] } })
+$worst = @($worstAll | Select-Object -Skip $SkipSamples)
+# the skipped warm-up samples hold load hitches (e.g. a race-start world build): report them separately, never hide them
+$warmWorst = $(if ($worstAll.Count) { ($worstAll | Select-Object -First $SkipSamples | Measure-Object -Maximum).Maximum } else { $null })
+# engine frame counter (Bevy: "frame_count : N" every 10 s): proves the game kept running. A starved or frozen run
+# still "passes" log checks, so judges and net-test look at frames_per_10s_min.
+$fc = @(foreach ($l in $lines) { if ($l -match 'frame_count\s*:\s*([\d.]+)') { [double]$matches[1] } })
+$fcStep = @(for ($i = 1; $i -lt $fc.Count; $i++) { $fc[$i] - $fc[$i - 1] })
 function Pct($a, $q) { if (-not $a.Count) { return $null }; $s = $a | Sort-Object; $s[[math]::Min($s.Count - 1, [int]([math]::Floor($q * $s.Count)))] }
 $sum = [ordered]@{
     tag            = $Tag
@@ -39,6 +45,9 @@ $sum = [ordered]@{
     fps_p05        = Pct $fps 0.05
     worst_ms_p95   = Pct $worst 0.95
     worst_ms_max   = $(if ($worst.Count) { ($worst | Measure-Object -Maximum).Maximum } else { $null })
+    warmup_worst_ms = $warmWorst   # worst frame in the first samples (loading / race-start hitch)
+    frames_total   = $(if ($fc.Count) { $fc[-1] } else { $null })
+    frames_per_10s_min = $(if ($fcStep.Count) { ($fcStep | Measure-Object -Minimum).Minimum } else { $null })
     last_lines     = @($lines | Select-Object -Last 5)
 }
 $json = $sum | ConvertTo-Json -Depth 4

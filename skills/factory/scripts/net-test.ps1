@@ -18,6 +18,7 @@ param(
     [string[]]$Pair = @(),
     [string[]]$MustSee = @(),
     [string[]]$FailPattern = @("panicked at", "version mismatch"),
+    [int]$MinFramesPer10s = 100,   # 10 fps floor; frozen runs have shown 1-40
     [int]$Tolerance = 1,
     [int]$ClientDelay = 5,
     [string]$WorkDir,
@@ -67,6 +68,9 @@ foreach ($m in $MustSee) {
 foreach ($t in "host", "client") {
     $checks += [ordered]@{ check = "$t has no fail patterns"; ok = $side[$t].fail_hits -eq 0; hits = $side[$t].fail_hits; samples = $side[$t].fail_samples }
     $checks += [ordered]@{ check = "$t ran the whole time"; ok = -not $early[$t] }
+    # a frozen or starved side still prints its start lines; require the engine frame counter to keep moving
+    $f = $side[$t].frames_per_10s_min
+    $checks += [ordered]@{ check = "$t kept running (frames per 10 s >= $MinFramesPer10s)"; ok = ($null -ne $f) -and ($f -ge $MinFramesPer10s); frames_per_10s_min = $f }
 }
 $res = [ordered]@{ pass = -not ($checks | Where-Object { -not $_.ok }); checks = $checks; host = $side.host; client = $side.client }
 $res.build_beside_s = $busy   # above 0: a build ran beside the games, timings are unreliable

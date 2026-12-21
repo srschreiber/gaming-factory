@@ -18,6 +18,9 @@ One table of every agreed task, and a small tree under it: state, size (S, M, L:
 ## Shipped: `~/.factory/crew/<project>-shipped.csv`
 One line per delivery: `shipped,what,hours,bugs_by_user,note` (hours from start to PR; bugs the user found in it later, added when they are found). Write it with `pulse.sh shipped`.
 
+## Nothing lives only on this PC
+A new PC must be able to pick up exactly where the work stands. Everything the work needs that is not code goes to the game's own (private) repo, branch `factory/state`, folder `factory-state/`: the queue and duties, the plans and the user's words (drafts), the lead's memory, `RESUME.md` (how to set up a new PC), every STATE.md, verdict and PR text, and which worktree is on which branch. `scripts/save-state.sh <project> <memory dir>` does it; it is the duty `save`, every 30 minutes, and after every hand-over. Helpers push their own `factory/*` branch after every commit (never force, never the default branch). Every open queue row has a GitHub issue (label `factory`), so the plan is readable without this PC.
+
 ## Pulse: nothing periodic hangs on memory
 `scripts/pulse.sh watch <project>` always runs in the background (`run_in_background`). It keeps snapshots and copies by itself, and ends as soon as a duty from `~/.factory/crew/<project>-duties.txt` is due or work on the PC stands still; its end wakes the lead. Do what it says, `pulse.sh done <project> <names>`, start it again in the same step. First thing in every session: read the queue, start the pulse. `pulse.sh list` shows what comes when.
 - Not now? `pulse.sh later <project> <name> <minutes> "<why>"`: it comes back, at most 2 hours later, and can be put off three times. After that it is done, or the user hears why not.
