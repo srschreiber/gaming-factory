@@ -27,6 +27,19 @@ $warmWorst = $(if ($worstAll.Count) { ($worstAll | Select-Object -First $SkipSam
 # still "passes" log checks, so judges and net-test look at frames_per_10s_min.
 $fc = @(foreach ($l in $lines) { if ($l -match 'frame_count\s*:\s*([\d.]+)') { [double]$matches[1] } })
 $fcStep = @(for ($i = 1; $i -lt $fc.Count; $i++) { $fc[$i] - $fc[$i - 1] })
+# games that log their own counter instead ("[t=12.3s f=456 ..." at line start, e.g. Gullfjord): frames per 10 s
+# from those, after the first 30 s, so the "kept running" check never reads null for them
+if (-not $fc.Count) {
+    $tf = @(foreach ($l in $lines) { if ($l -match '^\[t=([\d.]+)s f=(\d+)') { , @([double]$matches[1], [double]$matches[2]) } })
+    if ($tf.Count -gt 1) {
+        $t0 = $tf[0][0]; $j = 0
+        $fcStep = @(for ($i = 0; $i -lt $tf.Count; $i++) {
+            while ($tf[$i][0] - $tf[$j][0] -gt 10) { $j++ }
+            $dt = $tf[$i][0] - $tf[$j][0]
+            if ($tf[$i][0] - $t0 -ge 30 -and $dt -ge 9.5) { [math]::Round(($tf[$i][1] - $tf[$j][1]) * 10 / $dt) }
+        })
+    }
+}
 function Pct($a, $q) { if (-not $a.Count) { return $null }; $s = $a | Sort-Object; $s[[math]::Min($s.Count - 1, [int]([math]::Floor($q * $s.Count)))] }
 $sum = [ordered]@{
     tag            = $Tag
