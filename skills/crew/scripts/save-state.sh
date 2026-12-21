@@ -21,6 +21,13 @@ for w in "$F/wt/$P"-*; do [ "$w" = "$W" ] && continue; b=$(git -C "$w" branch --
   echo "$(basename "$w") | $b | $(git -C "$w" log -1 --format='%h %s')"
   case "$b" in factory/*) [ -n "$(git -C "$w" log --oneline "@{u}..HEAD" 2>/dev/null || echo new)" ] && git -C "$w" push -q -u origin "$b" 2>/dev/null || true;; esac
 done > "$D/worktrees.txt"
+# work not committed yet goes up too: a snapshot of every changed worktree as branch backup/<worktree> (nobody's files are touched;
+# get it back: git restore --source origin/backup/<worktree> -- <path>). Never forced: each snapshot has the one before as a parent.
+for w in "$F/wt/$P"-*; do [ "$w" = "$W" ] && continue; n=$(basename "$w")
+  [ -n "$(git -C "$w" status --porcelain 2>/dev/null | head -1)" ] || continue
+  bash "$(dirname "$0")/snapshot.sh" "$n=$w" >/dev/null 2>&1 || true
+  git -C "$w" push -q origin "refs/backup/$n:refs/heads/backup/$n" 2>/dev/null && echo "$n" >> "$D/backups.txt" || true
+done
 cd "$W"; git -c core.safecrlf=false add -A factory-state 2>/dev/null
 if git diff --cached --quiet; then echo "state: nothing new"; exit 0; fi
 git -c user.name="${SAVE_STATE_NAME:-factory}" -c user.email="${SAVE_STATE_EMAIL:-factory@users.noreply.github.com}" commit -q -m "Factory state $(date '+%Y-%m-%d %H:%M')"
