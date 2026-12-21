@@ -57,8 +57,9 @@ foreach ($p in $Pair) {
     $cv = @(foreach ($l in $read.client) { if ($l -match $cr) { if ($matches[1]) { $matches[1] } else { "1" } } })
     $n = [math]::Min($hv.Count, $cv.Count)
     $seqOk = ($n -eq 0) -or ((($hv | Select-Object -First $n) -join ',') -eq (($cv | Select-Object -First $n) -join ','))
-    $ok = ([math]::Abs($hv.Count - $cv.Count) -le $Tolerance) -and $seqOk -and ($hv.Count + $cv.Count -gt 0)
-    $checks += [ordered]@{ check = "pair: $name"; ok = $ok; host = $hv.Count; client = $cv.Count; host_values = ($hv | Select-Object -First 12) -join ','; client_values = ($cv | Select-Object -First 12) -join ',' }
+    $ok = ([math]::Abs($hv.Count - $cv.Count) -le $Tolerance) -and $seqOk
+    # 0/0: the run never did this. Not a desync: listed as not exercised, not failed. A run that must do it says so with -MustSee
+    $checks += [ordered]@{ check = "pair: $name"; ok = $ok; exercised = ($hv.Count + $cv.Count -gt 0); host = $hv.Count; client = $cv.Count; host_values = ($hv | Select-Object -First 12) -join ','; client_values = ($cv | Select-Object -First 12) -join ',' }
 }
 foreach ($m in $MustSee) {
     $s, $rx = $m -split '\|', 2
