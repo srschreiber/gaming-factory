@@ -53,7 +53,7 @@ When the plan gives more for a while (double usage, a reset one presses by hand)
 - Who goes on hold first: the one whose work is least urgent to the user, then the one that has begun last. Never the one that holds a half-changed save or network format.
 
 ## Assigning
-- Each helper: its own worktree, build folder and evidence folder, files that do not overlap, one shared brief, a clear end.
+- Each helper: its own worktree, build folder and evidence folder, files that do not overlap, one shared brief, a clear end. Before it starts: `scripts/seed-target.sh <project> <slug>` gives its build folder the compiled engine of a finished one (first build 2.5 minutes instead of 10).
 - The helper's row in the queue names it, its worktree and its evidence folder.
 - The lead merges one branch at a time and tests the whole once.
 - **Tests per batch, not per helper:** no speed test in any helper brief (each run empties the PC for everybody); helpers run the automatic tests and one short look at their feature (plus an old save if saves change). Several players, frame rate and judges come once, after the lead merged the branches one by one with the automatic tests after each. More bugs found by the user than before (`bugs_by_user`): test more again.
