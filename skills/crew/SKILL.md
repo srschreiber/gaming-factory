@@ -40,6 +40,9 @@ The script only suggests; pace jumps about. Weigh, then decide, and write one li
 - **Which limit comes first?** The last three lines say it by the clock (the user asked for this, 2026-12-20). 5 hours first: fewer helpers until that reset. Week first: spending faster only moves the standstill forward, so place the budget: finish what is nearly done at full pace, then one helper, big new tasks after the weekly reset. Tell the user which limit it is and when it would be full.
 - **What would be lost?** Rather let one finish who is nearly done than stop it; rather hold one who has barely begun. Holding and resuming costs too, so not back and forth: at most one change per check.
 
+## Promotions: a dated exception, never a new normal
+When the plan gives more for a while (double usage, a reset one presses by hand), the lead checks it at the source and writes `~/.factory/crew/promo.json`: `name`, `source`, `starts`, `ends` (UTC), `most` (helpers), and for a reset by hand `reset_by` (last chance), `reset_plan` (when to ask at the latest), `reset_where`, `reset_used` (true once pressed; a week that falls is noticed too). `crew.ps1` says "PROMO EXCEPTION" on every check between the dates, lets the week end at the reset by hand, says when to ask the user for it, measures the pace only from readings on the same side of a date, and goes back to normal by itself. Nothing about a promotion goes into the rules or the duties. Overruling for it, or after it, needs no reason in the queue.
+
 ## Act
 - **Only the pace decides, never the percent alone:** 70 % used with four helpers stays at four when that leads to 95 % at the reset. Near the reset the forecast gets better, so check every 5 to 10 minutes from 70 % on.
 - **ADD:** one more, only if there is a task that does not share files with a running one. Never invent work to spend tokens.

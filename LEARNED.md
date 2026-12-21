@@ -71,3 +71,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-21: net-test's 'kept running' check read null for games without Bevy's frame_count line (Gullfjord logs '[t=..s f=N'); summarise-log.ps1 now counts frames per 10 s from that counter too.
 - 2026-12-21: net-test failed clean runs on pairs a scripted run never exercises (0/0); now listed as exercised=false, not failed.
 - 2026-12-21: DRIVE FULL (0 GB): 25 per-issue build caches of 15-45 GB each were never removed. Fix: crew duty 'disk' + disk-check.sh (below 60 GB: delete caches of finished work; still low: tell the user).
+- 2026-12-21: a usage promotion was only a sentence in a duty, with no end. Now a dated exception (promo.json) that crew.ps1 applies and ends by itself; tests/crew-promo-test.ps1.

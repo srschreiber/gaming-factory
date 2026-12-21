@@ -14,6 +14,7 @@ cp "$F/crew/"*.sh "$D/queue/" 2>/dev/null || true
 [ -n "$MEM" ] && [ -d "$MEM" ] && cp "$MEM/"*.md "$D/memory/" 2>/dev/null || true
 [ -f "$F/factory.json" ] && cp "$F/factory.json" "$D/"
 [ -f "$F/crew/RESUME.md" ] && cp "$F/crew/RESUME.md" "$D/"
+[ -f "$F/crew/promo.json" ] && cp "$F/crew/promo.json" "$D/queue/"
 for d in "$F/runs/$P/"*/; do n=$(basename "$d"); for f in STATE.md verdicts.md verdicts.json pr.md evidence.md report.md; do
   [ -f "$d$f" ] && { mkdir -p "$D/runs/$n"; cp "$d$f" "$D/runs/$n/"; }; done; done
 for w in "$F/wt/$P"-*; do [ "$w" = "$W" ] && continue; b=$(git -C "$w" branch --show-current 2>/dev/null) || continue

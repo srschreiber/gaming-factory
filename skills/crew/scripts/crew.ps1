@@ -18,6 +18,32 @@ $file = Join-Path $StateDir "$($Project -replace '[^\w-]', '_').csv"
 if (-not $Now) { $Now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 $old = @(if (Test-Path $file) { Import-Csv $file | ForEach-Object {
     [pscustomobject]@{ t = [long]$_.time; h = [double]::Parse($_.used5h, $inv); w = [double]::Parse($_.usedweek, $inv); n = [int]$_.workers; say = $_.say } } })
+# A promotion is a dated exception (~/.factory/crew/promo.json, fields in ../SKILL.md): it counts between its dates only and
+# ends by itself. Usage counts differently on both sides of a date, so readings from the other side say nothing about the pace.
+$promo = $null; $promoSays = @(); $all = $old
+$promoFile = Join-Path $StateDir "promo.json"
+if (Test-Path $promoFile) {
+    $p = Get-Content $promoFile -Raw | ConvertFrom-Json
+    $unix = { param($d) if ($d) { ([DateTimeOffset]$d).ToUnixTimeSeconds() } else { 0 } }
+    $day = { param($t) [DateTimeOffset]::FromUnixTimeSeconds($t).ToLocalTime().ToString("ddd MM-dd HH:mm", $inv) }
+    $begins = & $unix $p.starts; $ends = & $unix $p.ends; $resetBy = & $unix $p.reset_by; $resetPlan = & $unix $p.reset_plan
+    if ($Now -ge $ends) { $old = @($old | Where-Object { $_.t -ge $ends }); $promoSays += "PROMO over ($($p.name)): normal pace again" }
+    elseif ($Now -ge $begins) {
+        $promo = $p; $old = @($old | Where-Object { $_.t -ge $begins })
+        if ($p.most -and -not $PSBoundParameters.ContainsKey("Most")) { $Most = [int]$p.most }
+        $promoSays += "PROMO EXCEPTION until $(& $day $ends): $($p.name); up to $Most helpers"
+        # the one reset by hand ends the week early. Used already? Then the week fell between two readings.
+        $w = @(@($old | ForEach-Object { $_.w }) + $UsedWeek); $gone = [bool]$p.reset_used
+        for ($i = 1; $i -lt $w.Count; $i++) { if ($w[$i] -lt $w[$i - 1] - 3) { $gone = $true } }
+        if ($gone) { $promoSays += "  the reset by hand is used: the week runs to its normal end" }
+        elseif ($resetBy -and $Now -lt $resetBy) {
+            $aimAt = if ($Now -lt $resetPlan) { $resetPlan } else { $resetBy }
+            $LeftWeekHours = [math]::Min($LeftWeekHours, ($aimAt - $Now) / 3600)
+            $promoSays += "  the week ends early, at the reset by hand: spend it by then ($([math]::Round((95 - $UsedWeek) / [math]::Max(1, $LeftWeekHours), 1).ToString($inv)) points of the week an hour)"
+            if ($UsedWeek -ge 90 -or $Now -ge $resetPlan) { $promoSays += "  ASK THE USER NOW to press the reset ($($p.reset_where)), last chance $(& $day $resetBy)" }
+        }
+    }
+}
 $rows = @($old) + [pscustomobject]@{ t = $Now; h = $Used5h; w = $UsedWeek; n = $Workers; say = "" }
 $last = $rows.Count - 1
 
@@ -79,12 +105,13 @@ if ($null -ne $weekHours -and $weekHours -lt $LeftWeekHours) {
     elseif ($Workers -gt 1) { $why += "; but the week runs dry first" }
 }
 
-if (-not $old) { "time,used5h,usedweek,workers,say" | Set-Content $file -Encoding ascii }
+if (-not $all) { "time,used5h,usedweek,workers,say" | Set-Content $file -Encoding ascii }
 [string]::Format($inv, "{0},{1},{2},{3},{4}", $Now, $Used5h, $UsedWeek, $Workers, $say) | Add-Content $file -Encoding ascii
 # look again at half the time left until the stop, between 3 and 15 minutes; the pulse reads this
 $next = 15; if ($null -ne $mid -and $per -gt 0) { $next = [math]::Max(3, [math]::Min(15, [math]::Floor(($Stop - $Used5h) / ($per * ($Workers + 1)) * 30))) }
 if ($say -eq "WATCH") { $next = [math]::Min($next, 8) }
 Set-Content (Join-Path $StateDir "$($Project -replace '[^\w-]', '_')-every-limits.txt") $next -Encoding ascii
+$promoSays
 "suggests $say  workers=$Workers  $why; look again in $next min"
 if ($null -eq $mid) { "5 hours: $Used5h % now, reset in $([math]::Round($Left5hMins)) min, not enough readings" }
 else {
