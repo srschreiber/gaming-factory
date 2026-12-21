@@ -13,6 +13,8 @@
 
 $script:TurnMaxBuilds = 2
 $script:TurnBatchSecs = if ($env:FACTORY_BATCH_SECS) { [int]$env:FACTORY_BATCH_SECS } else { 300 }
+# a job that wants the PC alone empties it for everybody: it waits longer before it may hold the others up
+$script:TurnAloneSecs = if ($env:FACTORY_ALONE_SECS) { [int]$env:FACTORY_ALONE_SECS } else { 1800 }
 $script:TurnMaxGames = if ($env:FACTORY_MAX_GAMES) { [int]$env:FACTORY_MAX_GAMES } else { 4 }
 
 function Get-TurnNow { [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
@@ -111,7 +113,7 @@ function Enter-Turn {
                 $blocked = @($ahead | Where-Object { -not (Test-TurnTogether $me $_) })
                 # Batches: while jobs of my kind run, I may join them although the other kind waits, so that builds run with
                 # builds and games with games instead of taking turns one by one. Nobody is passed over for longer than this.
-                if ($blocked.Count -and @($st.holders).Count -and -not @($blocked | Where-Object { (Get-TurnNow) - $_.since -ge $script:TurnBatchSecs }).Count) { $blocked = @() }
+                if ($blocked.Count -and @($st.holders).Count -and -not @($blocked | Where-Object { (Get-TurnNow) - $_.since -ge $(if (Test-TurnAlone $_) { $script:TurnAloneSecs } else { $script:TurnBatchSecs }) }).Count) { $blocked = @() }
                 if ($st.paused) { $res.why = "paused (gaming mode); resume with turn.ps1 -Resume" }
                 elseif (-not (Test-TurnFits $me $st.holders)) { $res.why = "running: " + (@($st.holders | ForEach-Object { "$($_.label) [$($_.id)]" }) -join ", ") }
                 elseif ($blocked.Count) { $res.why = "next in line: " + $blocked[0].label }

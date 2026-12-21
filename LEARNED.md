@@ -72,3 +72,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-21: net-test failed clean runs on pairs a scripted run never exercises (0/0); now listed as exercised=false, not failed.
 - 2026-12-21: DRIVE FULL (0 GB): 25 per-issue build caches of 15-45 GB each were never removed. Fix: crew duty 'disk' + disk-check.sh (below 60 GB: delete caches of finished work; still low: tell the user).
 - 2026-12-21: a usage promotion was only a sentence in a duty, with no end. Now a dated exception (promo.json) that crew.ps1 applies and ends by itself; tests/crew-promo-test.ps1.
+- 2026-12-21: PC stood nearly idle for over an hour: per-helper speed tests (12 runs, each alone) blocked all builds after 5 min of waiting. Now alone jobs hold others up only after 30 min; and speed is measured ONCE on the merged result, never written into a helper's brief.
