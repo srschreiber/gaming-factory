@@ -8,6 +8,7 @@ $env:FACTORY_TURN_DIR = "$T\turns"; $env:FACTORY_BUILD_PROCS = "fakebuild"; $env
 $env:FACTORY_MAX_GAMES = "1"   # waiting is tested with one game at a time
 $env:FACTORY_MAX_BUILDS = "2"
 $env:FACTORY_BATCH_SECS = "0"
+$env:FACTORY_FILL_SECS = "0"
 $shell = (Get-Process -Id $PID).Path
 
 # a program that logs its start and end (ms) to EV_FILE and lives EV_SECS
@@ -128,6 +129,11 @@ try {
     $env:FACTORY_BATCH_SECS = "5"; Fresh 20; $js = @(Game "g0"); Until { (Ev)["g0"] }; foreach ($j in "n1", "fast2", "fast3", "fast4") { $js += Build $j }; $js += Game "fastg"; $js += Game "ng"; Await $js; $e = Ev
     Check "release and other jobs, builds and games: all get their turn" (@("g0", "n1", "fast2", "fast3", "fast4", "fastg", "ng" | Where-Object { -not $e[$_].end }).Count -eq 0) "ran=$($e.Count)"
     Remove-Item "$T\turns\first.txt"
+    # a long game of the batch: short ones fill the free seats beside it, until the fill time is over, then the build comes
+    $mg = $env:FACTORY_MAX_GAMES; $env:FACTORY_MAX_GAMES = "4"; $env:FACTORY_BATCH_SECS = "3"; $env:FACTORY_FILL_SECS = "25"; Fresh 45; $js = @(Game "long"); Until { (Ev)["long"] }; $env:EV_SECS = "2"; $js += Build "b"; Start-Sleep 9; $js += Game "short"; Start-Sleep 24; $js += Game "late"; Await $js; $e = Ev
+    Check "short games fill the seats beside a long one" ($e.short.end -and $e.short.end -lt $e.long.end)
+    Check "but not for ever: the build goes before a game that came late" ($e.b.start -ge $e.long.end -and $e.late.start -ge $e.b.end) "long ends $($e.long.end) b $($e.b.start) late $($e.late.start)"
+    $env:FACTORY_FILL_SECS = "0"; $env:FACTORY_MAX_GAMES = $mg
     Check "nothing left behind" ((Status) -match "running: nothing" -and (Status) -notmatch "waiting:")
     if (-not $script:bad) { $done = $true }
 } finally {

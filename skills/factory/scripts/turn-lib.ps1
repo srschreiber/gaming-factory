@@ -13,6 +13,8 @@
 
 $script:TurnMaxBuilds = if ($env:FACTORY_MAX_BUILDS) { [int]$env:FACTORY_MAX_BUILDS } else { 3 }   # 8 threads were 40 % busy with one, and small test builds waited half an hour behind long ones
 $script:TurnBatchSecs = if ($env:FACTORY_BATCH_SECS) { [int]$env:FACTORY_BATCH_SECS } else { 300 }
+# a long job of a batch would leave the other seats empty until it ends: this long after the batch began they may still be filled
+$script:TurnFillSecs = if ($env:FACTORY_FILL_SECS) { [int]$env:FACTORY_FILL_SECS } else { 900 }
 # a job that wants the PC alone empties it for everybody: it waits longer before it may hold the others up
 $script:TurnAloneSecs = if ($env:FACTORY_ALONE_SECS) { [int]$env:FACTORY_ALONE_SECS } else { 1800 }
 $script:TurnMaxGames = if ($env:FACTORY_MAX_GAMES) { [int]$env:FACTORY_MAX_GAMES } else { 4 }
@@ -136,6 +138,10 @@ function Enter-Turn {
                 # nobody holds them up, then nobody new joins and the other kind has its batch. Only a job that wants to be
                 # alone and has waited its time stops a batch.
                 if ($blocked.Count -and @($st.holders).Count -and (Get-TurnNow) - $st.batch -lt $script:TurnBatchSecs -and -not @($blocked | Where-Object { (Test-TurnAlone $_) -and (Get-TurnNow) - $_.since -ge $script:TurnAloneSecs }).Count) { $blocked = @() }
+                # The batch is over, but one of its first jobs still runs: short ones may use the free seats beside it. Nobody could
+                # start anything else until it ends. Once those first jobs are gone, or after TurnFillSecs, nobody new joins.
+                $old = @($st.holders | Where-Object { $_.since -lt $st.batch + $script:TurnBatchSecs })
+                if ($blocked.Count -and $old.Count -and (Get-TurnNow) - $st.batch -lt $script:TurnFillSecs -and -not @($blocked | Where-Object { (Test-TurnAlone $_) -and (Get-TurnNow) - $_.since -ge $script:TurnAloneSecs }).Count) { $blocked = @() }
                 # one more player for a test that already runs (its folder lies inside that run's folder, e.g. run7\second): in at
                 # once, over the limit too, or the players who are in time out waiting for it
                 $kin = $me.kind -eq "game" -and $me.folder -and @($st.holders | Where-Object { $_.kind -eq "game" -and $_.folder -and $me.folder.StartsWith($_.folder.TrimEnd("\") + "\", "OrdinalIgnoreCase") }).Count
