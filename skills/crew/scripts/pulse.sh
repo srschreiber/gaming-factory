@@ -43,7 +43,7 @@ case $cmd in
     while true; do
       [ $((i % 10)) = 0 ] && [ -f "$C/$p-chores.sh" ] && bash "$C/$p-chores.sh" > "$C/$p-chores.log" 2>&1
       due=$(duties | while IFS='|' read -r l n u x; do [ "$l" -le 0 ] && echo "$n: $x"; done)
-      now=$(pc); k=$(echo "$now" | sed 's/[0-9]\+ min/N min/g'); if [ -n "$now" ] && ! { [ "$(cat "$said" 2>/dev/null)" = "$k" ] && [ -n "$(find "$said" -mmin -20)" ]; }; then echo "$k" > "$said"; due="$due
+      now=$(pc); k=$(echo "$now" | sed 's/[0-9]\+ min/N min/g; s/for [0-9]\+s/for Ns/g'); if [ -n "$now" ] && ! { [ "$(cat "$said" 2>/dev/null)" = "$k" ] && [ -n "$(find "$said" -mmin -20)" ]; }; then echo "$k" > "$said"; due="$due
 $now"; fi
       if [ -n "$(echo "$due" | tr -d '[:space:]')" ]; then echo "DUE NOW"; echo "$due" | grep .; echo "Then: pulse.sh done $p <names>, and start pulse.sh watch $p again."; exit 0; fi
       i=$((i+1)); sleep 60
