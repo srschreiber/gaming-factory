@@ -35,10 +35,13 @@ if (-not $turn.nested) { Wait-BuildsIdle 45 }
 $h = & $run -Exe $Exe -Out $Out -Tag host -Env $HostEnv -WorkDir $WorkDir -NoWait | ConvertFrom-Json
 Start-Sleep $ClientDelay
 $c = & $run -Exe $Exe -Out $Out -Tag client -Env $ClientEnv -WorkDir $WorkDir -NoWait | ConvertFrom-Json
+# a script that steps through the test writes "<Out>\done.txt" when it is through: no sitting out the rest of the time
+$done = Join-Path $Out "done.txt"; Remove-Item $done -Force -ErrorAction SilentlyContinue; $t0 = Get-Date
 $deadline = (Get-Date).AddSeconds($Secs)
 $alive = { param($id) $null -ne (Get-Process -Id $id -ErrorAction SilentlyContinue) }
-while ((Get-Date) -lt $deadline -and ((& $alive $h.pid) -or (& $alive $c.pid))) { Start-Sleep 2; if (Test-BuildRunning) { $busy += 2 } }
+while ((Get-Date) -lt $deadline -and -not (Test-Path $done) -and ((& $alive $h.pid) -or (& $alive $c.pid))) { Start-Sleep 2; if (Test-BuildRunning) { $busy += 2 } }
 $early = @{ host = -not (& $alive $h.pid); client = -not (& $alive $c.pid) }
+if (Test-Path $done) { $Secs = [int]((Get-Date) - $t0).TotalSeconds }
 foreach ($id in $h.pid, $c.pid) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
 Start-Sleep 1
 } finally { Exit-Turn $turn }

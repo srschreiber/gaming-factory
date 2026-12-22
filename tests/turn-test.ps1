@@ -94,6 +94,8 @@ try {
     Until { (Ev)["client"] }; $env:EV_SECS = "2"; $g = Game "after"; Await @($net, $g); $e = Ev
     Check "host and client share one turn; others wait for both" ($e["host"].start -and $e["after"].start - $e["client"].start -gt 6000)
     Check "net summary written" ($null -ne (Get-Content "$T\net\net.summary.json" -Raw | ConvertFrom-Json).build_beside_s)
+    Fresh 40; $nd = Start-Process $shell "-NoProfile -ExecutionPolicy Bypass -File `"$S\net-test.ps1`" -Exe `"$T\game.exe`" -Out `"$T\netdone`" -Secs 40 -HostEnv EV_NAME=dh -ClientEnv EV_NAME=dc -ClientDelay 1" -WindowStyle Hidden -PassThru; Until { (Ev)["dc"] }; $w0 = Get-Date; Start-Sleep 2; Set-Content "$T\netdone\done.txt" "done"; Await @($nd)
+    Check "a net test ends as soon as its script says done" (((Get-Date) - $w0).TotalSeconds -lt 20 -and (Test-Path "$T\netdone\net.summary.json")) "$([int]((Get-Date) - $w0).TotalSeconds) s of 40"
 
     Fresh 8; $a = Job "run-game.ps1" "-Exe `"$T\game.exe`" -Out `"$T\duo`" -Tag h -NoWait -Env EV_NAME=h" "h"; Await @($a)
     $b = Job "run-game.ps1" "-Exe `"$T\game.exe`" -Out `"$T\duo`" -Tag c -NoWait -Env EV_NAME=c" "c"; Await @($b); $g = Game "solo"; Await @($g); $e = Ev
