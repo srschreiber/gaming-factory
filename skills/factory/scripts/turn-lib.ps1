@@ -3,7 +3,7 @@
 #   $turn = Enter-Turn -Kind game -Label "gullfjord smoke" -Group $Out
 #   try { ... } finally { Exit-Turn $turn }
 #
-# Rules: up to 4 "game" jobs together, up to 2 "build" jobs together, never games beside builds (a game beside a build was
+# Rules: up to 4 "game" jobs together, up to 3 "build" jobs together, never games beside builds (a game beside a build was
 # seen at 0.1 fps). First come, first served.
 # A game job can ask for the PC alone, with a reason: -Alone "<why>", or FACTORY_ALONE="<why>" for scripts without that
 # switch (net-test.ps1). Speed tests (perf, bench, speed in the label) always run alone. Jobs that shared say with whom.
@@ -11,7 +11,7 @@
 # A turn ends when its process ends, however it ends, so a crash or a killed shell never blocks the others.
 # State: ~/.factory/turns/state.json (FACTORY_TURN_DIR overrides the folder, for tests). See turn.ps1 for -Status/-Pause.
 
-$script:TurnMaxBuilds = 2
+$script:TurnMaxBuilds = if ($env:FACTORY_MAX_BUILDS) { [int]$env:FACTORY_MAX_BUILDS } else { 3 }   # 8 threads were 40 % busy with one, and small test builds waited half an hour behind long ones
 $script:TurnBatchSecs = if ($env:FACTORY_BATCH_SECS) { [int]$env:FACTORY_BATCH_SECS } else { 300 }
 # a job that wants the PC alone empties it for everybody: it waits longer before it may hold the others up
 $script:TurnAloneSecs = if ($env:FACTORY_ALONE_SECS) { [int]$env:FACTORY_ALONE_SECS } else { 1800 }

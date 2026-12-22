@@ -82,3 +82,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-21: a reset pressed by hand means two budgets, not one short week; crew.ps1 now forecasts both, the moment to press it and the standstill after.
 - 2026-12-21: the third player of a multiplayer test waited in the PC queue while its host already ran, and the test timed out. A run that writes into a folder inside a running test's folder now joins it at once (Enter-Turn -Folder).
 - 2026-12-21: a guest left in the lobby after its host had ended held the PC again (15 min, 14 jobs waiting). run-game.ps1 -NoWait now starts reap-game.ps1, which ends a forgotten game 60 s after its host is gone or 10 min after its time.
+- 2026-12-21: three builds at once instead of two (FACTORY_MAX_BUILDS); long multiplayer tests (8 to 10 min) are now what builds wait for: keep them short, only on the final commit.

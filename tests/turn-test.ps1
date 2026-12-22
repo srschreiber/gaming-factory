@@ -6,6 +6,7 @@ $T = Join-Path ([IO.Path]::GetTempPath()) ("turn test " + [guid]::NewGuid().ToSt
 New-Item -ItemType Directory -Force $T | Out-Null
 $env:FACTORY_TURN_DIR = "$T\turns"; $env:FACTORY_BUILD_PROCS = "fakebuild"; $env:FACTORY_TURN = $null
 $env:FACTORY_MAX_GAMES = "1"   # waiting is tested with one game at a time
+$env:FACTORY_MAX_BUILDS = "2"
 $env:FACTORY_BATCH_SECS = "0"
 $shell = (Get-Process -Id $PID).Path
 
