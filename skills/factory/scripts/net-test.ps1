@@ -27,6 +27,19 @@ param(
 $ErrorActionPreference = "Stop"
 $run = Join-Path $PSScriptRoot "run-game.ps1"
 New-Item -ItemType Directory -Force $Out | Out-Null
+# Every test gets a port of its own: two multiplayer tests side by side fought over the config's port, and one sat in its lobby
+# for 15 minutes. The client's "..._JOIN=127.0.0.1:<port>" names the old one. <Out>\port.txt is for further players, which
+# run-game.ps1 sends to the right place by itself.
+Remove-Item (Join-Path $Out "port.txt") -Force -ErrorAction SilentlyContinue
+if ("$($ClientEnv | Where-Object { $_ -match '_JOIN=127\.0\.0\.1:\d+$' } | Select-Object -First 1)" -match '^(\w+)_JOIN=127\.0\.0\.1:(\d+)$') {
+    $portName = $Matches[1] + "_PORT"; $oldPort = $Matches[2]
+    $used = @(Get-NetUDPEndpoint -ErrorAction SilentlyContinue | ForEach-Object { $_.LocalPort })
+    do { $newPort = Get-Random -Minimum 21000 -Maximum 29000 } while ($newPort -in $used)
+    $HostEnv = @($HostEnv | Where-Object { $_ -notlike "$portName=*" }) + "$portName=$newPort"
+    $ClientEnv = @($ClientEnv | ForEach-Object { $_ -replace "127\.0\.0\.1:$oldPort$", "127.0.0.1:$newPort" })
+    $MustSee = @($MustSee | ForEach-Object { $_ -replace "\b$oldPort\b", "$newPort" })
+    Set-Content (Join-Path $Out "port.txt") "$newPort"
+}
 . (Join-Path $PSScriptRoot "turn-lib.ps1")
 $turn = Enter-Turn -Kind game -Label ((($Out -split '[\\/]' | Where-Object { $_ } | Select-Object -Last 3) -join '/') + " host+client") -Folder $Out -MaxWaitMins $TurnWaitMins
 $busy = 0
@@ -39,7 +52,8 @@ $c = & $run -Exe $Exe -Out $Out -Tag client -Env $ClientEnv -WorkDir $WorkDir -N
 $done = Join-Path $Out "done.txt"; Remove-Item $done -Force -ErrorAction SilentlyContinue; $t0 = Get-Date
 $deadline = (Get-Date).AddSeconds($Secs)
 $alive = { param($id) $null -ne (Get-Process -Id $id -ErrorAction SilentlyContinue) }
-while ((Get-Date) -lt $deadline -and -not (Test-Path $done) -and ((& $alive $h.pid) -or (& $alive $c.pid))) { Start-Sleep 2; if (Test-BuildRunning) { $busy += 2 } }
+$deaf = { @(Select-String (Join-Path $Out "host.out.txt") -Pattern "host failed|os error 10048" -List -ErrorAction SilentlyContinue).Count -gt 0 }   # no host: nobody can join, end at once
+while ((Get-Date) -lt $deadline -and -not (Test-Path $done) -and -not (& $deaf) -and ((& $alive $h.pid) -or (& $alive $c.pid))) { Start-Sleep 2; if (Test-BuildRunning) { $busy += 2 } }
 $early = @{ host = -not (& $alive $h.pid); client = -not (& $alive $c.pid) }
 if (Test-Path $done) { $Secs = [int]((Get-Date) - $t0).TotalSeconds }
 foreach ($id in $h.pid, $c.pid) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }

@@ -41,6 +41,9 @@ $turn = Enter-Turn -Kind game -Label $label -Group $group -Folder $Out -MaxWaitM
 $toGames = $false
 try {
 if (-not $turn.nested) { Wait-BuildsIdle $IdleWaitMins -AllowBusy:$AllowBusy }
+# one more player of a running net-test (its folder lies inside that test's folder): to the port that test got
+$portFile = Join-Path (Split-Path ([IO.Path]::GetFullPath($Out))) "port.txt"
+if (Test-Path $portFile) { $testPort = (Get-Content $portFile -Raw).Trim(); $Env = @($Env | ForEach-Object { $_ -replace '(_JOIN=127\.0\.0\.1:)\d+$', "`${1}$testPort" }) }
 
 # env for the child only: set, start, restore
 $saved = @{}
