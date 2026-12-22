@@ -17,7 +17,7 @@ Claude Code skills and agents and specialised for games.
 ```powershell
 git clone https://github.com/srschreiber/gaming-factory.git
 cd gaming-factory
-.\install.ps1                      # copies the 5 skills + 20 agents into ~/.claude (backs up anything it replaces)
+.\install.ps1                      # copies the 6 skills + 21 agents into ~/.claude (backs up anything it replaces)
 .\install.ps1 -Labels -Repo you/yourgame   # once per game repo: creates the factory:* labels
 ```
 
@@ -48,7 +48,6 @@ In Claude Code, opened in the game's folder:
 | `/factory approve 12` | implements in a worktree → gates → judge panel → iterate → PR `Closes #12` → final report on #12 → files up to 3 follow-up suggestions |
 | `/factory status` | open factory issues by state; cleans up merged worktrees |
 | `/factory judge 12` / `/factory judge main` | re-runs the tests + panel without changing code (an audit) |
-| `/factory new mygame singleplayer` (or `multiplayer`) | scaffolds a new Rust/Bevy Steam game with the test harness built in, as issue #1 for your approval |
 | `/factory new mygame singleplayer` (or `multiplayer`) | scaffolds a new Rust/Bevy Steam game with the test harness built in, posted as issue 1 for your approval |
 | `/factory suggest` | play-tests the current main branch and files improvement ideas as `factory:suggestion` issues |
 
@@ -56,7 +55,7 @@ Plain words work too ("approve #12", "revise #12 to …").
 
 ## The team
 
-A whole game studio, 19 agents plus the 3D model factory:
+A whole game studio, 21 agents plus the 3D model factory:
 
 | Agent | Role |
 |---|---|
@@ -87,6 +86,17 @@ A whole game studio, 19 agents plus the 3D model factory:
 
 Judges only read evidence (logs, screenshots, diffs, numbers) and reply with a JSON verdict
 ([reference/judging.md](skills/factory/reference/judging.md)). The orchestrator runs the game, never the judges.
+
+## The scheduler: many helpers without hitting your limits
+
+The `crew` skill runs several helpers side by side and keeps them inside your Claude plan. Say `/crew`, or start more than one task.
+
+- **How many helpers:** `crew.ps1` reads your 5-hour and weekly usage, forecasts the end of both and suggests adding, keeping or dropping helpers.
+- **Promotions:** double usage or a one-time reset is a dated exception (`~/.factory/crew/promo.json`, see `templates/promo.example.json`). It ends by itself.
+- **One PC, many jobs:** builds and test games take turns (`turn.ps1`), in batches; a job that needs the PC alone waits for a quiet moment. It pauses while you play.
+- **Nothing hangs on memory:** `pulse.sh` wakes the lead for timed duties (limits, saving, disk space, speed, old worlds). Start from `templates/duties.txt` and `templates/queue.md`.
+- **A new PC can take over:** `save-state.sh` puts the queue, plans, memory and even work not committed yet on GitHub every 30 minutes, into your private game repo.
+- **Quick starts:** `seed-target.sh` gives a new helper the compiled engine of a finished one; `disk-check.sh` clears old build folders before the drive fills.
 
 ## Single-player or multiplayer Steam games
 

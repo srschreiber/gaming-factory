@@ -76,3 +76,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-21: every new helper compiled the whole engine for 10 min in an empty target folder. seed-target.sh copies a finished one (13 s; first test build 2 min 36 s).
 - 2026-12-21: helpers sat on up to 29 uncommitted files for hours; save-state.sh now pushes a snapshot of every changed worktree (backup/<worktree>) with each save.
 - 2026-12-21: once both kinds had waited 5 min the queue ran one job at a time, build, game, build. Now each kind runs as a batch of up to 5 min (state.batch), then the other; new test in turn-test.ps1.
+- 2026-12-21: the scheduler (crew) was in the repo but not in the README, and its starter files (queue, duties, promo) lived only with one project. Added skills/crew/templates and a README section.

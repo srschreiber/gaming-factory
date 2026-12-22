@@ -1,0 +1,10 @@
+{
+  "name": "Example: usage counts half",
+  "source": "https://the-page-that-says-so",
+  "starts": "2030-01-01T00:00:00Z",
+  "ends": "2030-01-14T00:00:00Z",
+  "most": 8,
+  "reset_by": "2030-01-05T08:00:00Z",
+  "reset_plan": "2030-01-05T02:00:00Z",
+  "reset_where": "Settings > Usage, only the user can press it"
+}
