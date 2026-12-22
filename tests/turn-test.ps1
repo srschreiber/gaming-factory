@@ -67,6 +67,9 @@ try {
     $env:FACTORY_BATCH_SECS = "60"
     Fresh 8; $b = Build "b1"; Until { (Ev)["b1"] }; $g = Game "g"; Until { (Status) -match "waiting: game" }; $b2 = Build "b2"; Await @($b, $g, $b2); $e = Ev
     Check "batches: a build joins a running build although a game waits" ($e["b2"].start -lt $e["b1"].end -and $e["g"].start -ge $e["b2"].end)
+    $env:FACTORY_BATCH_SECS = "5"
+    Fresh 16; $g0 = Game "g0"; Until { (Ev)["g0"] }; $b1 = Build "b1"; Start-Sleep 7; $g1 = Game "g1"; Until { ((Status) -match "waiting: game") }; $b2 = Build "b2"; Await @($g0, $b1, $g1, $b2) 200; $e = Ev
+    Check "batches: after a while games stop joining, and then builds go together past a game that waited long" ($e["g1"].start -ge $e["b1"].end -and $e["b1"].start -ge $e["g0"].end -and $e["b2"].start -lt $e["b1"].end) "g0=$($e["g0"].start)-$($e["g0"].end) b1=$($e["b1"].start)-$($e["b1"].end) b2=$($e["b2"].start) g1=$($e["g1"].start)"
     $env:FACTORY_BATCH_SECS = "0"
 
     Fresh 40; $g = Game "dead"; Until { (Test-Path "$T\out dead\dead.pid") -and (Ev)["dead"] }; Start-Sleep 1; $env:EV_SECS = "2"

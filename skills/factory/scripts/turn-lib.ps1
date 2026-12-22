@@ -55,6 +55,7 @@ function Use-TurnState([scriptblock]$Body) {
             paused  = [long]$(if ($old) { $old.paused } else { 0 })
             holders = @(@($old.holders) | Where-Object { $_ -and (Test-TurnHolder $_) })
             waiters = @(@($old.waiters) | Where-Object { $_ -and (Test-TurnProc $_.owner) })
+            batch   = [long]$(if ($old -and $old.PSObject.Properties["batch"]) { $old.batch } else { 0 })   # when the running batch began
         }
         & $Body $state
         $bytes = [Text.Encoding]::UTF8.GetBytes(($state | ConvertTo-Json -Depth 5))
@@ -114,12 +115,17 @@ function Enter-Turn {
                 # Batches: while jobs of my kind run, I may join them although the other kind waits, so that builds run with
                 # builds and games with games instead of taking turns one by one. Nobody is passed over for longer than this.
                 if ($blocked.Count -and @($st.holders).Count -and -not @($blocked | Where-Object { (Get-TurnNow) - $_.since -ge $(if (Test-TurnAlone $_) { $script:TurnAloneSecs } else { $script:TurnBatchSecs }) }).Count) { $blocked = @() }
+                # All jobs of this kind go in one batch, however long the other kind has waited: for this long after the batch began
+                # nobody holds them up, then nobody new joins and the other kind has its batch. Only a job that wants to be
+                # alone and has waited its time stops a batch.
+                if ($blocked.Count -and @($st.holders).Count -and (Get-TurnNow) - $st.batch -lt $script:TurnBatchSecs -and -not @($blocked | Where-Object { (Test-TurnAlone $_) -and (Get-TurnNow) - $_.since -ge $script:TurnAloneSecs }).Count) { $blocked = @() }
                 if ($st.paused) { $res.why = "paused (gaming mode); resume with turn.ps1 -Resume" }
                 elseif (-not (Test-TurnFits $me $st.holders)) { $res.why = "running: " + (@($st.holders | ForEach-Object { "$($_.label) [$($_.id)]" }) -join ", ") }
                 elseif ($blocked.Count) { $res.why = "next in line: " + $blocked[0].label }
                 else {
                     $st.waiters = @($st.waiters | Where-Object { $_.id -ne $me.id })
                     $me.since = Get-TurnNow
+                    if (-not @($st.holders).Count) { $st.batch = Get-TurnNow }
                     if ($Kind -eq "game") {
                         $me.shared = @($st.holders | ForEach-Object { $_.label })
                         foreach ($h in $st.holders) { $h.shared = @(@($h.shared) + $Label | Where-Object { $_ }) }
