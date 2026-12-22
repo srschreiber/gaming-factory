@@ -17,6 +17,7 @@ Rubric:
 - **Flow**: steps for common actions (start a game, retry, change settings, join a friend) did not get longer; back/cancel always works.
 - **Accessibility**: not colour-only signals, colour-blind safe palettes for team/state colours, flashing kept reasonable,
   subtitles/captions for spoken lines if the game has them.
+- **Scales to many (first question)**: is there a picture with 15 materials and 100 things? Does it stay clear?
 - **Judge the whole way, not the screen**: from wanting something to having it, in pictures, click by click. Count the clicks and the things one had to know. Missing pictures of the way = fail.
 - **One design**: list every screen of this kind in the game. One of the old design among them blocks, also when the diff did not touch it.
 Name the screenshot for every finding.

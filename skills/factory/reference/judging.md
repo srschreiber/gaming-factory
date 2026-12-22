@@ -35,6 +35,8 @@ Rules:
   evidence doesn't show it, the verdict is `fail`, however well the feature works underneath.
 - Blocking for every role: a way that has to be known to be found; an extra step nobody announces; a result that looks different from what it
   is; a refusal the player doesn't understand at once; words only the team understands; an old design left beside the new one.
+- **Number one UI rule: it has to scale well to many** (creator). A screen that is fine with two materials and ten things fails if it breaks with 15
+  materials and 100 things. The evidence shows it full: long lists, long names, big numbers, small and large screens. No such picture = fail.
 - **Show it; text is the last resort** (creator: "text is like a no other option thing"). The world answers first: movement, effect, sound; then
   colour, outline, icon, number; words only where nothing else can say it, short, at the thing itself. A missed swing whooshes and throws no
   chips: that is a full answer. "Add a message" is never the first fix, and a screen that explains itself in sentences is a finding.
