@@ -12,6 +12,7 @@ try {
     $o = Ask "2029-12-31T12:00:00Z" 10 10 150 "early"; T "before it starts: normal" (-not ($o -match "PROMO")) $o
     $o = Ask "2030-01-02T02:00:00Z" 10 23 150 "a"; T "inside: exception, early end of the week" (($o -match "PROMO EXCEPTION").Count -and ($o -match "1 points of the week") -and ($o -match "reset in 72 h")) $o
     T "inside: not asked for the reset too early" (-not ($o -match "ASK THE USER")) $o
+    foreach ($m in 0, 20, 40) { $h = 10 + $m / 10; $o = @(& $crew -Used5h $h -Left5hMins (200 - $m) -UsedWeek 60 -LeftWeekHours 150 -Workers 2 -Project "w" -StateDir $dir -Now ((At "2030-01-02T02:00:00Z") + $m * 60)) }; T "a week that runs dry before a reset by hand does not hold back" ([bool]($o -match "suggests ADD")) $o
     $o = Ask "2030-01-03T02:00:00Z" 10 91 126 "a"; T "week nearly full: ask for the reset" ([bool]($o -match "ASK THE USER")) $o
     $o = Ask "2030-01-03T04:00:00Z" 1 2 124 "a"; T "week fell: reset is used, normal end" (($o -match "is used") -and ($o -match "reset in 124 h") -and -not ($o -match "ASK")) $o
     $o = Ask "2030-01-05T03:00:00Z" 10 40 80 "b"; T "planned hour reached: ask" ([bool]($o -match "ASK THE USER")) $o

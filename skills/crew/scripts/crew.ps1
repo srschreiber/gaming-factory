@@ -20,7 +20,7 @@ $old = @(if (Test-Path $file) { Import-Csv $file | ForEach-Object {
     [pscustomobject]@{ t = [long]$_.time; h = [double]::Parse($_.used5h, $inv); w = [double]::Parse($_.usedweek, $inv); n = [int]$_.workers; say = $_.say } } })
 # A promotion is a dated exception (~/.factory/crew/promo.json, fields in ../SKILL.md): it counts between its dates only and
 # ends by itself. Usage counts differently on both sides of a date, so readings from the other side say nothing about the pace.
-$promo = $null; $promoSays = @(); $all = $old
+$promo = $null; $promoSays = @(); $all = $old; $resetWaits = $false
 $promoFile = Join-Path $StateDir "promo.json"
 if (Test-Path $promoFile) {
     $p = Get-Content $promoFile -Raw | ConvertFrom-Json
@@ -37,9 +37,10 @@ if (Test-Path $promoFile) {
         for ($i = 1; $i -lt $w.Count; $i++) { if ($w[$i] -lt $w[$i - 1] - 3) { $gone = $true } }
         if ($gone) { $promoSays += "  the reset by hand is used: the week runs to its normal end" }
         elseif ($resetBy -and $Now -lt $resetBy) {
+            $resetWaits = $true   # it can be pressed any day until then, so a week that runs dry early is no reason to go slow
             $aimAt = if ($Now -lt $resetPlan) { $resetPlan } else { $resetBy }
             $LeftWeekHours = [math]::Min($LeftWeekHours, ($aimAt - $Now) / 3600)
-            $promoSays += "  the week ends early, at the reset by hand: spend it by then ($([math]::Round((95 - $UsedWeek) / [math]::Max(1, $LeftWeekHours), 1).ToString($inv)) points of the week an hour)"
+            $promoSays += "  the week ends early, at the reset by hand: spend it by then, sooner is fine ($([math]::Round((95 - $UsedWeek) / [math]::Max(1, $LeftWeekHours), 1).ToString($inv)) points of the week an hour)"
             if ($UsedWeek -ge 90 -or $Now -ge $resetPlan) { $promoSays += "  ASK THE USER NOW to press the reset ($($p.reset_where)), last chance $(& $day $resetBy)" }
         }
     }
@@ -100,7 +101,7 @@ elseif ($Workers -lt $Most -and (Get-End $per ($Workers + 1)) + $Start -le $Aim 
 else { $say = "KEEP"; $why = "on track" }
 
 # the tighter limit decides: nobody new while the week would run dry before its reset
-if ($null -ne $weekHours -and $weekHours -lt $LeftWeekHours) {
+if ($null -ne $weekHours -and $weekHours -lt $LeftWeekHours -and -not $resetWaits) {
     if ($say -eq "ADD" -and $Workers -ge 1) { $say = "KEEP"; $why = "the 5 hours have room, the week has not" }
     elseif ($Workers -gt 1) { $why += "; but the week runs dry first" }
 }
