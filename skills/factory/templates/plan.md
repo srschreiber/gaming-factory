@@ -9,7 +9,7 @@
 
 ## The way (what the player sees and does; comes before any code)
 1. <where he meets it> → <first click or key, as shown on screen> → <result he sees>
-- He can't, because …: <words and picture on screen, and the remedy>
+- He can't, because …: <how the world shows it: movement, effect, sound, colour, icon; words only if nothing else can say it>
 - He changes his mind: <how he takes it back>
 - Screens touched, and every other screen of their kind: <same design? if not, it moves in this plan>
 

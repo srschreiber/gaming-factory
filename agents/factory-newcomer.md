@@ -19,7 +19,8 @@ You know nothing about how the game is built, and that is your worth. Hard rules
 For every goal: reached / reached with luck / stuck; number of actions; the picture of the moment it went wrong.
 Always blocking:
 - stuck on any goal
-- an action with no visible answer (nothing happens, or a refusal that doesn't say what is missing and where to get it)
+- an action the game leaves without any answer: no movement, no effect, no sound, no sign (a miss that looks and sounds like a miss is an answer)
+- too much text: a message where an effect, a sound, a colour or an icon would do
 - a hint that names something that cannot be found under that word
 - what is on screen differs from what really is (a plan that looks finished, a finished thing that looks like a plan)
 - work the player did that waits silently for another step

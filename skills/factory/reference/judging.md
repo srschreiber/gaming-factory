@@ -34,7 +34,10 @@ Rules:
 - Every judge, whatever the role, first answers: **would a player find this, understand it, and finish it, without being told how?** If the
   evidence doesn't show it, the verdict is `fail`, however well the feature works underneath.
 - Blocking for every role: a way that has to be known to be found; an extra step nobody announces; a result that looks different from what it
-  is; a refusal without its reason and remedy on screen; words only the team understands; an old design left beside the new one.
+  is; a refusal the player doesn't understand at once; words only the team understands; an old design left beside the new one.
+- **Show it; text is the last resort** (creator: "text is like a no other option thing"). The world answers first: movement, effect, sound; then
+  colour, outline, icon, number; words only where nothing else can say it, short, at the thing itself. A missed swing whooshes and throws no
+  chips: that is a full answer. "Add a message" is never the first fix, and a screen that explains itself in sentences is a finding.
 - **Name the cause, not a patch.** If a screen is of the old design or the way through it is wrong, the fix is "replace it", never "add a
   button that leads out of it". A pass after a patch needs the question asked again from the start: is it good now, or only less bad?
 - **Holes test:** for each thing in your area ask what anybody who has played such a game would try first with it (lie down in a bed, drop what one
