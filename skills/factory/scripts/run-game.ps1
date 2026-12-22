@@ -45,6 +45,15 @@ if (-not $turn.nested) { Wait-BuildsIdle $IdleWaitMins -AllowBusy:$AllowBusy }
 $portFile = Join-Path (Split-Path ([IO.Path]::GetFullPath($Out))) "port.txt"
 if (Test-Path $portFile) { $testPort = (Get-Content $portFile -Raw).Trim(); $Env = @($Env | ForEach-Object { $_ -replace '(_JOIN=127\.0\.0\.1:)\d+$', "`${1}$testPort" }) }
 
+# Hidden windows run on DX12, and there wgpu takes the old FXC shader compiler unless it finds dxcompiler.dll: the same game had
+# everything ready after 78 s with FXC and after 12 s with DXC. So lend it the one of the installed Windows SDK. FACTORY_DXC=0: don't.
+$given = @($Env | ForEach-Object { ($_ -split '=', 2)[0] })
+if ($env:FACTORY_DXC -ne "0" -and -not $env:WGPU_DX12_COMPILER -and $given -notcontains "WGPU_DX12_COMPILER" -and $given -notcontains "PATH") {
+    $dxc = Get-ChildItem (Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\bin\*\x64\dxcompiler.dll") -ErrorAction SilentlyContinue | Sort-Object { try { [version]$_.Directory.Parent.Name } catch { [version]"0.0" } } | Select-Object -Last 1
+    # older ones are refused by wgpu (it wants 1.8.2502)
+    if ($dxc -and [version]$dxc.Directory.Parent.Name -ge [version]"10.0.26100.0") { $Env = @($Env) + "WGPU_DX12_COMPILER=dxc" + "PATH=$($dxc.DirectoryName);$env:PATH" }
+}
+
 # env for the child only: set, start, restore
 $saved = @{}
 foreach ($kv in $Env) {
