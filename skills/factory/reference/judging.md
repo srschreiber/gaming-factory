@@ -10,8 +10,16 @@ Rules:
   If evidence you need is missing, that is a `fail` with blocking item "missing evidence: …", not a guess.
 - **Blocking vs not.** Blocking = breaks an acceptance criterion, a standard, a budget, correctness, or makes the game
   clearly worse for players. Everything else is a non-blocking note (it may become a follow-up issue).
-- **Be calibrated.** Score 0–10: 5 = acceptable, 7 = good, 9+ = rare. Pass needs no blocking items, and score ≥ the role's bar
-  (default 6). Don't fail for taste you can't tie to the rubric; don't pass to be nice.
+- **Be calibrated.** The number has a fixed meaning, so that raising the bar does not just raise the numbers:
+  - 10: nothing I would touch. 9: ready for the player; what is left he would not notice. 8: he would notice one small thing.
+  - 7: works, but he would notice several things. 5–6: usable with patience. Under 5: he gets stuck.
+  - **The bar: 9 for whatever a player sees, hears, presses or reads** (newcomer, ux, visual, controls, vfx, audio, level, fun, balance);
+    **8 for code, play test, net, perf, release.** A project's config may raise it, never lower it.
+  - Under the bar, `blocking` holds exactly what is missing to reach it, each with its evidence. Can't name it? Then it is a 9.
+  - Never move a number to end a round. The lead reads the list, not the number.
+  - Don't fail for taste you can't tie to the rubric or to the creator's words; don't pass to be nice.
+- **Rounds stay cheap.** The same judge gets only his list and the pictures of what was fixed. After three rounds without a pass the design is
+  wrong, not the details: back to the plan, and tell the creator.
 - **No criticism quota.** Finding nothing is a valid result. Being critical is not the job; being right is. If the change
   is fine, pass it with an empty `blocking` and `notes`, and say so plainly. Never invent, pad or inflate a note so the
   verdict looks thorough. A note must be something you would actually want fixed, with evidence.

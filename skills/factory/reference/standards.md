@@ -31,7 +31,7 @@ A change ships only when every applicable line is true. Judges check these too; 
     run on the wrong exe is a FAILURE, never a pass. Read errors and warnings before numbers; name what did not happen in the run.
 
 ## Gate 3: panel
-13. Every judge on the panel returns `pass`, or `fail` with only non-blocking items left (written on the issue as follow-ups).
+13. Every judge on the panel returns `pass` at the bar in `judging.md` (9 for what a player meets, 8 for the rest). "Fail with only small things left" is a fail: do them.
 14. Performance: no budget broken (`config.perf.budgets`) and no regression beyond `config.perf.max_regression_pct` vs baseline.
 15. Networking (if on the panel): `net-test.ps1` passes and both sides reach the same races/rounds.
 

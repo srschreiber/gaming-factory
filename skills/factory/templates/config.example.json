@@ -48,7 +48,7 @@
     "format": "glb",
     "conventions": "metres, Y-up, …"
   },
-  "judges": { "always": ["code-reviewer", "playtester"], "bars": { "default": 6 }, "hints": {} },
+  "judges": { "always": ["code-reviewer", "playtester"], "bars": { "default": 9, "code-reviewer": 8, "playtester": 8, "net-judge": 8, "perf-judge": 8, "release-engineer": 8 }, "hints": {} },
   "delivery": { "mode": "pr" },
   "limits": { "max_iterations": 4, "max_suggestions": 3, "new_warn_tolerance": 0 },
   "safety": []
