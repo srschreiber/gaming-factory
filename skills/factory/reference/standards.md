@@ -52,3 +52,13 @@ Tests that send the game commands prove that a thing works for somebody who know
 - A line "refused" in the log is no pass. A pass is the player seeing why, on screen.
 - When a screen gets a new design, every screen of its kind moves in the same release, or the release waits.
 - A release holds as many features as were really played through. More features ready means more releases, not a bigger one.
+
+## The interface is part of every feature, and is planned first
+- A plan for anything a player does starts with the way: what he sees, first click, second click, result; what he sees when he can't; how
+  he takes it back. Then the code. A feature whose interface comes "later" is not planned.
+- **His words are the checklist.** The issue lists every sentence of the request. An issue closes only when each one is ticked with a picture,
+  or named to him as not done. Doing less than he asked is his decision, never the lead's, and never silent.
+- **The same complaint twice stops the line:** it becomes the next task, before any feature, and its cause is looked for.
+- **Judges' notes on the interface are not a polish list for later.** They are done before the build is handed over.
+- After every session of a person: `scripts/play-signals.sh <log> <rules>` (no tokens): refused again and again, searched without a hit, begun
+  and never finished. The same on every newcomer run. What it finds is read before new work starts.

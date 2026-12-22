@@ -7,6 +7,15 @@
 ## Goal
 <2–4 sentences: what the player will notice, and why it's worth doing. Tie it to a design pillar.>
 
+## The way (what the player sees and does; comes before any code)
+1. <where he meets it> → <first click or key, as shown on screen> → <result he sees>
+- He can't, because …: <words and picture on screen, and the remedy>
+- He changes his mind: <how he takes it back>
+- Screens touched, and every other screen of their kind: <same design? if not, it moves in this plan>
+
+## His words, one by one
+- [ ] "<sentence of the request>" → <what will show it is done>
+
 ## Related work
 - #<n> <title>: <what it taught us / what this builds on> <!-- from the context sweep; "none found" is fine -->
 

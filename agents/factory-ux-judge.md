@@ -17,6 +17,8 @@ Rubric:
 - **Flow**: steps for common actions (start a game, retry, change settings, join a friend) did not get longer; back/cancel always works.
 - **Accessibility**: not colour-only signals, colour-blind safe palettes for team/state colours, flashing kept reasonable,
   subtitles/captions for spoken lines if the game has them.
+- **Judge the whole way, not the screen**: from wanting something to having it, in pictures, click by click. Count the clicks and the things one had to know. Missing pictures of the way = fail.
+- **One design**: list every screen of this kind in the game. One of the old design among them blocks, also when the diff did not touch it.
 Name the screenshot for every finding.
 
 Finding nothing is a valid result. Don't be critical for the sake of it: if your area is fine, say so and return no blocking items, notes or proposals rather than padding them. Every point you raise must be one you'd actually want acted on, with evidence.
