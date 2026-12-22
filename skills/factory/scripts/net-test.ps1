@@ -28,7 +28,7 @@ $ErrorActionPreference = "Stop"
 $run = Join-Path $PSScriptRoot "run-game.ps1"
 New-Item -ItemType Directory -Force $Out | Out-Null
 . (Join-Path $PSScriptRoot "turn-lib.ps1")
-$turn = Enter-Turn -Kind game -Label ((($Out -split '[\\/]' | Where-Object { $_ } | Select-Object -Last 3) -join '/') + " host+client") -MaxWaitMins $TurnWaitMins
+$turn = Enter-Turn -Kind game -Label ((($Out -split '[\\/]' | Where-Object { $_ } | Select-Object -Last 3) -join '/') + " host+client") -Folder $Out -MaxWaitMins $TurnWaitMins
 $busy = 0
 try {
 if (-not $turn.nested) { Wait-BuildsIdle 45 }

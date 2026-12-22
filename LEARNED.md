@@ -80,3 +80,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-21: the scheduler held helpers back because the week would run dry before the reset by hand; while that reset is unused the week no longer counts against ADD.
 - 2026-12-21: the lead reported 61 % as fine. The goal (95 % of every 5-hour window) is now said at every check, with the bottleneck when behind.
 - 2026-12-21: a reset pressed by hand means two budgets, not one short week; crew.ps1 now forecasts both, the moment to press it and the standstill after.
+- 2026-12-21: the third player of a multiplayer test waited in the PC queue while its host already ran, and the test timed out. A run that writes into a folder inside a running test's folder now joins it at once (Enter-Turn -Folder).

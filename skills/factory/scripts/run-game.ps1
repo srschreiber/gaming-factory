@@ -37,7 +37,7 @@ if (-not $WorkDir) { $WorkDir = Split-Path $Exe }
 . (Join-Path $PSScriptRoot "turn-lib.ps1")
 $label = (($Out -split '[\\/]' | Where-Object { $_ } | Select-Object -Last 3) -join '/') + " $Tag"
 $group = if ($NoWait) { [IO.Path]::GetFullPath($Out) } else { "" }
-$turn = Enter-Turn -Kind game -Label $label -Group $group -MaxWaitMins $TurnWaitMins -Alone $Alone
+$turn = Enter-Turn -Kind game -Label $label -Group $group -Folder $Out -MaxWaitMins $TurnWaitMins -Alone $Alone
 $toGames = $false
 try {
 if (-not $turn.nested) { Wait-BuildsIdle $IdleWaitMins -AllowBusy:$AllowBusy }

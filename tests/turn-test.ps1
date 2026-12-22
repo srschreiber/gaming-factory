@@ -70,6 +70,8 @@ try {
     $env:FACTORY_BATCH_SECS = "5"
     Fresh 16; $g0 = Game "g0"; Until { (Ev)["g0"] }; $b1 = Build "b1"; Start-Sleep 7; $g1 = Game "g1"; Until { ((Status) -match "waiting: game") }; $b2 = Build "b2"; Await @($g0, $b1, $g1, $b2) 200; $e = Ev
     Check "batches: after a while games stop joining, and then builds go together past a game that waited long" ($e["g1"].start -ge $e["b1"].end -and $e["b1"].start -ge $e["g0"].end -and $e["b2"].start -lt $e["b1"].end) "g0=$($e["g0"].start)-$($e["g0"].end) b1=$($e["b1"].start)-$($e["b1"].end) b2=$($e["b2"].start) g1=$($e["g1"].start)"
+    Fresh 14; $h = Game "many"; Until { (Ev)["many"] }; $bq = Build "bq"; Until { (Status) -match "waiting: build" }; $k = Job "run-game.ps1" "-Exe `"$T\game.exe`" -Out `"$T\out many\second`" -Tag second -Secs 60 -Env EV_NAME=second" "second"; Until { (Ev)["second"] }; $o = Game "other"; Await @($h, $k, $bq, $o); $e = Ev
+    Check "a further player joins its running test past everybody who waits" ($e["second"].start -lt $e["many"].end -and $e["bq"].start -ge $e["second"].end)
     $env:FACTORY_BATCH_SECS = "0"
 
     Fresh 40; $g = Game "dead"; Until { (Test-Path "$T\out dead\dead.pid") -and (Ev)["dead"] }; Start-Sleep 1; $env:EV_SECS = "2"

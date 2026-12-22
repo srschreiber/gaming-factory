@@ -91,13 +91,14 @@ function Enter-Turn {
         [string]$Label = "job",
         [string]$Group = "",      # games started with -NoWait into the same folder share a turn (host + guest)
         [int]$MaxWaitMins = 120,  # paused time doesn't count
-        [string]$Alone = ""       # why this job needs the PC for itself
+        [string]$Alone = "",       # why this job needs the PC for itself
+        [string]$Folder = ""      # where this run writes; a run that writes into a folder inside it belongs to it
     )
     if (-not $Alone) { $Alone = [Environment]::GetEnvironmentVariable("FACTORY_ALONE") }
     if (-not $Alone -and $Label -match 'perf|bench|speed') { $Alone = "speed test" }
     if ($Kind -ne "game") { $Alone = "" }
     $prev = [Environment]::GetEnvironmentVariable("FACTORY_TURN")
-    $me = [pscustomobject]@{ id = [guid]::NewGuid().ToString("N").Substring(0, 8); kind = $Kind; label = $Label; group = $Group
+    $me = [pscustomobject]@{ id = [guid]::NewGuid().ToString("N").Substring(0, 8); kind = $Kind; label = $Label; folder = $(if ($Folder) { [IO.Path]::GetFullPath($Folder) } else { "" }); group = $Group
         owner = (Get-TurnProc $PID); games = @(); alone = "$Alone"; shared = @(); since = (Get-TurnNow); until = [long]0 }
     $res = @{ got = $false; nested = $false; id = $me.id; why = "" }
     $waited = 0.0; $counted = 0.0; $said = ""
@@ -119,8 +120,12 @@ function Enter-Turn {
                 # nobody holds them up, then nobody new joins and the other kind has its batch. Only a job that wants to be
                 # alone and has waited its time stops a batch.
                 if ($blocked.Count -and @($st.holders).Count -and (Get-TurnNow) - $st.batch -lt $script:TurnBatchSecs -and -not @($blocked | Where-Object { (Test-TurnAlone $_) -and (Get-TurnNow) - $_.since -ge $script:TurnAloneSecs }).Count) { $blocked = @() }
+                # one more player for a test that already runs (its folder lies inside that run's folder, e.g. run7\second): in at
+                # once, over the limit too, or the players who are in time out waiting for it
+                $kin = $me.kind -eq "game" -and $me.folder -and @($st.holders | Where-Object { $_.kind -eq "game" -and $_.folder -and $me.folder.StartsWith($_.folder.TrimEnd("\") + "\", "OrdinalIgnoreCase") }).Count
+                if ($kin) { $blocked = @() }
                 if ($st.paused) { $res.why = "paused (gaming mode); resume with turn.ps1 -Resume" }
-                elseif (-not (Test-TurnFits $me $st.holders)) { $res.why = "running: " + (@($st.holders | ForEach-Object { "$($_.label) [$($_.id)]" }) -join ", ") }
+                elseif (-not $kin -and -not (Test-TurnFits $me $st.holders)) { $res.why = "running: " + (@($st.holders | ForEach-Object { "$($_.label) [$($_.id)]" }) -join ", ") }
                 elseif ($blocked.Count) { $res.why = "next in line: " + $blocked[0].label }
                 else {
                     $st.waiters = @($st.waiters | Where-Object { $_.id -ne $me.id })
