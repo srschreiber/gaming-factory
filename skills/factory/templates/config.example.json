@@ -30,7 +30,7 @@
     "workdir": "{wt}",
     "base_env": ["MYGAME_AUTOPLAY=1", "MYGAME_MUTE=1"],
     "forbidden_env": [],
-    "fail_patterns": ["panicked at"],
+    "fail_patterns": ["panicked at", "game stood still"],
     "flow_markers": ["level complete"],
     "fps_regex": "fps=([\\d.]+)",
     "worst_regex": "worst=([\\d.]+)ms",

@@ -17,7 +17,7 @@ param(
     [string[]]$ClientEnv = @(),
     [string[]]$Pair = @(),
     [string[]]$MustSee = @(),
-    [string[]]$FailPattern = @("panicked at", "version mismatch"),
+    [string[]]$FailPattern = @("panicked at", "version mismatch", "game stood still"),
     [int]$MinFramesPer10s = 100,   # 10 fps floor; frozen runs have shown 1-40
     [int]$Tolerance = 1,
     [int]$ClientDelay = 5,

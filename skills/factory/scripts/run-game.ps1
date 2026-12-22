@@ -20,7 +20,7 @@ param(
     [string[]]$Env = @(),
     [string]$WorkDir,
     [string]$Tag = "run",
-    [string[]]$FailPattern = @("panicked at", "thread '.*' panicked", "\bFATAL\b"),
+    [string[]]$FailPattern = @("panicked at", "thread '.*' panicked", "\bFATAL\b", "game stood still"),
     [switch]$ShowWindow,
     [switch]$NoWait,
     [string]$Alone,            # why this run needs the PC for itself

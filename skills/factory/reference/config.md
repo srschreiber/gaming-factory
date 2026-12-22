@@ -28,7 +28,7 @@ Start from `templates/config.example.json`; `/factory init` fills it in by readi
 | `build.warning_regex / error_regex` | How to count warnings/errors in build output |
 | `run.base_env` | Env for every automated run (autoplay, mute, hidden, logging) |
 | `run.forbidden_env` | Env that must never be set (e.g. "show window") |
-| `run.fail_patterns` | Log regexes that fail any run (panics, crashes, version mismatch) |
+| `run.fail_patterns` | Log regexes that fail any run (panics, crashes, version mismatch, "game stood still": the game itself warns about every frame over 2 s in play, with what it waited for) |
 | `run.flow_markers` | Log regexes the smoke run must hit (the game actually progressed) |
 | `run.fps_regex / worst_regex` | How to read frame rate / worst frame from logs |
 | `run.flags_doc` | Where the game's test flags are documented, so plans can pick scenarios |

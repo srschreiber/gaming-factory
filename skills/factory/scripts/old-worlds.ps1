@@ -13,7 +13,7 @@ param(
     [Parameter(Mandatory)][string]$Out,
     [int]$Secs = 240,
     [string[]]$Env = @(),
-    [string[]]$FailPattern = @("panicked at", "thread '.*' panicked", "\bFATAL\b"),
+    [string[]]$FailPattern = @("panicked at", "thread '.*' panicked", "\bFATAL\b", "game stood still"),
     [string]$Only,
     [switch]$Keep
 )
