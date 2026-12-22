@@ -91,7 +91,7 @@ Judges only read evidence (logs, screenshots, diffs, numbers) and reply with a J
 
 The `crew` skill runs several helpers side by side and keeps them inside your Claude plan. Say `/crew`, or start more than one task.
 
-- **How many helpers:** `crew.ps1` reads your 5-hour and weekly usage, forecasts the end of both and suggests adding, keeping or dropping helpers.
+- **How many helpers:** `crew.ps1` reads your 5-hour and weekly usage, forecasts the end of both and suggests adding, keeping or dropping helpers. The goal is 95 % of every 5-hour window; when the pace is lower it says what holds it back.
 - **Promotions:** double usage or a one-time reset is a dated exception (`~/.factory/crew/promo.json`, see `templates/promo.example.json`). It ends by itself.
 - **One PC, many jobs:** builds and test games take turns (`turn.ps1`), in batches; a job that needs the PC alone waits for a quiet moment. It pauses while you play.
 - **Nothing hangs on memory:** `pulse.sh` wakes the lead for timed duties (limits, saving, disk space, speed, old worlds). Start from `templates/duties.txt` and `templates/queue.md`.

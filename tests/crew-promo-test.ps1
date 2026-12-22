@@ -18,6 +18,13 @@ try {
     $o = Ask "2030-01-05T03:00:00Z" 10 40 80 "b"; T "planned hour reached: ask" ([bool]($o -match "ASK THE USER")) $o
     $o = Ask "2030-01-06T03:00:00Z" 10 40 60 "b"; T "chance gone: normal week, still a promo" (($o -match "PROMO EXCEPTION") -and ($o -match "reset in 60 h") -and -not ($o -match "ASK")) $o
     $o = Ask "2030-01-14T00:10:00Z" 10 40 60 "b"; T "over: normal again by itself" (($o -match "PROMO over") -and -not ($o -match "EXCEPTION")) $o
+    $env:FACTORY_TURN_DIR = Join-Path $dir "turns"; New-Item -ItemType Directory -Force $env:FACTORY_TURN_DIR | Out-Null
+    function Slow($project, $workers) { foreach ($m in 0, 20, 40) { $h = 10 + $m / 10; $o = @(& $crew -Used5h $h -Left5hMins (200 - $m) -UsedWeek 10 -LeftWeekHours 20 -Workers $workers -Project $project -StateDir $dir -Now ((At "2030-02-02T02:00:00Z") + $m * 60)) }; $o }
+    $o = Slow "g1" 2; T "behind the goal with a free PC: too few helpers" (($o -match "BEHIND by") -and ($o -match "TOO FEW HELPERS")) $o
+    $n = At "2030-02-02T02:10:00Z"; "{`"paused`":0,`"holders`":[],`"waiters`":[{`"since`":$n},{`"since`":$n},{`"since`":$n}]}" | Set-Content (Join-Path $env:FACTORY_TURN_DIR "state.json")
+    $o = Slow "g2" 2; T "behind with a full PC: says so" (($o -match "PC FULL: 3") -and -not ($o -match "TOO FEW")) $o
+    $o = Slow "g3" 4; T "behind at the helper limit: says so" ([bool]($o -match "HELPER LIMIT: 4 of 4")) $o
+    $env:FACTORY_TURN_DIR = $null
     $f = Get-Content (Join-Path $dir "b.csv"); T "readings kept, one header" ($f.Count -eq 4 -and @($f -match "^time").Count -eq 1) $f
 } finally { Remove-Item -Recurse -Force $dir }
 "$bad failed"; exit $bad

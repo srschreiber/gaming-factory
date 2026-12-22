@@ -27,6 +27,15 @@ New project: copy `templates/queue.md` and `templates/duties.txt` to `~/.factory
 - Not now? `pulse.sh later <project> <name> <minutes> "<why>"`: it comes back, at most 2 hours later, and can be put off three times. After that it is done, or the user hears why not.
 - Whatever should happen "every so often" becomes a line in the duties file, never a sentence in a skill alone. A duty that found nothing five times gets rarer or goes.
 
+## The goal: 95 % of every 5-hour window
+What is left at a reset is lost, so every window should end near 95 %. A forecast well below that (more than 10 points) is waste, never "on track", unless something real is in the way. `crew.ps1` says "goal: … BEHIND" and names what holds it back; the lead acts on it in the same turn:
+- **TOO FEW HELPERS:** start the next ready task. None ready? Make one ready: plan it, split it, or build the part that lies in new files only.
+- **PC FULL** (builds or test games wait): add helpers whose work needs no build (plans, judges, reviews, texts, research), and find out why jobs take so long (`turn.ps1`, `waits.csv`): the PC is a bottleneck to fix, not a reason to rest.
+- **PC PAUSED** (the user plays): the same work without builds.
+- **HELPER LIMIT:** go over it (`-Most`) while the PC and the lead keep up.
+- **WEEK:** only when no reset by hand is left. Then slower is right, and the user hears it.
+Never invent work for it: every added helper takes a row of the queue. When the user asks how it goes, tell them pace, goal and bottleneck in one sentence.
+
 ## Check (before a round, whenever a helper reports, and at least about every half hour of work)
 1. `mcp__ccd_session_mgmt__get_usage`: the 5-hour and weekly windows (percent, time left).
 2. `scripts/crew.ps1 -Used5h <%> -Left5hMins <min> -UsedWeek <%> -LeftWeekHours <h> -Workers <running now> -Project <name>`. It remembers each check, works out how fast the limits fill, over about 10, 30 and 90 minutes, counted per helper, and suggests `ADD`, `KEEP`, `WATCH` (maybe too much: look again soon) or `DROP` with a likely end, a range and the reason. If usage cannot be read, keep the crew as it is and start nobody new.

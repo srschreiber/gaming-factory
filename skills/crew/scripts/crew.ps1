@@ -120,6 +120,26 @@ else {
     "  by lookback: " + (($looks | ForEach-Object { "$([math]::Round($_.mins)) min -> $([math]::Round((Get-End $_.per $Workers))) %" }) -join ", ")
     "  with helpers: " + ((1..$Most | ForEach-Object { "$_ -> $([math]::Round((Get-End $per $_))) %" }) -join ", ")
 }
+# The goal, said at every check: the 5 hours end near $Aim %. Well below that is waste, and then the reason has to be named.
+if ($null -ne $mid -and $Used5h -lt $Stop) {
+    $short = [math]::Round($Aim - $mid)
+    if ($short -le 10) { "goal:    $Aim % at the reset: on pace" }
+    else {
+        "goal:    $Aim % at the reset: BEHIND by about $short points, that is waste. Find out what holds it back and change it:"
+        $jobs = $null; $turnDir = $env:FACTORY_TURN_DIR; if (-not $turnDir) { $turnDir = Join-Path $HOME ".factory\turns" }
+        try { $jobs = Get-Content (Join-Path $turnDir "state.json") -Raw -ErrorAction Stop | ConvertFrom-Json } catch {}
+        $wait = @(if ($jobs) { $jobs.waiters | Where-Object { $_ } }); $long = 0
+        foreach ($x in $wait) { $long = [math]::Max($long, ($Now - $x.since) / 60) }
+        $why = @()
+        if ($jobs -and $jobs.paused) { $why += "PC PAUSED (the user plays): plans, judges, reviews, texts still fit" }
+        elseif ($wait.Count -ge 3 -or $long -gt 10) { $why += "PC FULL: $($wait.Count) builds or test games wait, the longest for $([math]::Round($long)) min. Add helpers whose work needs no build (plans, judges, reviews, texts), and look at why jobs take so long" }
+        if ($Workers -ge $Most) { $why += "HELPER LIMIT: $Workers of $Most run. The lead may go over it with -Most while the PC keeps up" }
+        if ($null -ne $weekHours -and $weekHours -lt $LeftWeekHours -and -not $resetWaits) { $why += "WEEK: it would run dry before its reset, so slower is right" }
+        if (-not $why) { $why += "TOO FEW HELPERS: nothing else is in the way, start the next ready task now" }
+        $why | ForEach-Object { "  - $_" }
+        "  Nothing ready to start? Then say that to the user, with this number."
+    }
+}
 if ($null -eq $weekHours) { "week:    $UsedWeek % now, reset in $([math]::Round($LeftWeekHours)) h" }
 else { "week:    $UsedWeek % now, reset in $([math]::Round($LeftWeekHours)) h: at this pace it lasts about $([math]::Round($weekHours)) h of work; around the clock it carries about $([math]::Round([math]::Max(0, $weekHeads - 1), 1)) helpers beside the lead" }
 # Which limit comes first, by the clock. One window of 5 hours takes $full % of the week.
