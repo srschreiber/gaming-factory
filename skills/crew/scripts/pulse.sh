@@ -30,7 +30,7 @@ pc() { # work on the PC that stands still and nobody notices
   m=$(echo "$t" | sed -n 's/^PAUSED for \([0-9]*\) min.*/\1/p'); w=$(echo "$t" | sed -n 's/^waiting: .* for \([0-9]*\)s.*/\1/p' | sort -n | tail -1)
   [ "${m:-0}" -ge 20 ] && [ "${w:-0}" -ge 900 ] && echo "PC: paused for $m min while work waits: is the user really playing? If unsure, tell them what waits."
   echo "$t" | grep '^running:' | while read -r l; do s=$(echo "$l" | sed -n 's/.* for \([0-9]*\)s.*/\1/p'); [ "${s:-0}" -ge 1500 ] && echo "PC: one job runs for $((s/60)) min, stuck? $l"; done
-  [ "${m:-0}" = 0 ] && echo "$t" | grep -q "^running: nothing" && [ "${w:-0}" -ge 180 ] && echo "PC: JAM: nothing runs although $(echo "$t" | grep -c "^waiting:") jobs wait. Look at turn.ps1 and turn-lib.ps1 now, everybody stands still."
+  [ "${m:-0}" = 0 ] && echo "$t" | grep -q "^running: nothing" && [ "${w:-0}" -ge 180 ] && sleep 20 && powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME/.claude/skills/factory/scripts/turn.ps1" 2>&1 | grep -q "^running: nothing" && echo "PC: JAM: nothing runs although $(echo "$t" | grep -c "^waiting:") jobs wait. Look at turn.ps1 and turn-lib.ps1 now, everybody stands still."
   [ "${m:-0}" = 0 ] && [ "${w:-0}" -ge 2400 ] && echo "PC: a job waits for $((w/60)) min: $(echo "$t" | grep "for ${w}s" | head -1)"; }
 case $cmd in
   done) shift 2; for x in "$@"; do grep -q "^ *$x *|" "$D" && mark "$x" && echo "done: $x" || echo "no such duty: $x"; done;;
