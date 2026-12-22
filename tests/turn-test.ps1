@@ -124,6 +124,9 @@ try {
     Set-Content "$T\turns\first.txt" "# the release", "fast"
     Fresh 30; $js = @((Build "a1"), (Build "a2")); Until { (Ev).Count -ge 2 }; foreach ($q in "s1", "s2", "s3", "fast1") { $n = @([regex]::Matches((Status), "waiting: build")).Count; $js += Build $q; Until { @([regex]::Matches((Status), "waiting: build")).Count -gt $n -or (Ev)[$q] } }; Await $js 200; $e = Ev
     Check "a job of the release goes first" ($e.fast1.start -lt $e.s3.start -and $e.fast1.start -lt [math]::Max($e.s1.start, $e.s2.start) + 3000) "s1 $($e.s1.start) s2 $($e.s2.start) s3 $($e.s3.start) fast1 $($e.fast1.start)"
+    # builds and games of the release beside others: nobody may wait for each other in a ring
+    $env:FACTORY_BATCH_SECS = "5"; Fresh 20; $js = @(Game "g0"); Until { (Ev)["g0"] }; foreach ($j in "n1", "fast2", "fast3", "fast4") { $js += Build $j }; $js += Game "fastg"; $js += Game "ng"; Await $js; $e = Ev
+    Check "release and other jobs, builds and games: all get their turn" (@("g0", "n1", "fast2", "fast3", "fast4", "fastg", "ng" | Where-Object { -not $e[$_].end }).Count -eq 0) "ran=$($e.Count)"
     Remove-Item "$T\turns\first.txt"
     Check "nothing left behind" ((Status) -match "running: nothing" -and (Status) -notmatch "waiting:")
     if (-not $script:bad) { $done = $true }

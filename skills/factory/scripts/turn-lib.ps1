@@ -121,7 +121,12 @@ function Enter-Turn {
                 $mine = @($st.holders | Where-Object { $_.id -eq $prev -or ($Group -and $_.group -eq $Group) })
                 if ($mine.Count -and $Alone -and -not (Test-TurnAlone $mine[0])) { $res.late = $true }
                 if ($mine.Count) { $res.got = $true; $res.nested = $true; $res.id = $mine[0].id; return }
-                if (-not @($st.waiters | Where-Object { $_.id -eq $me.id }).Count) { $st.waiters = @($st.waiters) + $me }
+                if (-not @($st.waiters | Where-Object { $_.id -eq $me.id }).Count) { 
+                    # one line for all: a job of the release goes in behind the last such job and before all others. Who stands
+                    # at the head is never held up by the line, so nobody can wait for each other in a ring.
+                    $isFirst = { param($w) $w.PSObject.Properties["first"] -and $w.first }
+                    $st.waiters = if ($me.first) { @($st.waiters | Where-Object { & $isFirst $_ }) + $me + @($st.waiters | Where-Object { -not (& $isFirst $_) }) } else { @($st.waiters) + $me }
+                }
                 $ahead = @(foreach ($w in $st.waiters) { if ($w.id -eq $me.id) { break }; $w })
                 $blocked = @($ahead | Where-Object { -not (Test-TurnTogether $me $_) })
                 # Batches: while jobs of my kind run, I may join them although the other kind waits, so that builds run with
@@ -136,9 +141,7 @@ function Enter-Turn {
                 $kin = $me.kind -eq "game" -and $me.folder -and @($st.holders | Where-Object { $_.kind -eq "game" -and $_.folder -and $me.folder.StartsWith($_.folder.TrimEnd("\") + "\", "OrdinalIgnoreCase") }).Count
                 if ($kin) { $blocked = @() }
                 # seats go to who has waited longest: one of my kind who waits before me and could go in now gets the free seat first
-                $urgent = { param($w) $w.PSObject.Properties["first"] -and $w.first }
-                $before = if ($me.first) { @($ahead | Where-Object { & $urgent $_ }) } else { @($ahead) + @($st.waiters | Where-Object { $_.id -ne $me.id -and (& $urgent $_) -and $_.id -notin @($ahead | ForEach-Object { $_.id }) }) }
-                $first = @($before | Where-Object { Test-TurnTogether $me $_ })
+                $first = @($ahead | Where-Object { Test-TurnTogether $me $_ })
                 $seats = if ($me.kind -eq "game") { $script:TurnMaxGames } else { $script:TurnMaxBuilds }
                 $line = -not $kin -and $first.Count -and @($st.holders).Count + $first.Count -ge $seats
                 if ($st.paused) { $res.why = "paused (gaming mode); resume with turn.ps1 -Resume" }
