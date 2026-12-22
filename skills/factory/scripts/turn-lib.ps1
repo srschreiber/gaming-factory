@@ -85,6 +85,16 @@ function Get-TurnShared($Turn) {
     , @($r.with)
 }
 
+# What goes before all others of its kind: a job whose label, folder or build folder contains one of the lines of first.txt
+# (beside state.json), e.g. the branches a release waits for. No file: everybody in the order they came.
+function Test-TurnFirst([string]$What) {
+    $dir = if ($env:FACTORY_TURN_DIR) { $env:FACTORY_TURN_DIR } else { Join-Path $HOME ".factory\turns" }
+    $file = Join-Path $dir "first.txt"
+    if (-not (Test-Path $file)) { return $false }
+    foreach ($l in Get-Content $file) { if ($l.Trim() -and -not $l.StartsWith("#") -and $What.IndexOf($l.Trim(), [StringComparison]::OrdinalIgnoreCase) -ge 0) { return $true } }
+    $false
+}
+
 function Enter-Turn {
     param(
         [ValidateSet("game", "build")][string]$Kind = "game",
@@ -99,7 +109,8 @@ function Enter-Turn {
     if ($Kind -ne "game") { $Alone = "" }
     $prev = [Environment]::GetEnvironmentVariable("FACTORY_TURN")
     $me = [pscustomobject]@{ id = [guid]::NewGuid().ToString("N").Substring(0, 8); kind = $Kind; label = $Label; folder = $(if ($Folder) { [IO.Path]::GetFullPath($Folder) } else { "" }); group = $Group
-        owner = (Get-TurnProc $PID); games = @(); alone = "$Alone"; shared = @(); since = (Get-TurnNow); until = [long]0 }
+        owner = (Get-TurnProc $PID); games = @(); alone = "$Alone"; shared = @(); since = (Get-TurnNow); until = [long]0
+        first = [bool](Test-TurnFirst (@($Label, $Folder, [Environment]::GetEnvironmentVariable("CARGO_TARGET_DIR"), $Group) -join " ")) }
     $res = @{ got = $false; nested = $false; id = $me.id; why = "" }
     $waited = 0.0; $counted = 0.0; $said = ""
     $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -125,7 +136,9 @@ function Enter-Turn {
                 $kin = $me.kind -eq "game" -and $me.folder -and @($st.holders | Where-Object { $_.kind -eq "game" -and $_.folder -and $me.folder.StartsWith($_.folder.TrimEnd("\") + "\", "OrdinalIgnoreCase") }).Count
                 if ($kin) { $blocked = @() }
                 # seats go to who has waited longest: one of my kind who waits before me and could go in now gets the free seat first
-                $first = @($ahead | Where-Object { Test-TurnTogether $me $_ })
+                $urgent = { param($w) $w.PSObject.Properties["first"] -and $w.first }
+                $before = if ($me.first) { @($ahead | Where-Object { & $urgent $_ }) } else { @($ahead) + @($st.waiters | Where-Object { $_.id -ne $me.id -and (& $urgent $_) -and $_.id -notin @($ahead | ForEach-Object { $_.id }) }) }
+                $first = @($before | Where-Object { Test-TurnTogether $me $_ })
                 $seats = if ($me.kind -eq "game") { $script:TurnMaxGames } else { $script:TurnMaxBuilds }
                 $line = -not $kin -and $first.Count -and @($st.holders).Count + $first.Count -ge $seats
                 if ($st.paused) { $res.why = "paused (gaming mode); resume with turn.ps1 -Resume" }

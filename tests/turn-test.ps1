@@ -66,10 +66,10 @@ try {
     Check "a later build can't jump ahead of a waiting game" ($e["b2"].start -ge $e["g"].end)
 
     $env:FACTORY_BATCH_SECS = "60"
-    Fresh 8; $b = Build "b1"; Until { (Ev)["b1"] }; $g = Game "g"; Until { (Status) -match "waiting: game" }; $b2 = Build "b2"; Await @($b, $g, $b2); $e = Ev
+    Fresh 40; $b = Build "b1"; Until { (Ev)["b1"] }; $g = Game "g"; Until { (Status) -match "waiting: game" }; $b2 = Build "b2"; Await @($b, $g, $b2); $e = Ev
     Check "batches: a build joins a running build although a game waits" ($e["b2"].start -lt $e["b1"].end -and $e["g"].start -ge $e["b2"].end)
     $env:FACTORY_BATCH_SECS = "5"
-    Fresh 16; $g0 = Game "g0"; Until { (Ev)["g0"] }; $b1 = Build "b1"; Start-Sleep 7; $g1 = Game "g1"; Until { ((Status) -match "waiting: game") }; $b2 = Build "b2"; Await @($g0, $b1, $g1, $b2) 200; $e = Ev
+    Fresh 50; $g0 = Game "g0"; Until { (Ev)["g0"] }; $b1 = Build "b1"; Start-Sleep 7; $g1 = Game "g1"; Until { ((Status) -match "waiting: game") }; $b2 = Build "b2"; Await @($g0, $b1, $g1, $b2) 200; $e = Ev
     Check "batches: after a while games stop joining, and then builds go together past a game that waited long" ($e["g1"].start -ge $e["b1"].end -and $e["b1"].start -ge $e["g0"].end -and $e["b2"].start -lt $e["b1"].end) "g0=$($e["g0"].start)-$($e["g0"].end) b1=$($e["b1"].start)-$($e["b1"].end) b2=$($e["b2"].start) g1=$($e["g1"].start)"
     Fresh 45; $h = Game "many"; Until { (Ev)["many"] }; $bq = Build "bq"; Until { (Status) -match "waiting: build" }; $k = Job "run-game.ps1" "-Exe `"$T\game.exe`" -Out `"$T\out many\second`" -Tag second -Secs 60 -Env EV_NAME=second" "second"; Until { (Ev)["second"] }; $o = Game "other"; Await @($h, $k, $bq, $o); $e = Ev
     Check "a further player joins its running test past everybody who waits" ($e["second"].start -lt $e["many"].end -and $e["bq"].start -ge $e["second"].end)
@@ -118,8 +118,13 @@ try {
 
     $r = Job "turn.ps1" "-Run `"cmd /c exit 3`"" "rc"; Await @($r); Check "turn.ps1 -Run passes the exit code on" ($r.ExitCode -eq 3) "code=$($r.ExitCode)"
     # seats go to who waited longest, whoever looks first
-    Fresh 5; $js = @((Build "a1"), (Build "a2")); Until { (Ev).Count -ge 2 }; foreach ($q in "q1", "q2", "q3", "q4") { $js += Build $q; Until { (Status) -match "waiting: build\s+$q" -or @([regex]::Matches((Status), "waiting: build")).Count -ge [int]$q.Substring(1) } }; Await $js 200; $e = Ev
+    Fresh 30; $js = @((Build "a1"), (Build "a2")); Until { (Ev).Count -ge 2 }; foreach ($q in "q1", "q2", "q3", "q4") { $js += Build $q; Until { (Status) -match "waiting: build\s+$q" -or @([regex]::Matches((Status), "waiting: build")).Count -ge [int]$q.Substring(1) } }; Await $js 200; $e = Ev
     Check "builds start in the order they came" ($e.q1.start -le $e.q3.start -and $e.q2.start -le $e.q3.start -and $e.q1.start -le $e.q4.start -and $e.q2.start -le $e.q4.start) "q1 $($e.q1.start) q2 $($e.q2.start) q3 $($e.q3.start) q4 $($e.q4.start)"
+    # first.txt: what a release waits for goes before the others
+    Set-Content "$T\turns\first.txt" "# the release", "fast"
+    Fresh 30; $js = @((Build "a1"), (Build "a2")); Until { (Ev).Count -ge 2 }; foreach ($q in "s1", "s2", "s3", "fast1") { $n = @([regex]::Matches((Status), "waiting: build")).Count; $js += Build $q; Until { @([regex]::Matches((Status), "waiting: build")).Count -gt $n -or (Ev)[$q] } }; Await $js 200; $e = Ev
+    Check "a job of the release goes first" ($e.fast1.start -lt $e.s3.start -and $e.fast1.start -lt [math]::Max($e.s1.start, $e.s2.start) + 3000) "s1 $($e.s1.start) s2 $($e.s2.start) s3 $($e.s3.start) fast1 $($e.fast1.start)"
+    Remove-Item "$T\turns\first.txt"
     Check "nothing left behind" ((Status) -match "running: nothing" -and (Status) -notmatch "waiting:")
     if (-not $script:bad) { $done = $true }
 } finally {
