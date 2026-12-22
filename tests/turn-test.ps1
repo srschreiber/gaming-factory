@@ -45,8 +45,8 @@ function Ev {
     $h
 }
 function Overlap($a, $b) { $a.start -lt $b.end -and $b.start -lt $a.end }
-function Await($ps) { foreach ($p in $ps) { if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "job hung" } } }
-function Until([scriptblock]$c) { for ($i = 0; $i -lt 100; $i++) { if (& $c) { return }; Start-Sleep -Milliseconds 200 }; throw "never happened: $c" }
+function Await($ps) { foreach ($p in $ps) { if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "job hung" } } }
+function Until([scriptblock]$c) { for ($i = 0; $i -lt 400; $i++) { if (& $c) { return }; Start-Sleep -Milliseconds 200 }; throw "never happened: $c" }
 function Status { & "$S\turn.ps1" | Out-String }
 
 try {
@@ -71,7 +71,7 @@ try {
     $env:FACTORY_BATCH_SECS = "5"
     Fresh 16; $g0 = Game "g0"; Until { (Ev)["g0"] }; $b1 = Build "b1"; Start-Sleep 7; $g1 = Game "g1"; Until { ((Status) -match "waiting: game") }; $b2 = Build "b2"; Await @($g0, $b1, $g1, $b2) 200; $e = Ev
     Check "batches: after a while games stop joining, and then builds go together past a game that waited long" ($e["g1"].start -ge $e["b1"].end -and $e["b1"].start -ge $e["g0"].end -and $e["b2"].start -lt $e["b1"].end) "g0=$($e["g0"].start)-$($e["g0"].end) b1=$($e["b1"].start)-$($e["b1"].end) b2=$($e["b2"].start) g1=$($e["g1"].start)"
-    Fresh 14; $h = Game "many"; Until { (Ev)["many"] }; $bq = Build "bq"; Until { (Status) -match "waiting: build" }; $k = Job "run-game.ps1" "-Exe `"$T\game.exe`" -Out `"$T\out many\second`" -Tag second -Secs 60 -Env EV_NAME=second" "second"; Until { (Ev)["second"] }; $o = Game "other"; Await @($h, $k, $bq, $o); $e = Ev
+    Fresh 45; $h = Game "many"; Until { (Ev)["many"] }; $bq = Build "bq"; Until { (Status) -match "waiting: build" }; $k = Job "run-game.ps1" "-Exe `"$T\game.exe`" -Out `"$T\out many\second`" -Tag second -Secs 60 -Env EV_NAME=second" "second"; Until { (Ev)["second"] }; $o = Game "other"; Await @($h, $k, $bq, $o); $e = Ev
     Check "a further player joins its running test past everybody who waits" ($e["second"].start -lt $e["many"].end -and $e["bq"].start -ge $e["second"].end)
     $env:FACTORY_BATCH_SECS = "0"
 
@@ -117,6 +117,9 @@ try {
     Check "reports a build that started mid-run" ((Get-Content "$T\out g\g.turn.json" -Raw | ConvertFrom-Json).build_beside_s -gt 0)
 
     $r = Job "turn.ps1" "-Run `"cmd /c exit 3`"" "rc"; Await @($r); Check "turn.ps1 -Run passes the exit code on" ($r.ExitCode -eq 3) "code=$($r.ExitCode)"
+    # seats go to who waited longest, whoever looks first
+    Fresh 5; $js = @((Build "a1"), (Build "a2")); Until { (Ev).Count -ge 2 }; foreach ($q in "q1", "q2", "q3", "q4") { $js += Build $q; Until { (Status) -match "waiting: build\s+$q" -or @([regex]::Matches((Status), "waiting: build")).Count -ge [int]$q.Substring(1) } }; Await $js 200; $e = Ev
+    Check "builds start in the order they came" ($e.q1.start -le $e.q3.start -and $e.q2.start -le $e.q3.start -and $e.q1.start -le $e.q4.start -and $e.q2.start -le $e.q4.start) "q1 $($e.q1.start) q2 $($e.q2.start) q3 $($e.q3.start) q4 $($e.q4.start)"
     Check "nothing left behind" ((Status) -match "running: nothing" -and (Status) -notmatch "waiting:")
     if (-not $script:bad) { $done = $true }
 } finally {

@@ -4,7 +4,7 @@
 #   try { ... } finally { Exit-Turn $turn }
 #
 # Rules: up to 4 "game" jobs together, up to 3 "build" jobs together, never games beside builds (a game beside a build was
-# seen at 0.1 fps). First come, first served.
+# seen at 0.1 fps). First come, first served: a free seat goes to who has waited longest, whoever looks first.
 # A game job can ask for the PC alone, with a reason: -Alone "<why>", or FACTORY_ALONE="<why>" for scripts without that
 # switch (net-test.ps1). Speed tests (perf, bench, speed in the label) always run alone. Jobs that shared say with whom.
 # Inside a held turn (a script that calls another factory script) Enter-Turn returns at once: FACTORY_TURN names the turn.
@@ -124,9 +124,14 @@ function Enter-Turn {
                 # once, over the limit too, or the players who are in time out waiting for it
                 $kin = $me.kind -eq "game" -and $me.folder -and @($st.holders | Where-Object { $_.kind -eq "game" -and $_.folder -and $me.folder.StartsWith($_.folder.TrimEnd("\") + "\", "OrdinalIgnoreCase") }).Count
                 if ($kin) { $blocked = @() }
+                # seats go to who has waited longest: one of my kind who waits before me and could go in now gets the free seat first
+                $first = @($ahead | Where-Object { Test-TurnTogether $me $_ })
+                $seats = if ($me.kind -eq "game") { $script:TurnMaxGames } else { $script:TurnMaxBuilds }
+                $line = -not $kin -and $first.Count -and @($st.holders).Count + $first.Count -ge $seats
                 if ($st.paused) { $res.why = "paused (gaming mode); resume with turn.ps1 -Resume" }
                 elseif (-not $kin -and -not (Test-TurnFits $me $st.holders)) { $res.why = "running: " + (@($st.holders | ForEach-Object { "$($_.label) [$($_.id)]" }) -join ", ") }
                 elseif ($blocked.Count) { $res.why = "next in line: " + $blocked[0].label }
+                elseif ($line) { $res.why = "next in line: " + $first[0].label }
                 else {
                     $st.waiters = @($st.waiters | Where-Object { $_.id -ne $me.id })
                     $me.since = Get-TurnNow
