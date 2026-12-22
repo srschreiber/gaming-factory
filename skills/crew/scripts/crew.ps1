@@ -20,7 +20,7 @@ $old = @(if (Test-Path $file) { Import-Csv $file | ForEach-Object {
     [pscustomobject]@{ t = [long]$_.time; h = [double]::Parse($_.used5h, $inv); w = [double]::Parse($_.usedweek, $inv); n = [int]$_.workers; say = $_.say } } })
 # A promotion is a dated exception (~/.factory/crew/promo.json, fields in ../SKILL.md): it counts between its dates only and
 # ends by itself. Usage counts differently on both sides of a date, so readings from the other side say nothing about the pace.
-$promo = $null; $promoSays = @(); $all = $old; $resetWaits = $false
+$promo = $null; $promoSays = @(); $all = $old; $resetWaits = $false; $realWeek = $LeftWeekHours
 $promoFile = Join-Path $StateDir "promo.json"
 if (Test-Path $promoFile) {
     $p = Get-Content $promoFile -Raw | ConvertFrom-Json
@@ -41,7 +41,7 @@ if (Test-Path $promoFile) {
             $aimAt = if ($Now -lt $resetPlan) { $resetPlan } else { $resetBy }
             $LeftWeekHours = [math]::Min($LeftWeekHours, ($aimAt - $Now) / 3600)
             $promoSays += "  the week ends early, at the reset by hand: spend it by then, sooner is fine ($([math]::Round((95 - $UsedWeek) / [math]::Max(1, $LeftWeekHours), 1).ToString($inv)) points of the week an hour)"
-            if ($UsedWeek -ge 90 -or $Now -ge $resetPlan) { $promoSays += "  ASK THE USER NOW to press the reset ($($p.reset_where)), last chance $(& $day $resetBy)" }
+            if ($UsedWeek -ge 90 -or $Now -ge $resetPlan) { $promoSays += "  ASK THE USER NOW to press the reset ($($p.reset_where)) (also to their phone: at 100 % you can no longer write to them), last chance $(& $day $resetBy)" }
         }
     }
 }
@@ -139,6 +139,24 @@ if ($null -ne $mid -and $Used5h -lt $Stop) {
         $why | ForEach-Object { "  - $_" }
         "  Nothing ready to start? Then say that to the user, with this number."
     }
+}
+# A reset by hand that is still unused: the calculation is another one. There are TWO budgets until the week's normal reset, what
+# is left of this week and a whole fresh one, and the first is lost if it is not used up by the reset's last day.
+if ($resetWaits -and $null -ne $mid -and $per -gt 0) {
+    $at = { param($h) [DateTimeOffset]::FromUnixTimeSeconds($Now + [long]($h * 3600)).ToLocalTime().ToString("ddd MM-dd HH:mm", $inv) }
+    $one = [math]::Max(0, 95 - $UsedWeek); $two = 95; $toLast = ($resetBy - $Now) / 3600
+    $pace = $per * ($Workers + 1) * $share          # points of the week an hour, now
+    $fullPace = $Aim / 5 * $share                   # the same with every 5-hour window at the goal
+    $window = { param($p) [math]::Round([math]::Min(999, $p / $share * 5)) }
+    "reset by hand: UNUSED. It never starts by itself, not even at 100 %: only the user can press it ($($promo.reset_where)), last chance $(& $at $toLast)"
+    "  budget: $one points of this week + $two of a fresh one = $($one + $two) until the normal reset at $(& $at $realWeek)"
+    foreach ($x in @(@("at this pace", $pace), @("at $Aim % of every window", $fullPace))) {
+        $a = $one / $x[1]
+        $press = [math]::Min($a, $toLast); $lost = [math]::Round([math]::Max(0, $one - $x[1] * $toLast)); $b = $press + $two / $x[1]
+        "  $($x[0]): press it about $(& $at $press)$(if ($lost) { ", $lost points LOST" }), then " + $(if ($b -lt $realWeek) { "the fresh week is empty about $(& $at $b): $([math]::Round($realWeek - $b)) h standing still" } else { "$([math]::Round([math]::Max(0, $two - $x[1] * ($realWeek - $press)))) points of the fresh week are left over" })
+    }
+    "  to lose nothing: at least $(& $window ($one / $toLast)) % of each window until the last chance; spread evenly to the normal reset: $(& $window (($one + $two) / $realWeek)) %"
+    "  best moment: the week nearly empty AND the 5 hours nearly full, it clears both"
 }
 if ($null -eq $weekHours) { "week:    $UsedWeek % now, reset in $([math]::Round($LeftWeekHours)) h" }
 else { "week:    $UsedWeek % now, reset in $([math]::Round($LeftWeekHours)) h: at this pace it lasts about $([math]::Round($weekHours)) h of work; around the clock it carries about $([math]::Round([math]::Max(0, $weekHeads - 1), 1)) helpers beside the lead" }
