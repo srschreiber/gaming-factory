@@ -30,7 +30,8 @@ $all = foreach ($w in $found) {
     $vars = $Env | ForEach-Object { $_ -replace '\{save\}', "$fs/save" -replace '\{out\}', $fs }
     & (Join-Path $PSScriptRoot "run-game.ps1") -Exe $Exe -Out $o -Secs $Secs -Env $vars -Tag "old" -WorkDir $o -FailPattern $FailPattern | Out-Null
     $s = Get-Content "$o\old.summary.json" -Raw | ConvertFrom-Json
-    $size = { param($d) [math]::Round((Get-ChildItem $d -Recurse -File | Measure-Object Length -Sum).Sum / 1kb) }
+    # the worlds only: logs and backups lie beside them and once made a world look a third of its size
+    $size = { param($d) [math]::Round((Get-ChildItem $d -Recurse -File | Where-Object { $_.Name -notmatch "\.(log|old|bak|tmp|\d+)$" -and $_.FullName -notmatch "backup" } | Measure-Object Length -Sum).Sum / 1kb) }
     $ok = -not $s.fail_hits -and (-not $s.exited_early -or $s.exit_code -eq 0)
     $r = [ordered]@{ world = $w.Name; ok = $ok; seconds = $s.seconds; fail_hits = $s.fail_hits; warnings = $s.warn_count; errors = $s.error_count
         fps_avg = $s.fps_avg; worst_ms_p95 = $s.worst_ms_p95; save_kb_before = (& $size $w.FullName); save_kb_after = (& $size "$o\save"); log = "$o\old.out.txt"; aged = $false }
