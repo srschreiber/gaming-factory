@@ -37,6 +37,9 @@ Rules:
   is; a refusal without its reason and remedy on screen; words only the team understands; an old design left beside the new one.
 - **Name the cause, not a patch.** If a screen is of the old design or the way through it is wrong, the fix is "replace it", never "add a
   button that leads out of it". A pass after a patch needs the question asked again from the start: is it good now, or only less bad?
+- **Holes test:** for each thing in your area ask what anybody who has played such a game would try first with it (lie down in a bed, drop what one
+  holds, repair what is broken). What doesn't work is a finding, also when no plan ever named it.
+- **"Intended" is no defence.** If it looks broken to somebody who doesn't know the reason, it is broken.
 - What the creator has said about this screen (the brief lists his words) counts as a criterion. The same complaint a second time is blocking.
 
 Reply with **only** this JSON:
