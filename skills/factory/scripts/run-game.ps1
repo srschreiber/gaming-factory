@@ -63,6 +63,12 @@ try {
 try { $p.PriorityClass = "BelowNormal" } catch {}
 Set-Content (Join-Path $Out "$Tag.pid") $p.Id
 Add-TurnGame $turn $p.Id $(if ($NoWait) { [math]::Max($Secs, 3600) } else { $Secs })
+if ($NoWait) {
+    # nobody waits for it, so somebody has to end it if it is forgotten
+    $limit = if ($PSBoundParameters.ContainsKey("Secs")) { $Secs + 600 } else { 3600 }
+    $reap = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot "reap-game.ps1")`" -GameId $($p.Id) -Ticks $($p.StartTime.ToUniversalTime().Ticks) -Secs $limit -HostPid `"$(Join-Path (Split-Path $Out) "host.pid")`" -Log `"$(Join-Path $Out "$Tag.reaped.txt")`""
+    Start-Process (Get-Process -Id $PID).Path $reap -WindowStyle Hidden | Out-Null
+}
 if ($NoWait) { $toGames = $true; "{""pid"": $($p.Id), ""turn"": ""$($turn.id)""}"; return }
 
 # count seconds with a build going on beside the game, so judges know when the numbers are unreliable

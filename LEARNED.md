@@ -81,3 +81,4 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-21: the lead reported 61 % as fine. The goal (95 % of every 5-hour window) is now said at every check, with the bottleneck when behind.
 - 2026-12-21: a reset pressed by hand means two budgets, not one short week; crew.ps1 now forecasts both, the moment to press it and the standstill after.
 - 2026-12-21: the third player of a multiplayer test waited in the PC queue while its host already ran, and the test timed out. A run that writes into a folder inside a running test's folder now joins it at once (Enter-Turn -Folder).
+- 2026-12-21: a guest left in the lobby after its host had ended held the PC again (15 min, 14 jobs waiting). run-game.ps1 -NoWait now starts reap-game.ps1, which ends a forgotten game 60 s after its host is gone or 10 min after its time.
