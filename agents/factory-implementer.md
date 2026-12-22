@@ -20,6 +20,8 @@ Rules:
   stepped and screenshotted.
 - A unit test of a system runs it in the game's own schedule and order, never in a schedule the test made up. Every
   player action the plan names (eat, pick, place) shows up once in the log of a running game, or it counts as not built.
+- The evidence names every run made since the last verdict, with every check that failed in it and why, also runs that were
+  cut short or that you put down to the script. A later run with a failure is never left out in favour of an earlier good one.
 - Build with `~/.claude/skills/factory/scripts/build-check.ps1 -Cmd "<build.command>" -Dir <worktree> -Out <evidence>/iter-K -Env <build.env…> -Baseline <evidence>/baseline/build.json`
   (PowerShell) and fix until `pass` is true. Run `build.checks` too, each as `~/.claude/skills/factory/scripts/turn.ps1 -Run "<check>" -Dir <worktree>`;
   never bare `cargo`: both scripts take turns with other agents' builds and game runs. `[turn] … is waiting` means it isn't
