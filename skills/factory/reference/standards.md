@@ -39,3 +39,16 @@ A change ships only when every applicable line is true. Judges check these too; 
 16. One commit per iteration is fine; final history is squashed only if the config asks. Message `<title> (#N)`, body ends `Refs #N`.
 17. PR body: summary, `Closes #N`, gate results, the verdict table, and how to try it by hand.
 18. The issue gets the final report with **Lessons**.
+
+## Gate 4: a newcomer plays it (before any build goes to a person)
+Tests that send the game commands prove that a thing works for somebody who knows the way. They don't prove that it can be found.
+- The game needs raw input in its control channel: key down/up, typed text, mouse move, click, drag, wheel, through the same path a
+  player's input takes. A project without it has a harness gap that comes before new features.
+- `factory-newcomer` plays the finished build with pictures and raw input only. Goals: one per feature in the build, in a player's
+  words, plus one old one per area the build touched, plus at least two that cross features (put a new thing on an old one,
+  change it, take it away, run out of material half way, do it far from home).
+- One goal is always: do it, change your mind, undo it. Another: do it without enough material.
+- Stuck on a goal = the build is not handed over. A fresh newcomer checks the fix, never the same one.
+- A line "refused" in the log is no pass. A pass is the player seeing why, on screen.
+- When a screen gets a new design, every screen of its kind moves in the same release, or the release waits.
+- A release holds as many features as were really played through. More features ready means more releases, not a bigger one.

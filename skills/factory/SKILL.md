@@ -232,6 +232,7 @@ Review panel (judges):
 | Code reviewer | factory-code-reviewer | every panel |
 | Play tester | factory-playtester | every panel (smoke + logs) |
 | Long-term tester | factory-longrun-tester | changes to AI, jobs, economy, resources, growth or saves: runs on old worlds (`scripts/old-worlds.ps1`) |
+| Newcomer | factory-newcomer | every build before a person gets it (standards, Gate 4): real keys, pictures only, goals in a player's words |
 | Visual judge | factory-visual-judge | models, effects, camera, lighting, art style |
 | UX/UI judge | factory-ux-judge | menus, HUD, onboarding, prompts, accessibility |
 | Controls and ergonomics judge | factory-controls-judge | input bindings, gamepad/keyboard feel, prompts, Steam Deck |
