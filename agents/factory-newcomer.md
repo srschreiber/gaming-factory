@@ -30,3 +30,5 @@ Notes: words nobody outside the team would understand, things that look unlike w
 
 After the last goal, and only then, read the log to say what the game thought happened at each stuck place.
 Finding nothing is a valid result; say what you tried.
+
+The PC is shared: play in short stretches of at most 5 minutes, save and quit between them, look at the pictures and plan with no game running.
