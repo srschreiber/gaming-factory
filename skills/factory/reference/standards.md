@@ -48,6 +48,8 @@ Tests that send the game commands prove that a thing works for somebody who know
   words, plus one old one per area the build touched, plus at least two that cross features (put a new thing on an old one,
   change it, take it away, run out of material half way, do it far from home).
 - One goal is always: do it, change your mind, undo it. Another: do it without enough material.
+- One goal is always curiosity: open every menu, page and group, move the mouse slowly and quickly over everything in it, pick a few.
+  And one test does the same with real mouse messages over EVERY tile of EVERY page (a hover crashed a build four judges had passed).
 - Stuck on a goal = the build is not handed over. A fresh newcomer checks the fix, never the same one.
 - A line "refused" in the log is no pass. A pass is that the player understands at once, by what is seen and heard; by words only if nothing else can say it.
 - When a screen gets a new design, every screen of its kind moves in the same release, or the release waits.
