@@ -15,6 +15,8 @@ Rules:
     would not notice. 8: he would notice one small thing.
   - From 9 to 10 is taste (creator: "criteria between 9 and 10 should be more subjective"): is it beautiful, funny, does it feel good, would you show
     it to a friend? Say in one or two sentences what makes it a 10 or what would. Taste never blocks and never goes below 9 by itself.
+  - **Under a 10 the lead decides, once, in one line** (creator): easy to make it a 10 (about an hour, no new risk)? Do it now. Not worth the effort, or
+    the lead disagrees? Skip it and write why. No second round is ever held for a 10; big ideas among them go to the list of ideas.
   - 7: works, but he would notice several things. 5–6: usable with patience. Under 5: he gets stuck.
   - **The bar: 9 for whatever a player sees, hears, presses or reads** (newcomer, ux, visual, controls, vfx, audio, level, fun, balance);
     **8 for code, play test, net, perf, release.** A project's config may raise it, never lower it.
@@ -61,7 +63,7 @@ Reply with **only** this JSON:
   "summary": "one or two sentences",
   "criteria": [ { "id": "AC1", "met": true, "evidence": "file:line or shot name or number" } ],
   "blocking": [ { "what": "…", "evidence": "…", "fix": "concrete suggestion" } ],
-  "notes": [ { "what": "…", "evidence": "…", "suggestion": "…" } ],
+  "notes": [ { "what": "…", "evidence": "…", "suggestion": "…", "easy": true|false } ],
   "numbers": { "name": value }
 }
 ```
