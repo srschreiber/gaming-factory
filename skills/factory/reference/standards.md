@@ -62,3 +62,8 @@ Tests that send the game commands prove that a thing works for somebody who know
 - **Judges' notes on the interface are not a polish list for later.** They are done before the build is handed over.
 - After every session of a person: `scripts/play-signals.sh <log> <rules>` (no tokens): refused again and again, searched without a hit, begun
   and never finished. The same on every newcomer run. What it finds is read before new work starts.
+
+## Pictures keep their quality at every size (checked by a test, not by luck)
+- One texel density for the whole game (named in the project's design), measured by a unit test over every mesh, material and scale in use, with
+  named exceptions; stretching one way more than 1.5 : 1 fails. Things that grow repeat their texture, they don't stretch it.
+- Far off: mips keep contrast and coverage. UI: icons at whole multiples or cleanly filtered, checked at small, common and 4K windows.
