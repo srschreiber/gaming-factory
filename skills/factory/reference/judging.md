@@ -26,6 +26,11 @@ Rules:
     | 2 | doesn't work at all, can crash the game or corrupt a save |
     | 1 | what on earth is this, are you trying to sabotage the entire operation |
 
+    **A 5 or 6 can also mean: back to the drawing board** (creator), on how the feature is built, how one interacts with it, or in what form it
+    appears at all. The judge says which it is: `"redesign": true` with one sentence why polishing won't get it to a 9, or `false`. On `true` the
+    lead does not send a list of small fixes: a new way through it is planned first (the plan's part "The way"), shown to the creator as a
+    sketch or picture when a player meets it, and only then built.
+
     A bug that loses a save or crashes is never above 2, one that leaves a player stuck never above 3, however nice the rest is.
   - Up to 9 every point is provable: a finding with evidence takes points off, none left but small polish means 9.
   - From 9 to 10 is taste (creator: "criteria between 9 and 10 should be more subjective"): is it beautiful, funny, does it feel good, would you show
@@ -73,6 +78,7 @@ Reply with **only** this JSON:
   "judge": "<role>",
   "verdict": "pass" | "fail",
   "score": 0-10,
+  "redesign": false,
   "taste": "9 to 10 only: what makes it special, or the one thing that would",
   "summary": "one or two sentences",
   "criteria": [ { "id": "AC1", "met": true, "evidence": "file:line or shot name or number" } ],
