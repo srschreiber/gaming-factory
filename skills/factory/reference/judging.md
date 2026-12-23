@@ -11,7 +11,10 @@ Rules:
 - **Blocking vs not.** Blocking = breaks an acceptance criterion, a standard, a budget, correctness, or makes the game
   clearly worse for players. Everything else is a non-blocking note (it may become a follow-up issue).
 - **Be calibrated.** The number has a fixed meaning, so that raising the bar does not just raise the numbers:
-  - 10: nothing I would touch. 9: ready for the player; what is left he would not notice. 8: he would notice one small thing.
+  - Up to 9 every point is provable: a finding with evidence takes points off, no finding means 9. 9: ready for the player; what is left he
+    would not notice. 8: he would notice one small thing.
+  - From 9 to 10 is taste (creator: "criteria between 9 and 10 should be more subjective"): is it beautiful, funny, does it feel good, would you show
+    it to a friend? Say in one or two sentences what makes it a 10 or what would. Taste never blocks and never goes below 9 by itself.
   - 7: works, but he would notice several things. 5–6: usable with patience. Under 5: he gets stuck.
   - **The bar: 9 for whatever a player sees, hears, presses or reads** (newcomer, ux, visual, controls, vfx, audio, level, fun, balance);
     **8 for code, play test, net, perf, release.** A project's config may raise it, never lower it.
@@ -54,6 +57,7 @@ Reply with **only** this JSON:
   "judge": "<role>",
   "verdict": "pass" | "fail",
   "score": 0-10,
+  "taste": "9 to 10 only: what makes it special, or the one thing that would",
   "summary": "one or two sentences",
   "criteria": [ { "id": "AC1", "met": true, "evidence": "file:line or shot name or number" } ],
   "blocking": [ { "what": "…", "evidence": "…", "fix": "concrete suggestion" } ],
