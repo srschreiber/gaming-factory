@@ -11,13 +11,27 @@ Rules:
 - **Blocking vs not.** Blocking = breaks an acceptance criterion, a standard, a budget, correctness, or makes the game
   clearly worse for players. Everything else is a non-blocking note (it may become a follow-up issue).
 - **Be calibrated.** The number has a fixed meaning, so that raising the bar does not just raise the numbers:
-  - Up to 9 every point is provable: a finding with evidence takes points off, no finding means 9. 9: ready for the player; what is left he
-    would not notice. 8: he would notice one small thing.
+  - The creator's scale (a guide, "not the only way to classify them"; pick the one that fits best):
+
+    | Score | Means |
+    |---|---|
+    | 10 | a 9 that is also special: beautiful, funny, feels great |
+    | 9 | ready: works, clear, feels good; what is left he would not notice |
+    | 8 | functional with very few quirks, but a lesser experience than a 9 |
+    | 7 | functional, but clunky or unintuitive |
+    | 6 | works as intended with a few bugs, clunky or clearly work in progress |
+    | 5 | one sees the vision and where it goes, but it doesn't work correctly as it is |
+    | 4 | major bugs or usability problems |
+    | 3 | major bugs that can leave the game stuck |
+    | 2 | doesn't work at all, can crash the game or corrupt a save |
+    | 1 | what on earth is this, are you trying to sabotage the entire operation |
+
+    A bug that loses a save or crashes is never above 2, one that leaves a player stuck never above 3, however nice the rest is.
+  - Up to 9 every point is provable: a finding with evidence takes points off, no finding means 9.
   - From 9 to 10 is taste (creator: "criteria between 9 and 10 should be more subjective"): is it beautiful, funny, does it feel good, would you show
     it to a friend? Say in one or two sentences what makes it a 10 or what would. Taste never blocks and never goes below 9 by itself.
   - **Under a 10 the lead decides, once, in one line** (creator): easy to make it a 10 (about an hour, no new risk)? Do it now. Not worth the effort, or
     the lead disagrees? Skip it and write why. No second round is ever held for a 10; big ideas among them go to the list of ideas.
-  - 7: works, but he would notice several things. 5–6: usable with patience. Under 5: he gets stuck.
   - **The bar: 9 for whatever a player sees, hears, presses or reads** (newcomer, ux, visual, controls, vfx, audio, level, fun, balance);
     **8 for code, play test, net, perf, release.** A project's config may raise it, never lower it.
   - Under the bar, `blocking` holds exactly what is missing to reach it, each with its evidence. Can't name it? Then it is a 9.
