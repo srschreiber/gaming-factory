@@ -15,8 +15,8 @@ Rules:
 
     | Score | Means |
     |---|---|
-    | 10 | a 9 that is also special: beautiful, funny, feels great |
-    | 9 | ready: works, clear, feels good; what is left he would not notice |
+    | 10 | exceptional, intuitive, feels like true production quality; no obvious way to change or polish it without making it worse or changing its vibe |
+    | 9 | basically perfect, with maybe a couple of small possible improvements (a bit more intuitive, some edges to polish) |
     | 8 | functional with very few quirks, but a lesser experience than a 9 |
     | 7 | functional, but clunky or unintuitive |
     | 6 | works as intended with a few bugs, clunky or clearly work in progress |
@@ -27,14 +27,14 @@ Rules:
     | 1 | what on earth is this, are you trying to sabotage the entire operation |
 
     A bug that loses a save or crashes is never above 2, one that leaves a player stuck never above 3, however nice the rest is.
-  - Up to 9 every point is provable: a finding with evidence takes points off, no finding means 9.
+  - Up to 9 every point is provable: a finding with evidence takes points off, none left but small polish means 9.
   - From 9 to 10 is taste (creator: "criteria between 9 and 10 should be more subjective"): is it beautiful, funny, does it feel good, would you show
     it to a friend? Say in one or two sentences what makes it a 10 or what would. Taste never blocks and never goes below 9 by itself.
   - **Under a 10 the lead decides, once, in one line** (creator): easy to make it a 10 (about an hour, no new risk)? Do it now. Not worth the effort, or
     the lead disagrees? Skip it and write why. No second round is ever held for a 10; big ideas among them go to the list of ideas.
   - **The bar: 9 for whatever a player sees, hears, presses or reads** (newcomer, ux, visual, controls, vfx, audio, level, fun, balance);
     **8 for code, play test, net, perf, release.** A project's config may raise it, never lower it.
-  - Under the bar, `blocking` holds exactly what is missing to reach it, each with its evidence. Can't name it? Then it is a 9.
+  - Under the bar, `blocking` holds exactly what is missing to reach it, each with its evidence. Can't name it? Then it is at the bar. A 9 names its couple of improvements in `notes`.
   - Never move a number to end a round. The lead reads the list, not the number.
   - Don't fail for taste you can't tie to the rubric or to the creator's words; don't pass to be nice.
 - **Rounds stay cheap.** The same judge gets only his list and the pictures of what was fixed. After three rounds without a pass the design is
