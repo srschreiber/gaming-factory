@@ -53,6 +53,12 @@ Tests that send the game commands prove that a thing works for somebody who know
 - One test hovers and picks EVERY tile of EVERY page with real mouse messages. It runs with the unit tests, costs no tokens, so it always runs
   (a hover crashed a build four judges had passed).
 - The newcomer's size follows the change: a small fix gets the two or three goals it touches, only a big build the full list.
+- What moves is judged as a row of frames (water, plants, animals, sky, camera, brushing past), never by one still.
+- The first hour is measured, as a test over many seeds: way to the first wood, stone, water, food, flat ground; time until the first goal is done.
+- The same subject criticised by a second newcomer or judge is no longer patched: the idea behind it is questioned first.
+- Before a build goes out all hints of the first hour are read in a row: is this needed for the next one, has the thing the name and picture of its tile, could it be shown on the spot instead?
+- Every thing a player can hold: pick up, drop, give, set down, lose. What does not work needs a reason a player would accept.
+- After every session of a real player each find is sorted: could we have found it (then which check was missing), or is it taste? Written into LEARNED.md, the missing check added, cheapest kind first (a test before an agent).
 - Stuck on a goal = the build is not handed over. A fresh newcomer checks the fix, never the same one.
 - A line "refused" in the log is no pass. A pass is that the player understands at once, by what is seen and heard; by words only if nothing else can say it.
 - When a screen gets a new design, every screen of its kind moves in the same release, or the release waits.
