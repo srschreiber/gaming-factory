@@ -9,6 +9,7 @@ $env:FACTORY_MAX_GAMES = "1"   # waiting is tested with one game at a time
 $env:FACTORY_MAX_BUILDS = "2"
 $env:FACTORY_BATCH_SECS = "0"
 $env:FACTORY_FILL_SECS = "0"
+$env:FACTORY_MIX = "0"   # one kind at a time; builds beside games have their own part at the end
 $shell = (Get-Process -Id $PID).Path
 
 # a program that logs its start and end (ms) to EV_FILE and lives EV_SECS
@@ -134,6 +135,11 @@ try {
     Check "short games fill the seats beside a long one" ($e.short.end -and $e.short.end -lt $e.long.end)
     Check "but not for ever: the build goes before a game that came late" ($e.b.start -ge $e.long.end -and $e.late.start -ge $e.b.end) "long ends $($e.long.end) b $($e.b.start) late $($e.late.start)"
     $env:FACTORY_FILL_SECS = "0"; $env:FACTORY_MAX_GAMES = $mg
+    $env:FACTORY_MIX = $null; Fresh 40; $g = Game "mg"; Until { (Ev)["mg"] }; $b = Build "mb"; Await @($g, $b); $e = Ev
+    Check "a build runs beside a game, unless mixing is off" (Overlap $e["mg"] $e["mb"])
+    $env:FACTORY_NOMIX = "1"; Fresh 40; $g = Game "ng"; Until { (Ev)["ng"] }; $b = Build "nb"; Await @($g, $b); $e = Ev; $env:FACTORY_NOMIX = $null
+    Check "a build that measures time stays apart from games" (-not (Overlap $e["ng"] $e["nb"]))
+
     Check "nothing left behind" ((Status) -match "running: nothing" -and (Status) -notmatch "waiting:")
     if (-not $script:bad) { $done = $true }
 } finally {

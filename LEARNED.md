@@ -117,3 +117,5 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-24 (gullfjord): the new title screen broke hosting and joining completely, and every net test was green: automated runs skip the title. At least one host + guest run per release goes the way of a player: title, menu, mouse clicks, join. Whatever automated runs switch off (title, focus, slow PC fallback) is listed and tried by hand once per release.
 
 - 2026-12-24 **A process number alone never says whose it is.** The watcher for forgotten games ended four running ones (one of them read as a hang and cost two hours of search): an old play.pid named a number Windows had given out again. Whoever ends or watches a process checks number AND start time (or path). And when a game is gone without a trace, first look in the logs of our own scripts that end games.
+
+- 2026-12-25 **Never call something the bottleneck without measuring it.** For hours the lead told the user that their PC was the limit; it was 37 to 77 % busy, and our own rule (no build beside a game) held six builds up. pc.ps1 now says which machine it is and what is full; builds run at idle priority beside games.

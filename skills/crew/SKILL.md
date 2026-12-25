@@ -30,6 +30,7 @@ New project: copy `templates/queue.md` and `templates/duties.txt` to `~/.factory
 ## The goal: 95 % of every 5-hour window
 What is left at a reset is lost, so every window should end near 95 %. A forecast well below that (more than 10 points) is waste, never "on track", unless something real is in the way. `crew.ps1` says "goal: … BEHIND" and names what holds it back; the lead acts on it in the same turn:
 - **TOO FEW HELPERS:** start the next ready task. None ready? Make one ready: plan it, split it, or build the part that lies in new files only.
+- **Measure before you say it:** `scripts/pc.ps1` tells what machine this is (it changes: desktop today, laptop tomorrow) and how busy CPU, disk and memory are now. Only its verdict may be called a bottleneck. Jobs that wait while the PC has room are held up by OUR queue rules: loosen those (creator, 2026-12-25: claimed for hours that the PC was the limit; it was 37 to 77 % busy).
 - **PC FULL** (builds or test games wait): add helpers whose work needs no build (plans, judges, reviews, texts, research), and find out why jobs take so long (`turn.ps1`, `waits.csv`): the PC is a bottleneck to fix, not a reason to rest.
 - **PC PAUSED** (the user plays): the same work without builds.
 - **HELPER LIMIT:** go over it (`-Most`) while the PC and the lead keep up.

@@ -3,7 +3,7 @@
 #   $turn = Enter-Turn -Kind game -Label "gullfjord smoke" -Group $Out
 #   try { ... } finally { Exit-Turn $turn }
 #
-# Rules: up to 4 "game" jobs together, up to 3 "build" jobs together, never games beside builds (a game beside a build was
+# Rules: up to 4 "game" jobs together, up to 3 "build" jobs together; beside games at most 2 builds at idle priority (a game beside a normal build was
 # seen at 0.1 fps). First come, first served: a free seat goes to who has waited longest, whoever looks first.
 # A game job can ask for the PC alone, with a reason: -Alone "<why>", or FACTORY_ALONE="<why>" for scripts without that
 # switch (net-test.ps1). Speed tests (perf, bench, speed in the label) always run alone. Jobs that shared say with whom.
@@ -72,12 +72,23 @@ function Test-TurnAlone($h) {
     if (-not $h.PSObject.Properties["alone"]) { return $true }
     [bool]$h.alone
 }
-function Test-TurnTogether($a, $b) { $a.kind -eq $b.kind -and -not (Test-TurnAlone $a) -and -not (Test-TurnAlone $b) }
+# Builds beside games (2026-12-25: with 2 games the CPU was 37 to 77 % busy while six builds waited): builds run at idle priority, so a
+# game always has the CPU first; at most $TurnMixBuilds of them beside games, none beside a job that wants to be alone. A build with
+# FACTORY_NOMIX=1 (tests that measure time) stays apart; FACTORY_MIX=0 switches it off for all.
+$script:TurnMix = $env:FACTORY_MIX -ne "0"
+$script:TurnMixBuilds = 2
+function Test-TurnMixes($h) { [bool]($script:TurnMix -and $h.PSObject.Properties["mix"] -and $h.mix) }
+function Test-TurnTogether($a, $b) {
+    if ((Test-TurnAlone $a) -or (Test-TurnAlone $b)) { return $false }
+    $a.kind -eq $b.kind -or ((Test-TurnMixes $a) -and (Test-TurnMixes $b))
+}
 
 function Test-TurnFits($Me, $Others) {
     $o = @($Others | Where-Object { $_ })
     foreach ($h in $o) { if (-not (Test-TurnTogether $Me $h)) { return $false } }
-    $o.Count -lt $(if ($Me.kind -eq "game") { $script:TurnMaxGames } else { $script:TurnMaxBuilds })
+    $builds = @($o | Where-Object { $_.kind -eq "build" }).Count; $games = @($o | Where-Object { $_.kind -eq "game" }).Count
+    if ($Me.kind -eq "game") { return $games -lt $script:TurnMaxGames -and ($games -or $builds -le $script:TurnMixBuilds) }
+    $builds -lt $(if ($games) { $script:TurnMixBuilds } else { $script:TurnMaxBuilds })
 }
 
 # who else had a turn at the same time as this one, so far
@@ -107,11 +118,12 @@ function Enter-Turn {
         [string]$Folder = ""      # where this run writes; a run that writes into a folder inside it belongs to it
     )
     if (-not $Alone) { $Alone = [Environment]::GetEnvironmentVariable("FACTORY_ALONE") }
-    if (-not $Alone -and $Label -match 'perf|bench|speed') { $Alone = "speed test" }
+    if (-not $Alone -and ($Label -replace 'issue-speed', '') -match 'perf|bench|speed') { $Alone = "speed test" }
     if ($Kind -ne "game") { $Alone = "" }
     $prev = [Environment]::GetEnvironmentVariable("FACTORY_TURN")
     $me = [pscustomobject]@{ id = [guid]::NewGuid().ToString("N").Substring(0, 8); kind = $Kind; label = $Label; folder = $(if ($Folder) { [IO.Path]::GetFullPath($Folder) } else { "" }); group = $Group
         owner = (Get-TurnProc $PID); games = @(); alone = "$Alone"; shared = @(); since = (Get-TurnNow); until = [long]0
+        mix = [bool]($script:TurnMix -and $env:FACTORY_NOMIX -ne "1")
         first = [bool](Test-TurnFirst (@($Label, $Folder, [Environment]::GetEnvironmentVariable("CARGO_TARGET_DIR"), $Group) -join " ")) }
     $res = @{ got = $false; nested = $false; id = $me.id; why = "" }
     $waited = 0.0; $counted = 0.0; $said = ""
@@ -147,11 +159,13 @@ function Enter-Turn {
                 $kin = $me.kind -eq "game" -and $me.folder -and @($st.holders | Where-Object { $_.kind -eq "game" -and $_.folder -and $me.folder.StartsWith($_.folder.TrimEnd("\") + "\", "OrdinalIgnoreCase") }).Count
                 if ($kin) { $blocked = @() }
                 # seats go to who has waited longest: one of my kind who waits before me and could go in now gets the free seat first
-                $first = @($ahead | Where-Object { Test-TurnTogether $me $_ })
+                $first = @($ahead | Where-Object { $_.kind -eq $me.kind -and (Test-TurnTogether $me $_) })
                 $seats = if ($me.kind -eq "game") { $script:TurnMaxGames } else { $script:TurnMaxBuilds }
-                $line = -not $kin -and $first.Count -and @($st.holders).Count + $first.Count -ge $seats
+                $line = -not $kin -and $first.Count -and @($st.holders | Where-Object { $_.kind -eq $me.kind }).Count + $first.Count -ge $seats
                 if ($st.paused) { $res.why = "paused (gaming mode); resume with turn.ps1 -Resume" }
                 elseif (-not $kin -and -not (Test-TurnFits $me $st.holders)) { $res.why = "running: " + (@($st.holders | ForEach-Object { "$($_.label) [$($_.id)]" }) -join ", ") }
+                # a game waits for one of the builds to end: no further build takes the seat it needs
+                elseif ($me.kind -eq "build" -and @($ahead | Where-Object { $_.kind -eq "game" -and (Test-TurnTogether $me $_) }).Count -and @($st.holders | Where-Object { $_.kind -eq "build" }).Count -ge $script:TurnMixBuilds) { $res.why = "a game goes first" }
                 elseif ($blocked.Count) { $res.why = "next in line: " + $blocked[0].label }
                 elseif ($line) { $res.why = "next in line: " + $first[0].label }
                 else {
@@ -223,6 +237,8 @@ function Test-BuildRunning {
 
 # Builds started outside the factory scripts don't take turns, and a game beside one is starved (seen: 0.1 fps).
 function Wait-BuildsIdle([int]$Mins, [switch]$AllowBusy) {
+    # a build in the queue that runs beside games is no reason to wait
+    $q = @{ n = 0 }; Use-TurnState { param($st) $q.n = @($st.holders | Where-Object { $_.kind -eq "build" -and (Test-TurnMixes $_) }).Count }; if ($q.n) { return }
     if ($Mins -le 0 -or -not (Test-BuildRunning)) { return }
     Write-Host "[turn] waiting for a build outside the queue to finish"
     $end = (Get-Date).AddMinutes($Mins)
