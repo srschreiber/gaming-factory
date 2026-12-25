@@ -88,7 +88,8 @@ function Test-TurnFits($Me, $Others) {
     foreach ($h in $o) { if (-not (Test-TurnTogether $Me $h)) { return $false } }
     $builds = @($o | Where-Object { $_.kind -eq "build" }).Count; $games = @($o | Where-Object { $_.kind -eq "game" }).Count
     if ($Me.kind -eq "game") { return $games -lt $script:TurnMaxGames -and ($games -or $builds -le $script:TurnMixBuilds) }
-    $builds -lt $(if ($games) { $script:TurnMixBuilds } else { $script:TurnMaxBuilds })
+    # what a release waits for (first.txt) may take one seat more than the others
+    $builds -lt $(if ($games) { $script:TurnMixBuilds } else { $script:TurnMaxBuilds }) + $(if ($Me.PSObject.Properties["first"] -and $Me.first) { 1 } else { 0 })
 }
 
 # who else had a turn at the same time as this one, so far
@@ -165,7 +166,7 @@ function Enter-Turn {
                 if ($st.paused) { $res.why = "paused (gaming mode); resume with turn.ps1 -Resume" }
                 elseif (-not $kin -and -not (Test-TurnFits $me $st.holders)) { $res.why = "running: " + (@($st.holders | ForEach-Object { "$($_.label) [$($_.id)]" }) -join ", ") }
                 # a game waits for one of the builds to end: no further build takes the seat it needs
-                elseif ($me.kind -eq "build" -and @($ahead | Where-Object { $_.kind -eq "game" -and (Test-TurnTogether $me $_) }).Count -and @($st.holders | Where-Object { $_.kind -eq "build" }).Count -ge $script:TurnMixBuilds) { $res.why = "a game goes first" }
+                elseif ($me.kind -eq "build" -and -not $me.first -and @($ahead | Where-Object { $_.kind -eq "game" -and (Test-TurnTogether $me $_) }).Count -and @($st.holders | Where-Object { $_.kind -eq "build" }).Count -ge $script:TurnMixBuilds) { $res.why = "a game goes first" }
                 elseif ($blocked.Count) { $res.why = "next in line: " + $blocked[0].label }
                 elseif ($line) { $res.why = "next in line: " + $first[0].label }
                 else {

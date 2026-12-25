@@ -119,3 +119,7 @@ preflight (skills/factory/reference/self-improvement.md).
 - 2026-12-24 **A process number alone never says whose it is.** The watcher for forgotten games ended four running ones (one of them read as a hang and cost two hours of search): an old play.pid named a number Windows had given out again. Whoever ends or watches a process checks number AND start time (or path). And when a game is gone without a trace, first look in the logs of our own scripts that end games.
 
 - 2026-12-25 **Never call something the bottleneck without measuring it.** For hours the lead told the user that their PC was the limit; it was 37 to 77 % busy, and our own rule (no build beside a game) held six builds up. pc.ps1 now says which machine it is and what is full; builds run at idle priority beside games.
+
+- 2026-12-25 **A priority list has to be seen working.** first.txt named the run folders; builds are known by their target folder, so the release's builds stood in line like all others for hours. Look at the flag first in state.json after setting it.
+
+- 2026-12-25 **Bevy draws solid things by pipeline number, numbered as first seen**: the first look after loading decided whether the ground is painted before or after the grass, for the whole session (1.95 or 2.5 ms). Fix the draw order by hand; and overlapping ground pieces at one height show whichever comes last. Compare pictures pixel by pixel after any change of order.
