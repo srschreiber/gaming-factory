@@ -56,7 +56,8 @@ $deaf = { @(Select-String (Join-Path $Out "host.out.txt") -Pattern "host failed|
 while ((Get-Date) -lt $deadline -and -not (Test-Path $done) -and -not (& $deaf) -and ((& $alive $h.pid) -or (& $alive $c.pid))) { Start-Sleep 2; if (Test-BuildRunning) { $busy += 2 } }
 $early = @{ host = -not (& $alive $h.pid); client = -not (& $alive $c.pid) }
 if (Test-Path $done) { $Secs = [int]((Get-Date) - $t0).TotalSeconds }
-foreach ($id in $h.pid, $c.pid) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+# only the two of this test: Windows gives the number of a game that ended to a newer one
+foreach ($id in $h.pid, $c.pid) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.StartTime -le $t0.AddSeconds(2) } | Stop-Process -Force -ErrorAction SilentlyContinue }
 Start-Sleep 1
 } finally { Exit-Turn $turn }
 
