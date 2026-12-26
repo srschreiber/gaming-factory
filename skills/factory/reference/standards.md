@@ -61,6 +61,7 @@ Tests that send the game commands prove that a thing works for somebody who know
 - Before a build goes out all hints of the first hour are read in a row: is this needed for the next one, has the thing the name and picture of its tile, could it be shown on the spot instead?
 - Every thing a player can hold: pick up, drop, give, set down, lose. What does not work needs a reason a player would accept.
 - After every session of a real player each find is sorted: could we have found it (then which check was missing), or is it taste? Written into LEARNED.md, the missing check added, cheapest kind first (a test before an agent).
+- **A tool the player makes things with (drawing a house, a level editor, a character maker) is tested by MAKING something whole with it,** by the interface only: a small thing, a crooked one, a big one. Count minutes, clicks, parts taken out again, clicks without effect; film it; a newcomer does the same; the controls and ux judges answer one question: how easy or annoying was it? Every build that touches the tool, and once for every such tool that never had it.
 - Stuck on a goal = the build is not handed over. A fresh newcomer checks the fix, never the same one.
 - A line "refused" in the log is no pass. A pass is that the player understands at once, by what is seen and heard; by words only if nothing else can say it.
 - When a screen gets a new design, every screen of its kind moves in the same release, or the release waits.
