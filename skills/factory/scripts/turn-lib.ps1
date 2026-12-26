@@ -46,7 +46,7 @@ function Use-TurnState([scriptblock]$Body) {
     $stream = $null
     for ($try = 0; -not $stream; $try++) {
         try { $stream = [IO.File]::Open($file, 'OpenOrCreate', 'ReadWrite', 'None') }
-        catch [IO.IOException] { if ($try -ge 600) { throw "turn state is locked: $file" }; Start-Sleep -Milliseconds 50 }
+        catch [IO.IOException] { if ($try -ge 3000) { throw "turn state is locked: $file" }; Start-Sleep -Milliseconds (Get-Random -Minimum 20 -Maximum 140) } # minutes, not 30 s: 15 waiting at once starved each other (2026-12-26)
     }
     try {
         $buf = New-Object byte[] $stream.Length
@@ -184,7 +184,7 @@ function Enter-Turn {
             if ($res.got) { break }
             if ($res.why -ne $said) { $said = $res.why; Write-Host "[turn] $Label is waiting; $said" }
             $before = $clock.Elapsed.TotalSeconds
-            Start-Sleep -Milliseconds 1500
+            Start-Sleep -Milliseconds (1500 + (Get-Random -Maximum 2500))
             if ($res.why -notlike "paused*") { $counted += $clock.Elapsed.TotalSeconds - $before }
             if ($counted -gt $MaxWaitMins * 60) { throw "no turn for $Label after $MaxWaitMins min ($($res.why)); see turn.ps1 -Status" }
         }
