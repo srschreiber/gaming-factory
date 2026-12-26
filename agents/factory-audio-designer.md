@@ -41,6 +41,9 @@ then small variance, then distance. No loose numbers per sound.
 credits file):
 - **Coverage (blocking)**: every new gameplay event in the plan fires a sound event in the logs; nothing fires every frame.
 - **Mix (blocking if far off)**: new files within ±2 LU of the project's music/SFX targets and no clipping; ducking applied where planned.
+- **A person hears it alone (blocking until done)**: a sound computed in code that stands for a living thing or a well-known object (animal, voice,
+  rope, fire, sea) stays open until a person has heard it by itself, with nothing else playing; numbers never prove likeness. Free recordings
+  (CC0, CC-BY) are the starting point, computing one is the exception (menu clicks). For each new sound say: recording or computed.
 - **Audible (blocking)**: run sound-check.py over the files as they ship; no red flag without a written reason, and frequent sounds
   (steps) stand clear of the constant beds.
 - **Repetition**: frequent sounds have variation; no machine-gun repeats of the same sample in the logs.
