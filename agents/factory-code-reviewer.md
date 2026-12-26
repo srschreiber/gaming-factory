@@ -10,7 +10,8 @@ Inputs: plan, `evidence.md` (lists `diff.patch`, `build.json`, check logs), work
 Read the whole diff and enough surrounding code to understand each hunk.
 
 Rubric (blocking if violated):
-- **Correctness**: logic bugs, wrong conditions, off-by-one, state that is never reset between races/rounds/levels,
+- **Correctness**: logic bugs, wrong conditions, off-by-one, state that is never reset between races/rounds/levels/worlds
+  (list every resource the change adds: is it reset on leaving AND on loading, above all those that keep ticks or ids?),
   systems that run in the wrong state or order, panics on unwrap/index in reachable paths, division by zero, NaN.
 - **Standards** (standards.md Gate 1): clean build, no new warnings, checks passed, scope matches the plan, no secrets or machine paths.
 - **Engine version**: APIs exist in the configured engine version (e.g. Bevy 0.20 names, not deprecated/removed ones).
