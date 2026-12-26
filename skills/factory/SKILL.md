@@ -53,7 +53,7 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
      Never screenshot the user's screen; judges look only at the game's own screenshot output.
    - Builds use the config's separate target dir (`config.build.env`) so the user's own exe is never overwritten or locked,
      suffixed per issue or audit (`…-<slug>`) when more than one build or run can be live at once.
-   - **Take turns on the PC.** The run and build scripts queue by themselves (`scripts/turn-lib.ps1`): up to 2 game
+   - **Take turns on the PC.** The run and build scripts queue by themselves (`scripts/turn-lib.ps1`): up to 4 game
      jobs share the PC, up to 2 builds share it, never games beside builds. Speed tests (perf, bench) always run alone.
      **Ask to run alone when there is a reason to think sharing affects the result:** `-Alone "<why>"` on `run-game.ps1`,
      `run-profile.ps1` and `turn.ps1 -Kind game`, or `$env:FACTORY_ALONE = "<why>"` for `net-test.ps1` (clear it afterwards). Good
@@ -231,6 +231,8 @@ Review panel (judges):
 |---|---|---|
 | Code reviewer | factory-code-reviewer | every panel |
 | Play tester | factory-playtester | every panel (smoke + logs) |
+| Long-term tester | factory-longrun-tester | changes to AI, jobs, economy, resources, growth or saves: runs on old worlds (`scripts/old-worlds.ps1`) |
+| Newcomer | factory-newcomer | every build before a person gets it (standards, Gate 4): real keys, pictures only, goals in a player's words |
 | Visual judge | factory-visual-judge | models, effects, camera, lighting, art style |
 | UX/UI judge | factory-ux-judge | menus, HUD, onboarding, prompts, accessibility |
 | Controls and ergonomics judge | factory-controls-judge | input bindings, gamepad/keyboard feel, prompts, Steam Deck |

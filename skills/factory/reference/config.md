@@ -28,11 +28,12 @@ Start from `templates/config.example.json`; `/factory init` fills it in by readi
 | `build.warning_regex / error_regex` | How to count warnings/errors in build output |
 | `run.base_env` | Env for every automated run (autoplay, mute, hidden, logging) |
 | `run.forbidden_env` | Env that must never be set (e.g. "show window") |
-| `run.fail_patterns` | Log regexes that fail any run (panics, crashes, version mismatch) |
+| `run.fail_patterns` | Log regexes that fail any run (panics, crashes, version mismatch, "game stood still": the game itself warns about every frame over 2 s in play, with what it waited for) |
 | `run.flow_markers` | Log regexes the smoke run must hit (the game actually progressed) |
 | `run.fps_regex / worst_regex` | How to read frame rate / worst frame from logs |
 | `run.flags_doc` | Where the game's test flags are documented, so plans can pick scenarios |
 | `run.profiles.<name>` | `{what, secs, env[]}` for run-game.ps1, or `{what, command, secs}` for a project tool. Standard names: `smoke`, `shots`, `perf`, `balance` |
+| `old_worlds` | `{dir, secs, env[]}` for `old-worlds.ps1`: a folder with one save folder per old world; `{save}` in env is the copy that is played. After a release run it with `-Keep`, so that they age |
 | `net.*` | Host/client env, `parity_fields` (state-dump fields host and client must agree on at the same tick), `pairs` ("name\|hostRegex\|clientRegex"), `must_see` ("side\|regex"), `fail_patterns`, `preflight`, `version {file, regex}`, `wire_paths`, `rule`. Omit `net` for single-player games |
 | `debug` | `{log_env, debug_flag, control_flag, netlog_flag, record_flag, replay_flag, dump_flag, overlay_key, existing[], gaps[]}`: the game's debuggability hooks (reference/debuggability.md); `gaps` lists what is missing so plans add it |
 | `saves.*` | Save file locations and the compatibility rule |

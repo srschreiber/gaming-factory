@@ -20,7 +20,7 @@ param(
     [string[]]$Env = @(),
     [string]$WorkDir,
     [string]$Tag = "run",
-    [string[]]$FailPattern = @("panicked at", "thread '.*' panicked", "\bFATAL\b"),
+    [string[]]$FailPattern = @("panicked at", "thread '.*' panicked", "\bFATAL\b", "game stood still"),
     [switch]$ShowWindow,
     [switch]$NoWait,
     [string]$Alone,            # why this run needs the PC for itself
@@ -37,10 +37,22 @@ if (-not $WorkDir) { $WorkDir = Split-Path $Exe }
 . (Join-Path $PSScriptRoot "turn-lib.ps1")
 $label = (($Out -split '[\\/]' | Where-Object { $_ } | Select-Object -Last 3) -join '/') + " $Tag"
 $group = if ($NoWait) { [IO.Path]::GetFullPath($Out) } else { "" }
-$turn = Enter-Turn -Kind game -Label $label -Group $group -MaxWaitMins $TurnWaitMins -Alone $Alone
+$turn = Enter-Turn -Kind game -Label $label -Group $group -Folder $Out -MaxWaitMins $TurnWaitMins -Alone $Alone
 $toGames = $false
 try {
 if (-not $turn.nested) { Wait-BuildsIdle $IdleWaitMins -AllowBusy:$AllowBusy }
+# one more player of a running net-test (its folder lies inside that test's folder): to the port that test got
+$portFile = Join-Path (Split-Path ([IO.Path]::GetFullPath($Out))) "port.txt"
+if (Test-Path $portFile) { $testPort = (Get-Content $portFile -Raw).Trim(); $Env = @($Env | ForEach-Object { $_ -replace '(_JOIN=127\.0\.0\.1:)\d+$', "`${1}$testPort" }) }
+
+# Hidden windows run on DX12, and there wgpu takes the old FXC shader compiler unless it finds dxcompiler.dll: the same game had
+# everything ready after 78 s with FXC and after 12 s with DXC. So lend it the one of the installed Windows SDK. FACTORY_DXC=0: don't.
+$given = @($Env | ForEach-Object { ($_ -split '=', 2)[0] })
+if ($env:FACTORY_DXC -ne "0" -and -not $env:WGPU_DX12_COMPILER -and $given -notcontains "WGPU_DX12_COMPILER" -and $given -notcontains "PATH") {
+    $dxc = Get-ChildItem (Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\bin\*\x64\dxcompiler.dll") -ErrorAction SilentlyContinue | Sort-Object { try { [version]$_.Directory.Parent.Name } catch { [version]"0.0" } } | Select-Object -Last 1
+    # older ones are refused by wgpu (it wants 1.8.2502)
+    if ($dxc -and [version]$dxc.Directory.Parent.Name -ge [version]"10.0.26100.0") { $Env = @($Env) + "WGPU_DX12_COMPILER=dxc" + "PATH=$($dxc.DirectoryName);$env:PATH" }
+}
 
 # env for the child only: set, start, restore
 $saved = @{}
@@ -63,6 +75,12 @@ try {
 try { $p.PriorityClass = "BelowNormal" } catch {}
 Set-Content (Join-Path $Out "$Tag.pid") $p.Id
 Add-TurnGame $turn $p.Id $(if ($NoWait) { [math]::Max($Secs, 3600) } else { $Secs })
+if ($NoWait) {
+    # nobody waits for it, so somebody has to end it if it is forgotten
+    $limit = if ($PSBoundParameters.ContainsKey("Secs")) { $Secs + 600 } else { 3600 }
+    $reap = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot "reap-game.ps1")`" -GameId $($p.Id) -Ticks $($p.StartTime.ToUniversalTime().Ticks) -Secs $limit -HostPid `"$(Join-Path (Split-Path $Out) "host.pid")`" -Log `"$(Join-Path $Out "$Tag.reaped.txt")`""
+    Start-Process (Get-Process -Id $PID).Path $reap -WindowStyle Hidden | Out-Null
+}
 if ($NoWait) { $toGames = $true; "{""pid"": $($p.Id), ""turn"": ""$($turn.id)""}"; return }
 
 # count seconds with a build going on beside the game, so judges know when the numbers are unreliable

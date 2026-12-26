@@ -1,0 +1,14 @@
+# name | every N min/h/shipped | what to do
+limits     | every 15 min     | get_usage, then crew.ps1, then decide; at 97 % STOP ALL. Wake-up timers for 2 AND 15 minutes after the next reset set? If not, set both now (promotions: crew.ps1 says them itself, from promo.json)
+queue      | every 2 h        | is <project>.md still true? states, who works on what, what became ready, new ideas from the chat
+retro      | every 1 shipped  | retro for the last delivery: what got in the way in the factory itself, fix, LEARNED.md (no change is fine)
+reflection | every 3 shipped  | look at the way of working with numbers: hours, bugs the user found, waits.csv (self-improvement.md)
+build      | every 2 shipped  | a fresh build for the user, its first minutes looked at, with the list of what is new and how long it took
+oldworlds  | every 2 shipped  | play the old worlds with the new version (old-worlds.ps1 -Keep), many days with fast.sh
+speed      | every 3 shipped  | frame rate against the budget and against three deliveries ago, not only against the last one
+lore       | every 3 shipped  | new names and texts past the lore keeper (/lore)
+tidy       | every 8 shipped  | LEARNED.md, memory and skills: merge what repeats, drop what no longer holds
+cleanup    | every 24 h       | disk space, worktrees of merged branches, old target folders (look first, never force)
+user       | every 8 h        | what waits only on the user? say it once at the top of the next message
+save       | every 30 min     | bash ~/.claude/skills/crew/scripts/save-state.sh <project> "<memory folder of this session>" (needs the worktree ~/.factory/wt/<project>-state on branch factory/state once); then push the factory repo
+disk       | every 2 h        | bash ~/.claude/skills/crew/scripts/disk-check.sh <project> (below 60 GB free: --clean the caches of finished work; still low: tell the user)

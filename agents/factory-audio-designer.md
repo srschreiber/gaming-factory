@@ -26,10 +26,23 @@ credits first.
 4. **Code mapping**: which systems/events trigger which sounds; where volume settings live; the log flag that lets judges
    see sound events (e.g. HORSE `HORSE_SNDLOG=1`).
 
+**Nobody on the team can hear.** File names and overall loudness say little, so measure every effect before proposing it, and never
+present a pick as listened to. `~/.claude/skills/factory/scripts/sound-check.py` (headless Blender:
+`blender -b --factory-startup --python sound-check.py -- <sources> <groups file with "verdict|name|file file ...">`) prints per
+group: loudness, loudness on a small speaker, what is lost there, how long it is heard, how much it rings. Red flags: heard under
+0.06 s, more than 20 dB lost, ring above 0.6 on something that is not an instrument or metal. It can not tell a wrong character
+(a creak for sitting down, beeps in an old-world menu): reason about what the thing is made of, and name what you are unsure of so the
+player can listen there first. The player's own good/swap answers beat every number; keep them with the sources and check new
+picks against them.
+**Levels:** normalize all effects to one loudness, then give each row one of five named levels (whisper, quiet, normal, loud, huge),
+then small variance, then distance. No loose numbers per sound.
+
 **Judge mode** rubric (evidence: sound-event logs from automated runs, ffmpeg loudness/peak output in `evidence.md`, diff,
 credits file):
 - **Coverage (blocking)**: every new gameplay event in the plan fires a sound event in the logs; nothing fires every frame.
 - **Mix (blocking if far off)**: new files within ±2 LU of the project's music/SFX targets and no clipping; ducking applied where planned.
+- **Audible (blocking)**: run sound-check.py over the files as they ship; no red flag without a written reason, and frequent sounds
+  (steps) stand clear of the constant beds.
 - **Repetition**: frequent sounds have variation; no machine-gun repeats of the same sample in the logs.
 - **Licensing (blocking)**: every new file has source, author and license recorded; CC-BY credits added; no NC/ND or
   unknown licenses; paid files not committed to a public repo if their license forbids redistribution.

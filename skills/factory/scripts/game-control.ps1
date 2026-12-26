@@ -21,7 +21,12 @@ $seq = [int](Get-Date -UFormat %s) % 100000
 foreach ($d in $Dir) {
     foreach ($f in "cmd.txt", "ack.txt") {
         $p = Join-Path $d $f
-        if (Test-Path $p) { foreach ($l in Get-Content $p) { if ($l -match '^\W*(\d+) ' -and [int]$Matches[1] -gt $seq) { $seq = [int]$Matches[1] } } }
+        $old = @()
+        for ($try = 1; Test-Path $p; $try++) {
+            # the game may be writing it at this very moment
+            try { $old = @(Get-Content $p -ErrorAction Stop); break } catch { if ($try -ge 20) { throw }; Start-Sleep -Milliseconds 50 }
+        }
+        foreach ($l in $old) { if ($l -match '^\W*(\d+) ' -and [int]$Matches[1] -gt $seq) { $seq = [int]$Matches[1] } }
     }
 }
 $results = @()
@@ -31,7 +36,16 @@ foreach ($c in $Commands) {
         New-Item -ItemType Directory -Force $d | Out-Null
         $ack = Join-Path $d "ack.txt"
         $sw = [Diagnostics.Stopwatch]::StartNew()
-        Add-Content (Join-Path $d "cmd.txt") "$seq $c" -Encoding utf8
+        # the game may be reading the file at this very moment: try again for a second
+        for ($try = 1; ; $try++) {
+            try {
+                # not Add-Content: it wants to read the file too, and fails with "Stream was not readable" while the game has it open
+                $f = [IO.File]::Open((Join-Path $d "cmd.txt"), "Append", "Write", "ReadWrite")
+                try { $b = [Text.Encoding]::UTF8.GetBytes("$seq $c`r`n"); $f.Write($b, 0, $b.Length) } finally { $f.Dispose() }
+                break
+            }
+            catch { if ($try -ge 20) { throw }; Start-Sleep -Milliseconds 50 }
+        }
         $reply = $null
         while ($sw.Elapsed.TotalSeconds -lt $TimeoutSecs) {
             if (Test-Path $ack) {

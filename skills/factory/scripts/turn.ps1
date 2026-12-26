@@ -24,6 +24,7 @@ if ($Run) {
     if (-not $Dir) { $Dir = (Get-Location).Path }
     $code = 1
     $turn = Enter-Turn -Kind $Kind -Label $Label -MaxWaitMins $TurnWaitMins -Alone $Alone
+    if ($Kind -eq "build") { try { (Get-Process -Id $PID).PriorityClass = "Idle" } catch {} }   # its children too: games go first
     Push-Location $Dir
     try {
         if ($Kind -eq "game" -and -not $turn.nested) { Wait-BuildsIdle 45 }
