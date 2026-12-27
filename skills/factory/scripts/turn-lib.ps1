@@ -238,12 +238,13 @@ function Test-BuildRunning {
 
 # Builds started outside the factory scripts don't take turns, and a game beside one is starved (seen: 0.1 fps).
 function Wait-BuildsIdle([int]$Mins, [switch]$AllowBusy) {
-    # a build in the queue that runs beside games is no reason to wait
-    $q = @{ n = 0 }; Use-TurnState { param($st) $q.n = @($st.holders | Where-Object { $_.kind -eq "build" -and (Test-TurnMixes $_) }).Count }; if ($q.n) { return }
+    # a build in the queue that runs beside games is no reason to wait, also when it starts while we wait
+    $q = @{ n = 0 }; function Test-OwnBuild { $q.n = 0; Use-TurnState { param($st) $q.n = @($st.holders | Where-Object { $_.kind -eq "build" -and (Test-TurnMixes $_) }).Count }; [bool]$q.n }
+    if (Test-OwnBuild) { return }
     if ($Mins -le 0 -or -not (Test-BuildRunning)) { return }
     Write-Host "[turn] waiting for a build outside the queue to finish"
     $end = (Get-Date).AddMinutes($Mins)
-    while ((Test-BuildRunning) -and (Get-Date) -lt $end) { Start-Sleep 3 }
+    while ((Test-BuildRunning) -and (Get-Date) -lt $end) { if (Test-OwnBuild) { return }; Start-Sleep 3 }
     if ((Test-BuildRunning) -and -not $AllowBusy) {
         throw "a build is still running after $Mins min; not starting a starved game run (use -AllowBusy to force)"
     }
