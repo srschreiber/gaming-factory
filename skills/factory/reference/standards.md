@@ -65,6 +65,7 @@ Tests that send the game commands prove that a thing works for somebody who know
 - What a player can save (a plan, a loadout, a map) is saved, loaded after a restart, used again in another place and in a new world;
   every release round has one run with such saves in place.
 - Stuck on a goal = the build is not handed over. A fresh newcomer checks the fix, never the same one.
+- The second fault of the same kind is not patched like the first: name the rule that must always hold (nobody falls off a rope but by himself), enforce it in one place, and let a test take thousands of random steps and watch only that rule.
 - A line "refused" in the log is no pass. A pass is that the player understands at once, by what is seen and heard; by words only if nothing else can say it.
 - When a screen gets a new design, every screen of its kind moves in the same release, or the release waits.
 - A release holds as many features as were really played through. More features ready means more releases, not a bigger one.
