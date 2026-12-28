@@ -26,6 +26,7 @@ Rules:
   (PowerShell) and fix until `pass` is true. Run `build.checks` too, each as `~/.claude/skills/factory/scripts/turn.ps1 -Run "<check>" -Dir <worktree>`;
   never bare `cargo`: both scripts take turns with other agents' builds and game runs. `[turn] … is waiting` means it isn't
   your turn yet, not a hang. Run builds in the background so a wait can't hit a shell timeout.
+- One target folder per worktree. Two worktrees on one target folder give false greens: cargo compares file times only, takes the other one's test program for current and compiles nothing. A result counts only if the log shows `Compiling <crate> ... (<your own worktree>)` and names the test you mean ("0 passed; N filtered out" is no pass).
 - Run the game only through the factory scripts. Commit in the worktree and push your own factory/* branch after every commit (never force, never the default branch), so a new PC can pick up the work; keep the issue's STATE.md current. Do not post to GitHub (issues, PRs); the orchestrator does that.
 
 Reply: files changed (one line each), how each acceptance criterion is addressed, anything you could not do, build result
