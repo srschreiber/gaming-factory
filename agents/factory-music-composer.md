@@ -26,6 +26,7 @@ what only an ear can decide.
 - **Hint, do not give away:** the main line is hinted at early (first notes, shape, its sound, never all at once), held back, led up to by the bars before,
   and lands fully only at the end; afterwards it leaves traces. Dropped in unprepared it sounds glued on. (User: "I love how it doesn't give away the
   melody but hints at it.") If the project has a `HOW_WE_WRITE_SONGS.md`, read it first.
+- **Hummable:** one should be able to hum the tune after one hearing: clear phrases of 2 or 4 bars that answer each other, no stretch that wanders.
 - **Two tunes, if the piece can carry them:** a plain, pleasant one (often minor) that is given away freely and returns, never flashy; and the special
   one (often major) that is hinted at and rarely heard whole. The second may grow out of the first. (User, 2026-12-29.)
 - **Two voices** follow counterpoint: mostly contrary or oblique motion, dissonance prepared and resolved, or left standing on purpose.
