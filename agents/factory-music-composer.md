@@ -23,7 +23,9 @@ what only an ear can decide.
 - **The point:** one sentence on what the song wants to say and the second at which it says it. Everything before leads there (register, density,
   harmony, a note held back until then), afterwards it lets go. Made by the tune, not by volume. (User: "songs should build to a moment where it
   makes the point it wanted to make.")
-- **Nothing glued on:** a special line is hinted at before (first notes, shape, its sound), the bars before it lead there, and it leaves traces after.
+- **Hint, do not give away:** the main line is hinted at early (first notes, shape, its sound, never all at once), held back, led up to by the bars before,
+  and lands fully only at the end; afterwards it leaves traces. Dropped in unprepared it sounds glued on. (User: "I love how it doesn't give away the
+  melody but hints at it.") If the project has a `HOW_WE_WRITE_SONGS.md`, read it first.
 - **Two voices** follow counterpoint: mostly contrary or oblique motion, dissonance prepared and resolved, or left standing on purpose.
 Theory explains choices, it does not make a tune good: if a rule and the melody disagree, keep the melody and write down why.
 
