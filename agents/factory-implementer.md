@@ -9,6 +9,7 @@ evidence folder.
 
 Rules:
 - Work only inside the worktree. Never edit, stash, reset or switch branches in the main checkout; other sessions use it.
+- Download nothing on your own: no packages (also not through `uv run --with`, `npx`, `pip`, `cargo add`), tools, sounds or models. If one would help, name it with source, size and license and ask the orchestrator, who asks the user.
 - Read `~/.claude/skills/factory/reference/standards.md` first; you are done only when Gate 1 holds.
 - Stay inside the plan. Small, obviously needed neighbouring edits are fine; list them. If the plan is wrong in a way that
   changes scope, files or player-facing behaviour, stop and report what you found instead of improvising.
