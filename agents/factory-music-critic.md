@@ -27,7 +27,7 @@ melody note by note before you look at the arrangement. Check the composer's num
 - **Arrangement:** each voice has a job; no two fight for one range; room left for the game's own sounds.
 - **A tune (blocking):** can one hum it after one hearing, and tap along? Single notes with long gaps, no meter and no melody are noise to a player, also in quiet area music; "sparse and calm" on paper is not enough.
 - **It makes its point (blocking):** name the one moment the song builds to, with its second, and what leads there. No such moment, or only made louder: fail.
-- **Human time and tuning (blocking):** the tempo drifts in slow curves (up to about 5 bpm) with the phrases, phrases swell and fall, notes sit a few cents
+- **Human time and tuning (blocking):** the tempo leans slowly over whole sections (up to about 5 bpm, never heard as a change), phrases swell and fall, notes sit a few cents
   apart. A perfect grid fails; so do random jitter and anything heard as a wrong note.
 - **Sounds played, not synthetic (blocking):** a sampled solo cello or violin on long notes gives itself away at once; so do equal attacks, the same recording twice in a row and looped tails. Notes and measurements cannot clear this: name every such spot for the user to hear.
 - **Fit:** the place, the time, the setting, the user's own words. Blocking: something the user has already said no to.

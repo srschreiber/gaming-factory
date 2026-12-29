@@ -43,11 +43,14 @@ Theory explains choices, it does not make a tune good: if a rule and the melody 
    wind, water, voices and steps.
 5. **Play it like a person:** timing pushed and pulled with the phrase (not random jitter), strength that follows the line,
    two or more recordings per note in turn, breath where a player breathes, plucked notes that ring on, a slower last bar.
-   - **Time drifts:** the tempo is a slow curve of up to about 5 bpm up and down over 2 to 8 bars, forward into a rise, dragging before a phrase end;
-     all players follow the same curve, each with small offsets of their own. The curve meets again at loops and transitions.
+   - **Time drifts:** the tempo leans over whole sections (30 s and more from one speed to the next), at most about 5 bpm up or down: calm parts a
+     little slower, lively ones a little faster. Nobody may hear it change; no push into single notes, no stop on a high one ("still professional
+     musicians"). All players follow the same curve, each with offsets of about 5 to 12 ms. The curve meets again at loops and transitions.
    - **Loudness has a shape:** phrases swell and fall, beats weigh differently, softer notes are darker too, no repeat is played alike.
    - **A hair out of tune:** each string keeps an offset of a few cents for the whole piece, wind notes vary a little one by one. Nobody may think
      "wrong note". (User, 2026-12-29: "Sounds more human.")
+   - **Wind notes live:** vibrato that comes in late on long notes, narrow and uneven, none on short ones; soft beginnings, tapering ends, no harsh
+     first note; no bends or slides between notes.
 6. **Mix:** one room for all instruments, tails left to ring out, loudness and peaks from the project's plan (else about
    -18 LUFS, peaks below -1 dBTP). A loop is cut so that tails run over the seam; anything else begins and ends in silence.
 7. **Render** a WAV for each piece, and the bare melody by itself for the critic.
