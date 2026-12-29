@@ -3,7 +3,7 @@
 #   $turn = Enter-Turn -Kind game -Label "gullfjord smoke" -Group $Out
 #   try { ... } finally { Exit-Turn $turn }
 #
-# Rules: up to 4 "game" jobs together, up to 4 "build" jobs together; beside games at most 2 builds at idle priority (a game beside a normal build was
+# Rules: up to 4 "game" jobs together, up to 3 "build" jobs together; beside games at most 2 builds at idle priority (a game beside a normal build was
 # seen at 0.1 fps). First come, first served: a free seat goes to who has waited longest, whoever looks first.
 # A game job can ask for the PC alone, with a reason: -Alone "<why>", or FACTORY_ALONE="<why>" for scripts without that
 # switch (net-test.ps1). Speed tests (perf, bench, speed in the label) always run alone. Jobs that shared say with whom.
@@ -11,7 +11,7 @@
 # A turn ends when its process ends, however it ends, so a crash or a killed shell never blocks the others.
 # State: ~/.factory/turns/state.json (FACTORY_TURN_DIR overrides the folder, for tests). See turn.ps1 for -Status/-Pause.
 
-$script:TurnMaxBuilds = if ($env:FACTORY_MAX_BUILDS) { [int]$env:FACTORY_MAX_BUILDS } else { 4 }   # 8 threads were 40 % busy with one, and small test builds waited half an hour behind long ones
+$script:TurnMaxBuilds = if ($env:FACTORY_MAX_BUILDS) { [int]$env:FACTORY_MAX_BUILDS } else { 3 }   # 8 threads were 40 % busy with one, and small test builds waited half an hour behind long ones
 $script:TurnBatchSecs = if ($env:FACTORY_BATCH_SECS) { [int]$env:FACTORY_BATCH_SECS } else { 300 }
 # a long job of a batch would leave the other seats empty until it ends: this long after the batch began they may still be filled
 $script:TurnFillSecs = if ($env:FACTORY_FILL_SECS) { [int]$env:FACTORY_FILL_SECS } else { 900 }
