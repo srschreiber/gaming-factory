@@ -26,6 +26,8 @@ Theory explains choices, it does not make a tune good: if a rule and the melody 
 **Order of work**
 1. **Brief in five lines:** where it plays, what the player is doing, what they should feel, what it must not be, how it ends.
    Music for a calm game mostly keeps quiet: few instruments, short pieces, rests, silence between them.
+- **Check every main idea against famous tunes before handing in notes.** Write the first 4 to 8 notes as scale steps and long/short, and compare with carols, hymns, birthday, folk and children's songs, in every key. Slow tunes on a five-note scale fall into them by themselves: three of three first drafts opened like Happy Birthday, Silent Night and Amazing Grace. Comparing only with your own pieces is not enough.
+- **Music to move to has no extra gaps between phrases.** The breath comes out of the held last note, not between the bars. A wind phrase lasts 4 to 6 s at most.
 2. **Research first** when the setting is a real time or place: what was found, what is only likely, what is a modern habit; notes the real
    instrument gives, how it was played. Ask for a separate researcher if there is none yet, and compose from that file. Write tunes of your own;
    take no melody from a modern piece or a recording. A traditional tune only if it is clearly in the public domain, with its source.
