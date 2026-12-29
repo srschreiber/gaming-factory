@@ -114,7 +114,7 @@ function Enter-Turn {
         [ValidateSet("game", "build")][string]$Kind = "game",
         [string]$Label = "job",
         [string]$Group = "",      # games started with -NoWait into the same folder share a turn (host + guest)
-        [int]$MaxWaitMins = 120,  # paused time doesn't count
+        [int]$MaxWaitMins = 900,  # paused time doesn't count
         [string]$Alone = "",       # why this job needs the PC for itself
         [string]$Folder = ""      # where this run writes; a run that writes into a folder inside it belongs to it
     )

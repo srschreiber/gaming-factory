@@ -22,7 +22,7 @@ param(
     [int]$Tolerance = 1,
     [int]$ClientDelay = 5,
     [string]$WorkDir,
-    [int]$TurnWaitMins = 120
+    [int]$TurnWaitMins = 900
 )
 $ErrorActionPreference = "Stop"
 $run = Join-Path $PSScriptRoot "run-game.ps1"

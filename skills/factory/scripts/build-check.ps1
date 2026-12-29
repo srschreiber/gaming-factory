@@ -15,7 +15,7 @@ param(
     [string]$ErrorRegex = '^error(\[|:)',
     [string]$Tag = "build",
     [string]$Baseline,
-    [int]$TurnWaitMins = 120
+    [int]$TurnWaitMins = 900
 )
 New-Item -ItemType Directory -Force $Out | Out-Null
 foreach ($kv in $Env) { $k, $v = $kv -split '=', 2; [Environment]::SetEnvironmentVariable($k, $v, "Process") }

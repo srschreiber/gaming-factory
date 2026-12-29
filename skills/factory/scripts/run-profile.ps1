@@ -18,7 +18,7 @@ param(
     [int]$Secs = 0,
     [string]$Tag,
     [string]$Alone,
-    [int]$TurnWaitMins = 120   # give up if it isn't our turn by then (turn-lib.ps1)
+    [int]$TurnWaitMins = 900   # give up if it isn't our turn by then (turn-lib.ps1)
 )
 $ErrorActionPreference = "Stop"
 $aloneBefore = $env:FACTORY_ALONE

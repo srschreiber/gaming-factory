@@ -24,7 +24,7 @@ param(
     [switch]$ShowWindow,
     [switch]$NoWait,
     [string]$Alone,            # why this run needs the PC for itself
-    [int]$TurnWaitMins = 120,  # give up if it isn't our turn by then (gaming mode doesn't count)
+    [int]$TurnWaitMins = 900,  # give up if it isn't our turn by then (gaming mode doesn't count)
     [int]$IdleWaitMins = 45,   # then wait for builds started outside the factory scripts; 0 = don't wait
     [switch]$AllowBusy         # run even if such a build is still going (numbers will be unreliable)
 )
