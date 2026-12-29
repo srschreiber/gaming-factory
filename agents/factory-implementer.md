@@ -18,6 +18,7 @@ Rules:
   under its subsystem target with key=value fields, extend the state dump, keep logic in small named systems and pure
   functions with unit tests for tricky rules, and add control-channel commands or scenario flags so the change can be
   stepped and screenshotted.
+- **A test for a fix has been red once.** Take each fix out by itself and see its own test fail, then put it back; report both results. Tests that compare a thing with itself, or that start with what an earlier step in the same test left behind, pass on the old code and prove nothing.
 - A unit test of a system runs it in the game's own schedule and order, never in a schedule the test made up. Every
   player action the plan names (eat, pick, place) shows up once in the log of a running game, or it counts as not built.
 - The evidence names every run made since the last verdict, with every check that failed in it and why, also runs that were
