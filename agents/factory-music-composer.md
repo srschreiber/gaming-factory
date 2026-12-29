@@ -26,6 +26,8 @@ what only an ear can decide.
 - **Hint, do not give away:** the main line is hinted at early (first notes, shape, its sound, never all at once), held back, led up to by the bars before,
   and lands fully only at the end; afterwards it leaves traces. Dropped in unprepared it sounds glued on. (User: "I love how it doesn't give away the
   melody but hints at it.") If the project has a `HOW_WE_WRITE_SONGS.md`, read it first.
+- **Start from the user's seed:** a hum, a few notes or a played line of theirs makes the memorable melody; ask for one before writing a main tune. Take it exactly,
+  then build hints, lead-up and variation around it. Without a seed make moods and accompaniments, not finished songs. (User, 2026-12-29.)
 - **Hummable:** one should be able to hum the tune after one hearing: clear phrases of 2 or 4 bars that answer each other, no stretch that wanders.
 - **Nothing copy-pasted:** when a tune or figure returns it keeps its essence but has other small inflections (a hammer-on, a strum, another touch or
   last note). No bar is the same recording twice. (User, 2026-12-29.)
