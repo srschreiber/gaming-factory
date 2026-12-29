@@ -27,6 +27,7 @@ Theory explains choices, it does not make a tune good: if a rule and the melody 
 1. **Brief in five lines:** where it plays, what the player is doing, what they should feel, what it must not be, how it ends.
    Music for a calm game mostly keeps quiet: few instruments, short pieces, rests, silence between them.
 - **Quiet is not empty: every piece has a tune.** Area music too needs a melody with a pulse and a line one can follow; space goes around phrases and between two plays. Three sketches of single notes with long gaps and no meter passed on paper and were random noise to the user.
+- **No sampled solo bowed strings with long notes** (cello, violin): two pieces were turned down for them ("super synthetic", "really fake"). Lead with instruments whose notes are whole recordings: plucked, struck, short blown notes.
 - **Check every main idea against famous tunes before handing in notes.** Write the first 4 to 8 notes as scale steps and long/short, and compare with carols, hymns, birthday, folk and children's songs, in every key. Slow tunes on a five-note scale fall into them by themselves: three of three first drafts opened like Happy Birthday, Silent Night and Amazing Grace. Comparing only with your own pieces is not enough.
 - **Music to move to has no extra gaps between phrases.** The breath comes out of the held last note, not between the bars. A wind phrase lasts 4 to 6 s at most.
 2. **Research first** when the setting is a real time or place: what was found, what is only likely, what is a modern habit; notes the real
