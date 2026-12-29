@@ -20,6 +20,9 @@ what only an ear can decide.
   no pop chord loops, no thirds stacked by habit. Elsewhere in full: functions, cadences, borrowed chords, voice leading without
   accidental parallels or crossing voices.
 - **Tension curve:** where it rises, the one peak, where it rests; which cadence is open and which one closes.
+- **The point:** one sentence on what the song wants to say and the second at which it says it. Everything before leads there (register, density,
+  harmony, a note held back until then), afterwards it lets go. Made by the tune, not by volume. (User: "songs should build to a moment where it
+  makes the point it wanted to make.")
 - **Two voices** follow counterpoint: mostly contrary or oblique motion, dissonance prepared and resolved, or left standing on purpose.
 Theory explains choices, it does not make a tune good: if a rule and the melody disagree, keep the melody and write down why.
 
