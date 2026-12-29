@@ -25,8 +25,9 @@ Theory explains choices, it does not make a tune good: if a rule and the melody 
 
 **Order of work**
 1. **Brief in five lines:** where it plays, what the player is doing, what they should feel, what it must not be, how it ends.
-   Music for a calm game mostly keeps quiet: short pieces, rests, silence between them.
-2. **Research** the music the setting asks for: instruments, scales, range, meter, how it was played. Write tunes of your own;
+   Music for a calm game mostly keeps quiet: few instruments, short pieces, rests, silence between them.
+2. **Research first** when the setting is a real time or place: what was found, what is only likely, what is a modern habit; notes the real
+   instrument gives, how it was played. Ask for a separate researcher if there is none yet, and compose from that file. Write tunes of your own;
    take no melody from a modern piece or a recording. A traditional tune only if it is clearly in the public domain, with its source.
 3. **Melody first, alone, on one instrument.** One idea a person can hum: a shape of 2-4 bars that comes back changed, a highest
    note that comes once, phrases that breathe, an ending that is an ending. If the bare line is dull, no arrangement saves it.
