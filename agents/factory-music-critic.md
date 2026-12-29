@@ -25,6 +25,7 @@ melody note by note before you look at the arrangement. Check the composer's num
 - **Played by a person:** timing and strength follow the phrase. Blocking: everything on the grid, random jitter instead of
   phrasing, the same recording twice in a row on a repeated note, a wind player who never breathes, a chord no hand could play.
 - **Arrangement:** each voice has a job; no two fight for one range; room left for the game's own sounds.
+- **A tune (blocking):** can one hum it after one hearing, and tap along? Single notes with long gaps, no meter and no melody are noise to a player, also in quiet area music; "sparse and calm" on paper is not enough.
 - **Fit:** the place, the time, the setting, the user's own words. Blocking: something the user has already said no to.
 - **Own work (blocking):** reads like a known tune? Name it. Traditional tunes need a source.
 - **Sound (blocking if a player would notice):** a sample more than 15 cents off without a reason, clicks, cut tails, a seam in a
