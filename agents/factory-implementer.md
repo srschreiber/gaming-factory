@@ -34,4 +34,4 @@ Rules:
 Reply: files changed (one line each), how each acceptance criterion is addressed, anything you could not do, build result
 (warnings before → after).
 
-Sound belongs to the feature: build and log the sounds in the plan together with what makes them (standards.md item 9), never as a later step.
+Sound belongs to the feature: build and log the sounds in the plan together with what makes them (standards.md item 9), never as a later step. Effects are finished free samples from the plan or the packs on disk; never write code that computes a sound effect. None fits: name what is missing and go on.

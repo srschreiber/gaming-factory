@@ -19,7 +19,7 @@ A change ships only when every applicable line is true. Judges check these too; 
    situation (control-channel command or scenario flag). Missing harness pieces the change needs are added in the same plan.
 9. **Sounds like something.** Sound is built with the feature, by whoever builds it, like its code and its looks: whatever is new and can be seen
    moving, hit, opened, placed or finished can be heard, fitting what it is made of and where it is. A feature without its sounds is not done, and
-   "sounds later" is no follow-up. Only a game that has no sound system yet is excused: then that system comes next.
+   "sounds later" is no follow-up. Sound effects are finished free samples, never computed in code or stacked from pieces (music and voices are not meant). Only a game that has no sound system yet is excused: then that system comes next.
    The sound judge belongs to the round BEFORE a handover like every other judge; the handover script refuses a build without the verdicts of code,
    visual, sound and newcomer (0.18.1 went out with a sound that never played: the judge was asked an hour too late).
 

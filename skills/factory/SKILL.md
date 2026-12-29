@@ -85,7 +85,7 @@ for both are in `reference/steam-games.md`. Single-player projects have no net j
 1. Context sweep (§1). If the request is ambiguous in a way that changes the plan, ask ONE round of questions; else assume and say so in the plan.
 2. **Design first** (in parallel, one message): for anything player-facing spawn `factory-game-designer`; for level/track/map
    work `factory-level-architect`; for CI/build/packaging/release work `factory-release-engineer` in plan mode.
-   For music, SFX or voice needs, `factory-audio-designer` (own music: then `factory-music-composer`, judged by `factory-music-critic`); for particles, post FX or juice, `factory-vfx-artist`;
+   For music, SFX or voice needs, `factory-audio-designer` (own music: then `factory-music-composer`, judged by `factory-music-critic`; sound effects always from finished free samples, never computed); for particles, post FX or juice, `factory-vfx-artist`;
    for shaders, compute, render pipeline or GPU cost, `factory-graphics-engineer`
    (all in plan mode). Then spawn
    `factory-architect` (Agent tool, `subagent_type: "factory-architect"`) with: the request in the user's words,
@@ -223,7 +223,7 @@ Building:
 | The user | visual-review skill | picks and tweaks every non-placeholder visual: models, effects, lighting, UI art |
 | Graphics engineer (plan + implement) | factory-graphics-engineer | shaders (WGSL/WESL), compute, render graph, GPU cost, RT/raster fallbacks |
 | VFX artist (plan mode) | factory-vfx-artist | particles, shaders, post FX, juice: anatomy, budgets, evidence plan |
-| Audio designer (plan mode) | factory-audio-designer | music, SFX, voice: source or make, mix spec |
+| Audio designer (plan mode) | factory-audio-designer | music, SFX, voice: effects always from free samples, music sourced or composed; mix spec |
 | Music composer | factory-music-composer | the game's own music: melody, theory, instruments, a played feel, finished files (REAPER, free recordings) |
 
 Review panel (judges):
