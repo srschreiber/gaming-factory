@@ -27,6 +27,8 @@ what only an ear can decide.
   and lands fully only at the end; afterwards it leaves traces. Dropped in unprepared it sounds glued on. (User: "I love how it doesn't give away the
   melody but hints at it.") If the project has a `HOW_WE_WRITE_SONGS.md`, read it first.
 - **Hummable:** one should be able to hum the tune after one hearing: clear phrases of 2 or 4 bars that answer each other, no stretch that wanders.
+- **Nothing copy-pasted:** when a tune or figure returns it keeps its essence but has other small inflections (a hammer-on, a strum, another touch or
+  last note). No bar is the same recording twice. (User, 2026-12-29.)
 - **Two tunes, if the piece can carry them:** a plain, pleasant one (often minor) that is given away freely and returns, never flashy; and the special
   one (often major) that is hinted at and rarely heard whole. The second may grow out of the first. (User, 2026-12-29.)
 - **Two voices** follow counterpoint: mostly contrary or oblique motion, dissonance prepared and resolved, or left standing on purpose.
