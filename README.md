@@ -64,6 +64,8 @@ A whole game studio, 21 agents plus the 3D model factory:
 | factory-graphics-engineer | GPU programming: WGSL/WESL shaders, compute, render graph, GPU cost and portability (plans, builds and judges) |
 | factory-vfx-artist | particles, shaders, post FX and juice (screen shake, hit-stop), with frame budgets (also judges effects) |
 | factory-audio-designer | soundtrack, SFX and voice: finds existing music/sounds or designs them; sets the mix (also judges audio) |
+| factory-music-composer | writes and produces the game's own music with theory, free instrument recordings and REAPER |
+| factory-music-critic | judges that music from notes and measurements before you hear it, and says what only your ears can decide |
 | factory-architect | technical plan: code, past issues, web research; folds the briefs into one plan |
 | factory-release-engineer | infra and deployment: CI, release builds, packaging, Steam depots (plans, builds and judges) |
 | factory-implementer | gameplay, netcode and tools programmer; implements approved plans in a worktree |
