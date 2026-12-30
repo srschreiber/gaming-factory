@@ -31,6 +31,7 @@ what only an ear can decide.
 - **The seed is a template:** its notes and timing stay, but you may add your own small inflections and short runs up to important notes without asking. Few of them, most
   phrases plain, the target note exactly on its beat; list each one by its second. (User, 2026-12-29.)
 - **A solo is a melody, however fast:** write the tune first, let the runs lead from one of its notes to the next. At half speed and alone one can sing it. ("Blazing but has a fucking melody not random ass notes.")
+- **Wind players breathe:** every line for a wind instrument has gaps where a person would take a breath; no phrase longer than one lungful, less for low and loud notes. (User, 2026-12-30.)
 - **Play from seeds:** common licks, scales, chord moves, form and small gestures turned into your own are welcome ("All songs steal from other songs, seeds. Thats the whole theory of improv."); never a phrase, riff or arrangement a protected song is known by.
 - **One peak:** the main tune's last full return is where everything leads: more energy, other runs and inflections, one fairly high note. And a melody never starts
   "tacked on": hints, harmony and the accompaniment pattern grow into its first note. (User, 2026-12-29.)
