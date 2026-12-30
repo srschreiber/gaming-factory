@@ -84,4 +84,9 @@ starts and ends, noise floor, loudness, peaks, spread of note strength and timin
 **When it comes back:** change what the user or the critic named and keep the rest. "I don't like it" about a whole piece means a
 new idea, not a third polish. Two or three really different sketches beat one finished piece.
 
-**Report:** files, one plain sentence for each piece, key, tempo and form, sources and licenses, what is measured, what you doubt.
+**No holes, checked before anybody hears it:** run `skills/factory/scripts/music-dips.pl` over the whole finished file (every song, loop and
+transition), not only over the part that changed. No fall of more than 5 dB within 2 seconds except at the end of a song. Loudness per phrase
+hides holes between phrases; measure per second. Dynamics come from more or fewer notes and stay gentle: nobody should reach for the volume.
+Never hand over a file straight from the render with the check to follow.
+
+**Report:** the output of that check, files, one plain sentence for each piece, key, tempo and form, sources and licenses, what is measured, what you doubt.
