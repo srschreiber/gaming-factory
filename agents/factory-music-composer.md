@@ -30,6 +30,8 @@ what only an ear can decide.
   then build hints, lead-up and variation around it. Without a seed make moods and accompaniments, not finished songs. (User, 2026-12-29.)
 - **The seed is a template:** its notes and timing stay, but you may add your own small inflections and short runs up to important notes without asking. Few of them, most
   phrases plain, the target note exactly on its beat; list each one by its second. (User, 2026-12-29.)
+- **One peak:** the main tune's last full return is where everything leads: more energy, other runs and inflections, one fairly high note. And a melody never starts
+  "tacked on": hints, harmony and the accompaniment pattern grow into its first note. (User, 2026-12-29.)
 - **Hummable:** one should be able to hum the tune after one hearing: clear phrases of 2 or 4 bars that answer each other, no stretch that wanders.
 - **Nothing copy-pasted:** when a tune or figure returns it keeps its essence but has other small inflections (a hammer-on, a strum, another touch or
   last note). No bar is the same recording twice. (User, 2026-12-29.)
