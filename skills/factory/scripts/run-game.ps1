@@ -11,6 +11,8 @@
 #   * the window is hidden (-WindowStyle Hidden) unless -ShowWindow; the game's own env vars should also hide/mute it
 #   * the process runs at BelowNormal priority
 #   * only the process THIS script started is ever stopped (by PID); never Stop-Process -Name
+#   * a test stays on this PC: the config's net.this_pc_only names the game's switch for it. Every run gets it, and a host whose
+#     exe doesn't know it is refused before anything starts (-Hosts: this run is one; -CheckOnly: only check, print the env)
 # Writes <Out>\<Tag>.out.txt, <Tag>.err.txt and <Tag>.summary.json, and prints the summary JSON.
 
 param(
@@ -23,6 +25,8 @@ param(
     [string[]]$FailPattern = @("panicked at", "thread '.*' panicked", "\bFATAL\b", "game stood still"),
     [switch]$ShowWindow,
     [switch]$NoWait,
+    [switch]$Hosts,            # others join this run (net-test.ps1 says so); the config's "hosts" finds it by env or exe too
+    [switch]$CheckOnly,        # only the check whether this run may host; takes no turn, starts nothing
     [string]$Alone,            # why this run needs the PC for itself
     [int]$TurnWaitMins = 900,  # give up if it isn't our turn by then (gaming mode doesn't count)
     [int]$IdleWaitMins = 45,   # then wait for builds started outside the factory scripts; 0 = don't wait
@@ -33,6 +37,42 @@ $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force $Out | Out-Null
 if (-not (Test-Path $Exe)) { throw "exe not found: $Exe" }
 if (-not $WorkDir) { $WorkDir = Split-Path $Exe }
+
+# Test runs stay on this PC. Hosts on the whole network went unnoticed for days, because each script had to think of the switch
+# itself. The first config with net.this_pc_only counts, upwards from -WorkDir, -Exe and -Out: old worktrees don't have it yet,
+# so <evidence_root>/<project>/.factory/config.json can hold it for them. No such entry: nothing changes.
+$local = $null
+foreach ($from in @($WorkDir, $Exe, $Out | Where-Object { $_ -and (Test-Path -LiteralPath $_) })) {
+    for ($d = (Resolve-Path -LiteralPath $from).ProviderPath; $d -and -not $local; $d = Split-Path $d) {
+        $f = Join-Path $d ".factory\config.json"
+        if (Test-Path -LiteralPath $f) { try { $local = (Get-Content -LiteralPath $f -Raw | ConvertFrom-Json).net.this_pc_only } catch {} }
+    }
+}
+if ($local) {
+    $names = @($local.env | ForEach-Object { ($_ -split '=', 2)[0] })
+    $Env = @($Env | Where-Object { ($_ -split '=', 2)[0] -notin $names }) + @($local.env)
+    $isHost = $Hosts -or ($local.hosts -and @(@($Env) + $Exe | Where-Object { $_ -match $local.hosts }).Count -gt 0)
+    # a switch that older exes know and that keeps them here too; the last one given counts, as it does for the game
+    $kept = @($local.or_env | Where-Object { $_ } | Where-Object {
+        $k, $want = $_ -split '=', 2
+        $has = @($Env | Where-Object { ($_ -split '=', 2)[0] -eq $k } | ForEach-Object { ($_ -split '=', 2)[1] })
+        $(if ($has.Count) { $has[-1] } else { [Environment]::GetEnvironmentVariable($k, "Process") }) -eq $want
+    }).Count -gt 0
+    if ($isHost -and -not $kept) {
+        # does this exe know the switch? Its log line about it stands in the exe as plain text (read in pieces: exes are big)
+        $knows = $false; $latin = [Text.Encoding]::GetEncoding(28591); $buf = New-Object byte[] 4MB; $rest = ""
+        $in = [IO.File]::Open((Resolve-Path -LiteralPath $Exe).ProviderPath, "Open", "Read", "ReadWrite, Delete")
+        try {
+            while (-not $knows -and ($n = $in.Read($buf, 0, $buf.Length)) -gt 0) {
+                $text = $rest + $latin.GetString($buf, 0, $n)
+                $knows = $text.IndexOf([string]$local.knows, [StringComparison]::Ordinal) -ge 0
+                $rest = $text.Substring([math]::Max(0, $text.Length - $local.knows.Length))
+            }
+        } finally { $in.Close() }
+        if (-not $knows) { throw "REFUSED: $Exe would host on the whole network. It is older than $($local.env -join ', ') ('$($local.knows)' is not in it). Use a newer exe or host with $($local.or_env -join ' or ')" }
+    }
+}
+if ($CheckOnly) { $Env; return }
 
 . (Join-Path $PSScriptRoot "turn-lib.ps1")
 $label = (($Out -split '[\\/]' | Where-Object { $_ } | Select-Object -Last 3) -join '/') + " $Tag"

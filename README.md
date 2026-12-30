@@ -181,6 +181,7 @@ skills/factory/scripts/         run-profile (any config profile), run-game, net-
                                 build-check, summarise-log, contact-sheet (PowerShell); turn (who is running, gaming mode)
 LEARNED.md, REFLECTIONS.md      what went wrong and was changed; is the way of working still right
 tests/turn-test.ps1             tests for the turn lock (stand-in programs, about 3 min)
+tests/this-pc-only-test.ps1     tests that a test host stays on this PC (stand-in files, starts nothing, a few seconds)
 skills/model-factory/           Blender asset factory (/model-factory) + its Blender-side scripts
 agents/factory-*.md             the 12 team members
 agents/model-judge.md           the 3D asset judge

@@ -8,6 +8,7 @@
 #        and if both regexes capture group 1, the captured value sequences must match too.
 # -MustSee "host|regex" or "client|regex": at least one hit required on that side.
 # Same safety rules as run-game.ps1: hidden, BelowNormal, only our own two PIDs are stopped. Host and client share one turn.
+# A host that would listen on the whole network is refused before the test queues (net.this_pc_only, see run-game.ps1).
 
 param(
     [Parameter(Mandatory)][string]$Exe,
@@ -40,12 +41,13 @@ if ("$($ClientEnv | Where-Object { $_ -match '_JOIN=127\.0\.0\.1:\d+$' } | Selec
     $MustSee = @($MustSee | ForEach-Object { $_ -replace "\b$oldPort\b", "$newPort" })
     Set-Content (Join-Path $Out "port.txt") "$newPort"
 }
+& $run -Exe $Exe -Out $Out -Tag host -Env $HostEnv -WorkDir $WorkDir -Hosts -CheckOnly | Out-Null
 . (Join-Path $PSScriptRoot "turn-lib.ps1")
 $turn = Enter-Turn -Kind game -Label ((($Out -split '[\\/]' | Where-Object { $_ } | Select-Object -Last 3) -join '/') + " host+client") -Folder $Out -MaxWaitMins $TurnWaitMins
 $busy = 0
 try {
 if (-not $turn.nested) { Wait-BuildsIdle 45 }
-$h = & $run -Exe $Exe -Out $Out -Tag host -Env $HostEnv -WorkDir $WorkDir -NoWait | ConvertFrom-Json
+$h = & $run -Exe $Exe -Out $Out -Tag host -Env $HostEnv -WorkDir $WorkDir -Hosts -NoWait | ConvertFrom-Json
 Start-Sleep $ClientDelay
 $c = & $run -Exe $Exe -Out $Out -Tag client -Env $ClientEnv -WorkDir $WorkDir -NoWait | ConvertFrom-Json
 # a script that steps through the test writes "<Out>\done.txt" when it is through: no sitting out the rest of the time
