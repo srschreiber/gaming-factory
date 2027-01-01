@@ -19,6 +19,11 @@ $script:TurnFillSecs = if ($env:FACTORY_FILL_SECS) { [int]$env:FACTORY_FILL_SECS
 $script:TurnAloneSecs = if ($env:FACTORY_ALONE_SECS) { [int]$env:FACTORY_ALONE_SECS } else { 1800 }
 $script:TurnMaxGames = if ($env:FACTORY_MAX_GAMES) { [int]$env:FACTORY_MAX_GAMES } else { 4 }
 
+# Nothing new starts beside running jobs while less memory than this is free (2027-01-01 11:06: six games of 4 GB and three builds left
+# 0.8 GB, link.exe could not start and programs stood still). Free = RAM and page file together, what Windows can still hand out.
+$script:TurnMinFreeGB = if ($env:FACTORY_MIN_FREE_GB) { [double]$env:FACTORY_MIN_FREE_GB } else { 9 }
+function Get-TurnFreeGB { try { (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).FreeVirtualMemory / 1MB } catch { 999 } }
+
 function Get-TurnNow { [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 
 # "pid@start": a pid alone can be reused by another process
@@ -131,6 +136,7 @@ function Enter-Turn {
     $clock = [Diagnostics.Stopwatch]::StartNew()
     try {
         while ($true) {
+            $free = Get-TurnFreeGB
             Use-TurnState {
                 param($st)
                 $mine = @($st.holders | Where-Object { $_.id -eq $prev -or ($Group -and $_.group -eq $Group) })
@@ -164,6 +170,7 @@ function Enter-Turn {
                 $seats = if ($me.kind -eq "game") { $script:TurnMaxGames } else { $script:TurnMaxBuilds }
                 $line = -not $kin -and $first.Count -and @($st.holders | Where-Object { $_.kind -eq $me.kind }).Count + $first.Count -ge $seats
                 if ($st.paused) { $res.why = "paused (gaming mode); resume with turn.ps1 -Resume" }
+                elseif (-not $kin -and @($st.holders).Count -and $free -lt $script:TurnMinFreeGB) { $res.why = "little memory free; waiting for a running job to end" }
                 elseif (-not $kin -and -not (Test-TurnFits $me $st.holders)) { $res.why = "running: " + (@($st.holders | ForEach-Object { "$($_.label) [$($_.id)]" }) -join ", ") }
                 # a game waits for one of the builds to end: no further build takes the seat it needs
                 elseif ($me.kind -eq "build" -and -not $me.first -and @($ahead | Where-Object { $_.kind -eq "game" -and (Test-TurnTogether $me $_) }).Count -and @($st.holders | Where-Object { $_.kind -eq "build" }).Count -ge $script:TurnMixBuilds) { $res.why = "a game goes first" }
